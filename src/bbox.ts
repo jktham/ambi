@@ -1,6 +1,6 @@
 import { Mat4, Vec3 } from "./vec";
 
-/** oriented bounding box */
+/** axis aligned bounding box */
 export class Bbox {
 	min: Vec3 = new Vec3(Infinity, Infinity, Infinity);
 	max: Vec3 = new Vec3(-Infinity, -Infinity, -Infinity);
@@ -21,6 +21,7 @@ export class Bbox {
 		return new Bbox([this.min.sub(margin), this.max.add(margin)]);
 	}
 
+	/** check if point inside transformed bbox */
 	intersectsPoint(model: Mat4, pos: Vec3): boolean {
 		pos = model.inverse().mulVec(pos);
 		return (
@@ -30,11 +31,33 @@ export class Bbox {
 		);
 	}
 
-	// todo: implement model transforms correctly lol
-	intersectsBbox(model: Mat4, other_model: Mat4, other_bbox: Bbox): boolean {
+	/** check if 2 transformed bboxes intersect, widens other_bbox to new axis alignment after transform */
+	intersectsBbox(model: Mat4, other_bbox: Bbox, other_model: Mat4): boolean {
 		let tf = model.inverse().mul(other_model);
-		let min = tf.mulVec(other_bbox.min);
-		let max = tf.mulVec(other_bbox.max);
+
+		let corners: Vec3[] = [
+			new Vec3(other_bbox.min.x, other_bbox.min.y, other_bbox.min.z),
+			new Vec3(other_bbox.min.x, other_bbox.min.y, other_bbox.max.z),
+			new Vec3(other_bbox.min.x, other_bbox.max.y, other_bbox.min.z),
+			new Vec3(other_bbox.min.x, other_bbox.max.y, other_bbox.max.z),
+			new Vec3(other_bbox.max.x, other_bbox.min.y, other_bbox.min.z),
+			new Vec3(other_bbox.max.x, other_bbox.min.y, other_bbox.max.z),
+			new Vec3(other_bbox.max.x, other_bbox.max.y, other_bbox.min.z),
+			new Vec3(other_bbox.max.x, other_bbox.max.y, other_bbox.max.z),
+		];
+		corners = corners.map(v => tf.mulVec(v));
+
+		let min = new Vec3(Infinity, Infinity, Infinity);
+		let max = new Vec3(-Infinity, -Infinity, -Infinity);
+		for (let v of corners) {
+			min.x = Math.min(min.x, v.x);
+			min.y = Math.min(min.y, v.y);
+			min.z = Math.min(min.z, v.z);
+			max.x = Math.max(max.x, v.x);
+			max.y = Math.max(max.y, v.y);
+			max.z = Math.max(max.z, v.z);
+		}
+
 		return (
 			max.x >= this.min.x && min.x <= this.max.x &&
 			max.y >= this.min.y && min.y <= this.max.y &&

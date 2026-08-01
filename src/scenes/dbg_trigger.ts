@@ -112,6 +112,7 @@ export class DebugTriggerScene extends Scene {
 		obj.tags = ["4"];
 		obj.model = Mat4.transform(new Vec3(0, 0, -5), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
+		obj.collider = await assets.loadCollider("cube.obj");
 		obj.textures = [await assets.loadTexture("default.png")];
 		obj.color = new Vec4(0.2, 0.2, 0.8, 0.5);
 		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
@@ -133,6 +134,19 @@ export class DebugTriggerScene extends Scene {
 			target.update = true;
 		}
 		this.triggers.push(trg);
+
+		// bbox intersect test
+		obj = new Object();
+		obj.tags = ["5"];
+		obj.model = Mat4.transform(new Vec3(0, 1.8, -5), new Vec3(Math.PI / 4.0, Math.PI / 4.0, Math.PI / 2.0), 0.6);
+		obj.mesh = await assets.loadMesh("cube.obj");
+		obj.collider = await assets.loadCollider("cube.obj");
+		obj.textures = [await assets.loadTexture("default.png")];
+		obj.color = new Vec4(0.2, 0.2, 0.8, 0.5);
+		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.fragUniforms = this.phong;
+		obj.z_sort = true;
+		this.objects.push(obj);
 
 		// skybox
 		obj = new Object();
@@ -160,9 +174,18 @@ export class DebugTriggerScene extends Scene {
 		// move 4
 		let obj4 = this.getObject("4")!;
 		let origin = Mat4.transform(new Vec3(0, 0, -5), new Vec3(0, 0, Math.PI / 4.0), 1);
-		let offset = Mat4.translate(new Vec3(1, 0, 0).mul(Math.sin(time)*5.0));
-		obj4.model.data = offset.mul(origin).data; // dont change reference, so bbox model gets updated as well
+		let offset = Mat4.translate(new Vec3(1, 0, 0).mul(Math.sin(time*0.5)*5.0));
+		obj4.model.data = offset.mul(origin).data; // dont change reference, so trigger model gets updated as well
 		obj4.update = true;
+
+		let obj5 = this.getObject("5")!;
+		if (obj5.collider!.bbox.intersectsBbox(obj5.model, obj4.collider!.bbox, obj4.model)) {
+			obj5.color = new Vec4(0.2, 0.8, 0.2, 0.5);
+			obj5.update = true;
+		} else {
+			obj5.color = new Vec4(0.8, 0.2, 0.2, 0.5);
+			obj5.update = true;
+		}
 
 	}
 }
