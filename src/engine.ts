@@ -9,7 +9,7 @@ import { scenes } from "./presets";
 import type { Vec2 } from "./vec";
 import { Profiler } from "./profiler";
 import { Player } from "./player";
-import type { Object } from "./object";
+import { resetIdCounter, type Object } from "./object";
 
 /** main engine class, holds subcomponents and handles update and draw loop */
 export class Engine {
@@ -67,6 +67,8 @@ export class Engine {
 		}
 
 		this.renderer.setResolution(this.scene.resolution); // just for black screen during load
+
+		resetIdCounter();
 
         console.log(`preloading assets`);
 		await this.preloadAssets(this.scene);

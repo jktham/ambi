@@ -5,6 +5,11 @@ import { Mat4, Vec4 } from "./vec";
 
 export type oid = number;
 
+let id_counter: oid = 0;
+export function resetIdCounter() {
+    id_counter = 0;
+}
+
 export class Object {
     /** unique u32 id */
     id: oid;
@@ -63,6 +68,7 @@ export class Object {
     fragConfig: Vec4 = new Vec4();
 
     constructor() {
-        this.id = Math.floor(Math.random() * 2**32); // u32
+        this.id = id_counter;
+        id_counter++;
     }
 }
