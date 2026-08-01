@@ -73,6 +73,10 @@ export class Vec2 {
 		return new Vec2(...this.data);
 	}
 
+	toString(): string {
+		return `Vec2(${this.x}, ${this.y})`;
+	}
+
 	static splat(v: number): Vec2 {
 		return new Vec2(v, v);
 	}
@@ -165,6 +169,10 @@ export class Vec3 {
 		return new Vec3(...this.data);
 	}
 
+	toString(): string {
+		return `Vec3(${this.x}, ${this.y}, ${this.z})`;
+	}
+
 	static splat(v: number): Vec3 {
 		return new Vec3(v, v, v);
 	}
@@ -249,6 +257,10 @@ export class Vec4 {
 
 	copy(): Vec4 {
 		return new Vec4(...this.data);
+	}
+
+	toString(): string {
+		return `Vec4(${this.x}, ${this.y}, ${this.z}, ${this.w})`;
 	}
 
 	static splat(v: number): Vec4 {
@@ -423,6 +435,15 @@ export class Mat4 {
 
 	copy(): Mat4 {
 		return new Mat4([...this.data]);
+	}
+
+	toString(): string {
+		return (
+			`Mat4(${this.data[0]}, ${this.data[1]}, ${this.data[2]}, ${this.data[3]},\n` +
+			`     ${this.data[4]}, ${this.data[5]}, ${this.data[6]}, ${this.data[7]},\n` +
+			`     ${this.data[8]}, ${this.data[9]}, ${this.data[10]}, ${this.data[12]},\n` +
+			`     ${this.data[12]}, ${this.data[13]}, ${this.data[14]}, ${this.data[15]})`
+		);
 	}
 
 	/** create translation matrix */
