@@ -65,11 +65,10 @@ silly engine for cool scenes and per object shader stages c:
     - [ ] sound sources, audio playback
     - [x] material abstraction, named pbr textures
     - [x] fix use after destroy
-    - [x] multiple cameras, render to world texture  
+    - [x] multiple cameras, render to world texture
     - [x] rework: assets available from scene
     - [ ] gltf parser
     - [ ] animations
-    - [ ] reusable render pass struct
     - [ ] separate combined and postprocess pass
     - [ ] declare editable params and expose per object uniform values
 - scenes
@@ -125,5 +124,5 @@ silly engine for cool scenes and per object shader stages c:
         - [ ] warp
         - [ ] screenspace reflections
         - [ ] chromatic aberration
-        - [ ] crt
+        - [x] crt
 
