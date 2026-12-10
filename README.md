@@ -52,6 +52,12 @@ silly engine for cool scenes and per object shader stages c:
     - [x] material abstraction, named pbr textures
     - [x] fix use after destroy
     - [x] multiple cameras, render to world texture  
+    - [x] rework: assets available from scene
+    - [ ] gltf parser
+    - [ ] animations
+    - [ ] reusable render pass struct
+    - [ ] separate combined and postprocess pass
+    - [ ] declare editable params and expose per object uniform values
 - scenes
     - [x] museum (wip), general tests and mini scenes
     - [x] psx pier, affine texture mapping
@@ -72,6 +78,7 @@ silly engine for cool scenes and per object shader stages c:
         - [x] glitch
         - [x] explode
         - [x] ripple
+        - [ ] float precision
     - frag
         - [x] base
         - [x] textured
