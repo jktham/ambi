@@ -139,7 +139,7 @@ export class DebugTriggersScene extends Scene {
 		// bbox intersect test
 		obj = new Object();
 		obj.tags = ["5"];
-		obj.model = Mat4.transform(new Vec3(0, 1.8, -5), new Vec3(Math.PI / 4.0, Math.PI / 4.0, Math.PI / 2.0), 0.6);
+		obj.model = Mat4.transform(new Vec3(0, -1.8, -5), new Vec3(Math.PI / 4.0, Math.PI / 4.0, Math.PI / 2.0), 0.6);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.collider = await assets.loadCollider("cube.obj");
 		obj.textures = [await assets.loadTexture("default.png")];
@@ -270,6 +270,16 @@ export class DebugTriggersScene extends Scene {
 		let offset4 = Mat4.translate(new Vec3(1, 0, 0).mul(Math.sin(time)*5.0));
 		obj4.model.data = offset4.mul(origin4).data; // dont change reference, so bbox model gets updated as well
 		obj4.update = true;
+
+		// bbox-bbox intersect
+		let obj5 = this.getObject("5")!;
+		if (obj5.collider!.bbox.intersectsBbox(obj5.model, obj4.collider!.bbox, obj4.model)) {
+			obj5.color = new Vec4(0.2, 0.8, 0.2, 0.5);
+			obj5.update = true;
+		} else {
+			obj5.color = new Vec4(0.8, 0.2, 0.2, 0.5);
+			obj5.update = true;
+		}
 
 		// move 8
 		let obj8 = this.getObject("8")!;
