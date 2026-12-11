@@ -52,17 +52,6 @@ body {
 	padding-right: 1rem;
 }
 
-#gui-uniforms {
-	display: flex;
-	flex-direction: column;
-	gap: 0.25rem;
-	width: 20rem;
-}
-
-#gui-uniforms input {
-	max-width: 10rem;
-}
-
 #gui-resolution-input-x, #gui-resolution-input-y {
 	width: 3rem;
 }

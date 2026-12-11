@@ -52,7 +52,7 @@ export class Engine {
 		cancelAnimationFrame(this.scheduledFrameHandle);
 		this.deltaHist = [];
         console.log(`setting scene: ${name}`);
-		this.gui.updateInfo(`loading scene: ${name}`);
+		this.gui.updateInfoText(`loading scene: ${name}`);
 
 		if (name != this.scene.name) {
 			this.assets.clear();
@@ -85,10 +85,10 @@ export class Engine {
 		this.player.rotation = this.scene.spawnRot;
 		this.player.loadObjects(this.scene.objects);
 
-		this.gui.updateScene(this.scene.name);
-		this.gui.updatePost("scene", this.scene.postShader.path, this.scene.postUniforms, this.scene.postTextures.map(t => t.path));
-		this.gui.updateCameraMode(this.scene.cameraMode);
-		this.gui.updateResolution(this.scene.resolution);
+		this.gui.updateSceneSelect(this.scene.name);
+		this.gui.updatePostSelect("scene", this.scene.postShader.path, this.scene.postUniforms, this.scene.postTextures.map(t => t.path));
+		this.gui.updateCameraModeSelect(this.scene.cameraMode);
+		this.gui.updateResolutionInput(this.scene.resolution);
 
         console.log(`loading scene`);
 		await this.renderer.loadScene(this.scene, this.gui);
@@ -103,7 +103,7 @@ export class Engine {
 		cancelAnimationFrame(this.scheduledFrameHandle);
 		this.deltaHist = [];
 		console.log(`loading post: ${shaderPath}`);
-		this.gui.updateInfo(`loading post: ${shaderPath}`);
+		this.gui.updateInfoText(`loading post: ${shaderPath}`);
 
 		let textures = await Promise.all(texturePaths.map(async path => await this.assets.loadTexture(path)));
 
@@ -111,13 +111,13 @@ export class Engine {
 			this.renderer.postShaderOverride = undefined;
 			this.renderer.postFragUniformsOverride = undefined;
 			this.renderer.postTexturesOverride = textures.length > 0 ? textures : undefined;
-			this.gui.updatePost(shaderPath, this.scene.postShader.path, this.scene.postUniforms, (this.renderer.postTexturesOverride ?? this.scene.postTextures).map(t => t.path));
+			this.gui.updatePostSelect(shaderPath, this.scene.postShader.path, this.scene.postUniforms, (this.renderer.postTexturesOverride ?? this.scene.postTextures).map(t => t.path));
 
 		} else {
 			this.renderer.postShaderOverride = await this.assets.loadShader(shaderPath);
 			this.renderer.postFragUniformsOverride = uniforms;
 			this.renderer.postTexturesOverride = textures;
-			this.gui.updatePost(shaderPath, this.scene.postShader.path, this.renderer.postFragUniformsOverride, this.renderer.postTexturesOverride.map(t => t.path));
+			this.gui.updatePostSelect(shaderPath, this.scene.postShader.path, this.renderer.postFragUniformsOverride, this.renderer.postTexturesOverride.map(t => t.path));
 		}
 		await this.renderer.loadPost(this.scene);
 
@@ -127,13 +127,13 @@ export class Engine {
 
 	setCameraMode(cameraMode: CameraMode) {
 		this.player.mode = cameraMode;
-		this.gui.updateCameraMode(cameraMode);
+		this.gui.updateCameraModeSelect(cameraMode);
 	}
 
 	async setResolution(resolution: Vec2) {
 		this.renderer.setResolution(resolution);
 		await this.renderer.loadPost(this.scene);
-		this.gui.updateResolution(resolution);
+		this.gui.updateResolutionInput(resolution);
 	}
 
 	private async update(time: number, frame: number, deltaTime: number) {
@@ -182,7 +182,7 @@ export class Engine {
 
 		// ---- gui ----
 		if (frame % 60 == 0) this.mbMem = this.renderer.resources.computeMemoryUsage();
-		this.gui.updateInfo(`\
+		this.gui.updateInfoText(`\
 			${(1/this.deltaAvg).toFixed(2)} fps, ${(this.deltaAvg * 1000.0).toFixed(2)} ms, ${this.mbMem.toFixed(2)} mb,\n\
 			${this.scene.objects.length}t/${this.scene.objects.filter(o => o.visible).length}v/${this.scene.objects.filter(o => o.collider && o.collidable).length}c obj, \
 			${this.scene.triggers.length}t/${this.scene.triggers.filter(t => t.enabled).length}e trg,\
@@ -254,7 +254,7 @@ export class Engine {
 			try {
 				await loader.call(this.assets, path); // bind assets as this
 				loaded.push(path);
-				this.gui.updateInfo(`${loaded.length}/${totalAssets} loaded: ${path}`);
+				this.gui.updateInfoText(`${loaded.length}/${totalAssets} loaded: ${path}`);
 			} catch (e) {
 				console.error(e);
 				errors.push((e as Error).message);
@@ -270,6 +270,6 @@ export class Engine {
 		promises.push(...[...materials].map((p) => wrapInfo(this.assets.loadMaterial, p)));
 		await Promise.allSettled(promises);
 
-		if (errors.length > 0) this.gui.updateInfo(`${errors.length} error${errors.length > 1 ? "s" : ""}: ${errors.join(", ")}`);
+		if (errors.length > 0) this.gui.updateInfoText(`${errors.length} error${errors.length > 1 ? "s" : ""}: ${errors.join(", ")}`);
 	}
 }
