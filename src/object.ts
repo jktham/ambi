@@ -1,6 +1,6 @@
-import { type Mesh, type Texture, type BuiltinTextureLabel, type Shader, type Collider } from "./assets";
-import { defaultMesh, defaultTexture, defaultVertShader, defaultFragShader } from "./defaults";
-import { Uniforms } from "./uniforms";
+import { type Mesh, type Collider } from "./assets";
+import { defaultMesh } from "./raw_assets";
+import { getDefaultFragShaderStage, getDefaultVertShaderStage, type FragShaderStage, type VertShaderStage } from "./shader_stage";
 import { Mat4, Vec4 } from "./vec";
 
 export type oid = number;
@@ -32,8 +32,6 @@ export class Object {
     color: Vec4 = new Vec4(1.0, 1.0, 1.0, 1.0);
     /** mesh to draw */
     mesh: Mesh = defaultMesh;
-    /** textures, assigned to shader bindgroup 1, bindings 2.. */
-    textures: (Texture | BuiltinTextureLabel)[] = [defaultTexture];
     /** worldspace transform */
     model: Mat4 = new Mat4();
     /** custom value written to mask framebuffer, for postprocessing pass, u8 [0, 255] */
@@ -52,20 +50,9 @@ export class Object {
     /** collider mesh, used for fine collision detection */
     collider?: Collider = undefined;
 
-    /** world vertex shader */
-    vertShader: Shader = defaultVertShader;
-    /** world fragment shader */
-    fragShader: Shader = defaultFragShader;
-
-    /** uniform values for vertex shader stage */
-    vertUniforms: Uniforms = new Uniforms();
-    /** uniform values for fragment shader stage */
-    fragUniforms: Uniforms = new Uniforms();
-
-    /** custom config values for vertex shader that dont warrant a full uniform struct */
-    vertConfig: Vec4 = new Vec4();
-    /** custom config values for fragment shader that dont warrant a full uniform struct */
-    fragConfig: Vec4 = new Vec4();
+    /** shader stages, contain shader, non-base uniforms, textures */
+    vert: VertShaderStage = getDefaultVertShaderStage();
+    frag: FragShaderStage = getDefaultFragShaderStage();
 
     constructor() {
         this.id = id_counter;

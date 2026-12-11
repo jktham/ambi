@@ -26,8 +26,8 @@ export class DebugObjectScene extends Scene {
 	async init(assets: Assets) {
 		let obj = new Object();
 		obj.model = Mat4.translate(new Vec3(0, 1, -1.5));
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
@@ -37,10 +37,10 @@ export class DebugObjectScene extends Scene {
 		obj = new Object();
 		obj.model = Mat4.translate(new Vec3(1, 0, -2));
 		obj.mesh = await assets.loadMesh("monke.obj");
-		obj.textures = [await assets.loadTexture("default.png")];
 		obj.collider = await assets.loadCollider("monke.obj");
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 		obj.mask = 200;
 
 		this.objects.push(obj);
@@ -49,28 +49,28 @@ export class DebugObjectScene extends Scene {
 		obj = new Object();
 		obj.tags = ["monke_instanced"];
 		obj.mesh = await assets.loadMesh("monke.obj");
-		obj.vertShader = await assets.loadShader("world/instanced.vert.wgsl");
-		obj.vertUniforms = new InstancedUniforms();
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.vert.shader = await assets.loadShader("world/instanced.vert.wgsl");
+		obj.vert.uniforms = new InstancedUniforms();
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 		obj.mask = 100;
 
 		let count = 1000;
 		let range = 100;
-		(obj.vertUniforms as InstancedUniforms).instanceCount = count;
+		(obj.vert.uniforms as InstancedUniforms).instanceCount = count;
 		for (let i=0; i<count; i++) {
 			let model = Mat4.translate(new Vec3(Math.random()*range - range/2, Math.random()*range - range/2, Math.random()*range - range/2)).mul(Mat4.rotateIntrinsic(new Vec3(Math.random()*2*Math.PI, Math.random()*2*Math.PI, Math.random()*2*Math.PI)));
-			(obj.vertUniforms as InstancedUniforms).models.push(model);
-			(obj.vertUniforms as InstancedUniforms).normals.push(model.inverse().transpose());
+			(obj.vert.uniforms as InstancedUniforms).models.push(model);
+			(obj.vert.uniforms as InstancedUniforms).normals.push(model.inverse().transpose());
 		}
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(-5, -5, -10), new Vec3(), 10);
 		obj.mesh = await assets.loadMesh("quad.json");
-		obj.textures = [await assets.loadTexture("house.jpg")];
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.frag.textures = [await assets.loadTexture("house.jpg")];
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		this.triggers = [];
@@ -89,7 +89,7 @@ export class DebugObjectScene extends Scene {
 		this.objects[1].update = true;
 
 		let monke = this.getObject("monke_instanced")!;
-		let monkeUniforms = monke.vertUniforms as InstancedUniforms;
+		let monkeUniforms = monke.vert.uniforms as InstancedUniforms;
 		for (let i=0; i<monkeUniforms.instanceCount; i++) {
 			let model = monkeUniforms.models[i].mul(Mat4.rotateIntrinsic(new Vec3(deltaTime, deltaTime, deltaTime)));
 			monkeUniforms.models[i] = model;
@@ -109,8 +109,8 @@ export class DebugObjectScene extends Scene {
 			obj.model = Mat4.transform(new Vec3(-5, -5, -10), new Vec3(), 1);
 			obj.mesh = await assets.loadMesh("monke.obj");
 			obj.collider = await assets.loadCollider("monke.obj");
-			obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-			obj.fragUniforms = this.phong;
+			obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+			obj.frag.uniforms = this.phong;
 			this.objects.push(obj);
 		}
 	}

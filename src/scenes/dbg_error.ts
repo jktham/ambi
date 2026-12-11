@@ -28,85 +28,85 @@ export class DebugErrorScene extends Scene {
 		let obj = new Object();
 		obj.model = Mat4.transform(new Vec3(-9, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.textures = [await assets.loadTexture("$framebuffer" as any)]; // unintercepted
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.frag.textures = [await assets.loadTexture("$framebuffer" as any)]; // unintercepted
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(-6, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.textures = [await assets.loadTexture("err_texture.png")]; // does not exist
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.frag.textures = [await assets.loadTexture("err_texture.png")]; // does not exist
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(-3, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("err_mesh.obj"); // does not exist
-		obj.textures = [await assets.loadTexture("default.png")];
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(-3, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh(":err_dynamic" as any); // does not exist
-		obj.textures = [await assets.loadTexture("default.png")];
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.textures = [await assets.loadTexture("default.png")];
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(3, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.textures = [await assets.loadTexture("default.png")];
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(6, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.collider = await assets.loadCollider("err_collider.obj"); // does not exist
-		obj.textures = [await assets.loadTexture("default.png")];
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(9, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.textures = [await assets.loadTexture("default.png")];
-		obj.fragShader = await assets.loadShader("world/err_shader.frag.glsl" as any); // invalid type, does not exist
-		obj.fragUniforms = this.phong;
+		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.frag.shader = await assets.loadShader("world/err_shader.frag.glsl" as any); // invalid type, does not exist
+		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 20);
 		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.textures = [await assets.loadTexture("default.png")];
+		obj.frag.textures = [await assets.loadTexture("default.png")];
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
-		obj.fragShader = await assets.loadShader("world/skybox.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("world/skybox.frag.wgsl");
 		obj.z = 1000.0;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 10);
 		obj.mesh = await assets.loadMesh("quad.obj");
-		obj.textures = [await assets.loadTexture("default.png")];
+		obj.frag.textures = [await assets.loadTexture("default.png")];
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 		obj.z = 900.0;
 		this.objects.push(obj);
 	}

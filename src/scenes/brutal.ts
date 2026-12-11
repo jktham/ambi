@@ -18,7 +18,7 @@ export class BrutalScene extends Scene {
 		this.phong.light.diffuse = new Vec3(1.0, 0.2, 0.2);
 		this.phong.light.specular = Vec3.splat(0.0);
 		this.phong.material.specular = Vec3.splat(0.0);
-		this.postUniforms = new PostCrtUniforms();
+		this.post.uniforms = new PostCrtUniforms();
 
 		this.preload = {
 			shaders: ["post/crt.frag.wgsl", "world/phong.frag.wgsl", "world/instanced.vert.wgsl"],
@@ -29,7 +29,7 @@ export class BrutalScene extends Scene {
 	}
 
 	async init(assets: Assets) {
-		this.postShader = await assets.loadShader("post/crt.frag.wgsl");
+		this.post.shader = await assets.loadShader("post/crt.frag.wgsl");
 
 		const size = 21;
 		const scale = 20.0;
@@ -64,18 +64,18 @@ export class BrutalScene extends Scene {
 
 			let tileObj = new Object();
 			tileObj.mesh = await assets.loadMesh(mesh);
-			tileObj.textures = [await assets.loadTexture("materials/concrete.jpg")];
-			tileObj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-			tileObj.fragUniforms = this.phong;
-			tileObj.vertShader = await assets.loadShader("world/instanced.vert.wgsl");
-			tileObj.vertUniforms = u;
+			tileObj.frag.textures = [await assets.loadTexture("materials/concrete.jpg")];
+			tileObj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+			tileObj.frag.uniforms = this.phong;
+			tileObj.vert.shader = await assets.loadShader("world/instanced.vert.wgsl");
+			tileObj.vert.uniforms = u;
 			this.objects.push(tileObj);
 		}
 
 		let sun = new Object();
 		sun.model = Mat4.transform(this.phong.light.pos, new Vec3(), 20.0);
 		sun.mesh = await assets.loadMesh("uvsphere.obj");
-		sun.textures = [await assets.loadTexture("colors/white.png")];
+		sun.frag.textures = [await assets.loadTexture("colors/white.png")];
 		sun.color = new Vec4(0.8, 0.1, 0.1, 1.0);
 		sun.mask = 1;
 		this.objects.push(sun);

@@ -20,7 +20,7 @@ export class PierScene extends Scene {
 		postUniforms.fog_start = -8.0;
 		postUniforms.fog_end = 14.0;
 		postUniforms.fog_color = new Vec4(0.60, 0.60, 0.60, 1.0);
-		this.postUniforms = postUniforms;
+		this.post.uniforms = postUniforms;
 
 		this.preload = {
 			shaders: ["post/psx_fog.frag.wgsl", "world/psx.frag.wgsl", "world/psx.vert.wgsl", "world/skybox.frag.wgsl", "world/psx_instanced.vert.wgsl"],
@@ -31,35 +31,35 @@ export class PierScene extends Scene {
 	}
 
 	async init(assets: Assets) {
-		this.postShader = await assets.loadShader("post/psx_fog.frag.wgsl");
+		this.post.shader = await assets.loadShader("post/psx_fog.frag.wgsl");
 
 		let pier = new Object();
 		pier.mesh = await assets.loadMesh("pier/pier.obj");
 		pier.collider = await assets.loadCollider("pier/collider.obj");
-		pier.textures = [await assets.loadTexture("materials/wood.jpg")];
-		pier.fragShader = await assets.loadShader("world/psx.frag.wgsl");
-		pier.vertShader = await assets.loadShader("world/psx.vert.wgsl");
+		pier.frag.textures = [await assets.loadTexture("materials/wood.jpg")];
+		pier.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
+		pier.vert.shader = await assets.loadShader("world/psx.vert.wgsl");
 		this.objects.push(pier);
 
 		let water = new Object();
 		water.mesh = await assets.loadMesh("pier/water.obj");
-		water.textures = [await assets.loadTexture("materials/snow.jpg")];
-		water.fragShader = await assets.loadShader("world/psx.frag.wgsl");
-		water.vertShader = await assets.loadShader("world/psx.vert.wgsl");
+		water.frag.textures = [await assets.loadTexture("materials/snow.jpg")];
+		water.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
+		water.vert.shader = await assets.loadShader("world/psx.vert.wgsl");
 		this.objects.push(water);
 
 		let ground = new Object();
 		ground.mesh = await assets.loadMesh("pier/ground.obj");
-		ground.textures = [await assets.loadTexture("materials/ground.jpg")];
-		ground.fragShader = await assets.loadShader("world/psx.frag.wgsl");
-		ground.vertShader = await assets.loadShader("world/psx.vert.wgsl");
+		ground.frag.textures = [await assets.loadTexture("materials/ground.jpg")];
+		ground.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
+		ground.vert.shader = await assets.loadShader("world/psx.vert.wgsl");
 		this.objects.push(ground);
 
 		let sky = new Object();
 		sky.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(0, 0, 0), 100);
 		sky.mesh = await assets.loadMesh("cube.obj");
-		sky.textures = [await assets.loadTexture("default.png")];
-		sky.fragShader = await assets.loadShader("world/skybox.frag.wgsl");
+		sky.frag.textures = [await assets.loadTexture("default.png")];
+		sky.frag.shader = await assets.loadShader("world/skybox.frag.wgsl");
 		sky.color = new Vec4(0.1, 0.1, 0.1, 1.0);
 		this.objects.push(sky);
 
@@ -67,10 +67,10 @@ export class PierScene extends Scene {
 		snow.tags = ["snow"];
 		snow.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(0, 0, 0), 1);
 		snow.mesh = await assets.loadMesh("pier/snow.obj");
-		snow.textures = [await assets.loadTexture("colors/white.png")];
+		snow.frag.textures = [await assets.loadTexture("colors/white.png")];
 		snow.color = new Vec4(0.9, 0.9, 0.9, 1.0);
-		snow.fragShader = await assets.loadShader("world/psx.frag.wgsl");
-		snow.vertShader = await assets.loadShader("world/psx_instanced.vert.wgsl");
+		snow.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
+		snow.vert.shader = await assets.loadShader("world/psx_instanced.vert.wgsl");
 		
 		let snowUniforms = new InstancedUniforms();
 		snowUniforms.instanceCount = 1000;
@@ -84,7 +84,7 @@ export class PierScene extends Scene {
 			snowUniforms.models.push(model);
 			snowUniforms.normals.push(model.inverse().transpose());
 		}
-		snow.vertUniforms = snowUniforms;
+		snow.vert.uniforms = snowUniforms;
 		this.objects.push(snow);
 
 		for (let [post_pos, lamp_pos] of [
@@ -95,40 +95,40 @@ export class PierScene extends Scene {
 			let lantern_post = new Object();
 			lantern_post.model = Mat4.translate(post_pos);
 			lantern_post.mesh = await assets.loadMesh("pier/lantern_post.obj");
-			lantern_post.textures = [await assets.loadTexture("materials/wood.jpg")];
-			lantern_post.fragShader = await assets.loadShader("world/psx.frag.wgsl");
-			lantern_post.vertShader = await assets.loadShader("world/psx.vert.wgsl");
+			lantern_post.frag.textures = [await assets.loadTexture("materials/wood.jpg")];
+			lantern_post.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
+			lantern_post.vert.shader = await assets.loadShader("world/psx.vert.wgsl");
 			this.objects.push(lantern_post);
 
 			let lantern = new Object();
 			lantern.model = Mat4.translate(lamp_pos);
 			lantern.tags = ["sway"];
 			lantern.mesh = await assets.loadMesh("pier/lantern.obj");
-			lantern.textures = [await assets.loadTexture("materials/cracked.jpg")];
+			lantern.frag.textures = [await assets.loadTexture("materials/cracked.jpg")];
 			lantern.color = new Vec4(1.0, 0.9, 0.0, 1.0);
 			lantern.mask = 255;
-			lantern.fragShader = await assets.loadShader("world/psx.frag.wgsl");
-			lantern.vertShader = await assets.loadShader("world/psx.vert.wgsl");
+			lantern.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
+			lantern.vert.shader = await assets.loadShader("world/psx.vert.wgsl");
 			this.objects.push(lantern);
 
 			let lantern_holder = new Object();
 			lantern_holder.model = Mat4.translate(lamp_pos);
 			lantern_holder.tags = ["sway"];
 			lantern_holder.mesh = await assets.loadMesh("pier/lantern_holder.obj");
-			lantern_holder.textures = [await assets.loadTexture("materials/metal.jpg")];
+			lantern_holder.frag.textures = [await assets.loadTexture("materials/metal.jpg")];
 			lantern_holder.color = new Vec4(0.2, 0.2, 0.2, 1.0);
-			lantern_holder.fragShader = await assets.loadShader("world/psx.frag.wgsl");
-			lantern_holder.vertShader = await assets.loadShader("world/psx.vert.wgsl");
+			lantern_holder.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
+			lantern_holder.vert.shader = await assets.loadShader("world/psx.vert.wgsl");
 			this.objects.push(lantern_holder);
 
 			let lantern_chain = new Object();
 			lantern_chain.model = Mat4.translate(lamp_pos);
 			lantern_chain.tags = ["sway"];
 			lantern_chain.mesh = await assets.loadMesh("pier/lantern_chain.obj");
-			lantern_chain.textures = [await assets.loadTexture("materials/metal.jpg")];
+			lantern_chain.frag.textures = [await assets.loadTexture("materials/metal.jpg")];
 			lantern_chain.color = new Vec4(0.4, 0.4, 0.4, 1.0);
-			lantern_chain.fragShader = await assets.loadShader("world/psx.frag.wgsl");
-			lantern_chain.vertShader = await assets.loadShader("world/psx.vert.wgsl");
+			lantern_chain.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
+			lantern_chain.vert.shader = await assets.loadShader("world/psx.vert.wgsl");
 			this.objects.push(lantern_chain);
 		}
 
@@ -144,43 +144,43 @@ export class PierScene extends Scene {
 
 		let tree_stem = new Object();
 		tree_stem.mesh = await assets.loadMesh("pier/tree_stem.obj");
-		tree_stem.textures = [await assets.loadTexture("materials/wood.jpg")];
+		tree_stem.frag.textures = [await assets.loadTexture("materials/wood.jpg")];
 		tree_stem.color = new Vec4(0.3, 0.3, 0.3, 1.0);
 		tree_stem.uv_scale = 0.4;
-		tree_stem.fragShader = await assets.loadShader("world/psx.frag.wgsl");
-		tree_stem.vertShader = await assets.loadShader("world/psx_instanced.vert.wgsl");
-		tree_stem.vertUniforms = new InstancedUniforms();
-		(tree_stem.vertUniforms as InstancedUniforms).instanceCount = tree_models.length;
-		(tree_stem.vertUniforms as InstancedUniforms).models.push(...tree_models);
-		(tree_stem.vertUniforms as InstancedUniforms).normals.push(...tree_models.map(m => m.inverse().transpose()));
+		tree_stem.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
+		tree_stem.vert.shader = await assets.loadShader("world/psx_instanced.vert.wgsl");
+		tree_stem.vert.uniforms = new InstancedUniforms();
+		(tree_stem.vert.uniforms as InstancedUniforms).instanceCount = tree_models.length;
+		(tree_stem.vert.uniforms as InstancedUniforms).models.push(...tree_models);
+		(tree_stem.vert.uniforms as InstancedUniforms).normals.push(...tree_models.map(m => m.inverse().transpose()));
 		this.objects.push(tree_stem);
 
 		let tree_top = new Object();
 		tree_top.mesh = await assets.loadMesh("pier/tree_top.obj");
-		tree_top.textures = [await assets.loadTexture("materials/leaves.jpg")];
+		tree_top.frag.textures = [await assets.loadTexture("materials/leaves.jpg")];
 		tree_top.color = new Vec4(0.1, 0.15, 0.1, 1.0);
 		tree_top.uv_scale = 0.4;
-		tree_top.fragShader = await assets.loadShader("world/psx.frag.wgsl");
-		tree_top.vertShader = await assets.loadShader("world/psx_instanced.vert.wgsl");
-		tree_top.vertUniforms = new InstancedUniforms();
-		(tree_top.vertUniforms as InstancedUniforms).instanceCount = tree_models.length;
-		(tree_top.vertUniforms as InstancedUniforms).models.push(...tree_models);
-		(tree_top.vertUniforms as InstancedUniforms).normals.push(...tree_models.map(m => m.inverse().transpose()));
+		tree_top.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
+		tree_top.vert.shader = await assets.loadShader("world/psx_instanced.vert.wgsl");
+		tree_top.vert.uniforms = new InstancedUniforms();
+		(tree_top.vert.uniforms as InstancedUniforms).instanceCount = tree_models.length;
+		(tree_top.vert.uniforms as InstancedUniforms).models.push(...tree_models);
+		(tree_top.vert.uniforms as InstancedUniforms).normals.push(...tree_models.map(m => m.inverse().transpose()));
 		this.objects.push(tree_top);
 
 		let schilf = new Object();
 		schilf.mesh = await assets.loadMesh("pier/schilf.obj");
-		schilf.textures = [await assets.loadTexture("materials/leaves.jpg")];
+		schilf.frag.textures = [await assets.loadTexture("materials/leaves.jpg")];
 		schilf.color = new Vec4(0.2, 0.15, 0.15, 1.0);
 		schilf.uv_scale = 0.1;
-		schilf.fragShader = await assets.loadShader("world/psx.frag.wgsl");
-		schilf.vertShader = await assets.loadShader("world/psx.vert.wgsl");
+		schilf.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
+		schilf.vert.shader = await assets.loadShader("world/psx.vert.wgsl");
 		this.objects.push(schilf);
 	}
 
 	async update(time: number, deltaTime: number, player: Player, assets: Assets) {
 		let snow = this.getObject("snow")!;
-		let snowUniforms = snow.vertUniforms as InstancedUniforms;
+		let snowUniforms = snow.vert.uniforms as InstancedUniforms;
 		for (let i=0; i<snowUniforms.instanceCount; i++) {
 			let model = snowUniforms.models[i];
 			let fall = Mat4.translate(new Vec3(0, -0.2 * deltaTime, 0.1 * deltaTime));

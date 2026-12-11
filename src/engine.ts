@@ -86,7 +86,7 @@ export class Engine {
 		this.player.loadObjects(this.scene.objects);
 
 		this.gui.updateSceneSelect(this.scene.name);
-		this.gui.updatePostSelect("scene", this.scene.postShader.path, this.scene.postUniforms, this.scene.postTextures.map(t => t.path));
+		this.gui.updatePostSelect("scene", this.scene.post.shader.path, this.scene.post.uniforms, this.scene.post.textures.map(t => t.path));
 		this.gui.updateCameraModeSelect(this.scene.cameraMode);
 		this.gui.updateResolutionInput(this.scene.resolution);
 
@@ -111,13 +111,13 @@ export class Engine {
 			this.renderer.postShaderOverride = undefined;
 			this.renderer.postFragUniformsOverride = undefined;
 			this.renderer.postTexturesOverride = textures.length > 0 ? textures : undefined;
-			this.gui.updatePostSelect(shaderPath, this.scene.postShader.path, this.scene.postUniforms, (this.renderer.postTexturesOverride ?? this.scene.postTextures).map(t => t.path));
+			this.gui.updatePostSelect(shaderPath, this.scene.post.shader.path, this.scene.post.uniforms, (this.renderer.postTexturesOverride ?? this.scene.post.textures).map(t => t.path));
 
 		} else {
 			this.renderer.postShaderOverride = await this.assets.loadShader(shaderPath);
 			this.renderer.postFragUniformsOverride = uniforms;
 			this.renderer.postTexturesOverride = textures;
-			this.gui.updatePostSelect(shaderPath, this.scene.postShader.path, this.renderer.postFragUniformsOverride, this.renderer.postTexturesOverride.map(t => t.path));
+			this.gui.updatePostSelect(shaderPath, this.scene.post.shader.path, this.renderer.postFragUniformsOverride, this.renderer.postTexturesOverride.map(t => t.path));
 		}
 		await this.renderer.loadPost(this.scene);
 
@@ -244,7 +244,7 @@ export class Engine {
 		scene.preload.materials?.filter(p => !p.startsWith(":")).map(p => materials.add(p));
 
 		shaders.add("post/quad.vert.wgsl");
-		shaders.add(scene.postShader.path);
+		shaders.add(scene.post.shader.path);
 
 		let totalAssets = [...shaders, ...meshes, ...textures, ...colliders, ...bboxes, ...materials].length;
 

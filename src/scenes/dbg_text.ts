@@ -38,16 +38,16 @@ export class DebugTextScene extends Scene {
 		let obj = new Object();
 		obj.model = Mat4.transform(new Vec3(-7.5, 0, -5), new Vec3(), 2);
 		obj.mesh = await assets.loadMesh("quad_v.obj");
-		obj.textures = [await assets.loadTexture("default.png")];
+		obj.frag.textures = [await assets.loadTexture("default.png")];
 		obj.uv_scale = 0.25;
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(-9.5, 2, -4.99), new Vec3(), 1);
 		obj.mesh = text1;
-		obj.textures = [await assets.loadTexture("default.png")];
+		obj.frag.textures = [await assets.loadTexture("default.png")];
 		this.objects.push(obj);
 
 		obj = new Object();
@@ -59,16 +59,16 @@ export class DebugTextScene extends Scene {
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(-2.5, 0, -5), new Vec3(), 2);
 		obj.mesh = await assets.loadMesh("quad_v.obj");
-		obj.textures = [await assets.loadTexture("default.png")];
+		obj.frag.textures = [await assets.loadTexture("default.png")];
 		obj.uv_scale = 0.25;
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(-4.5, 2, -4.99), new Vec3(), 1);
 		obj.mesh = text1;
-		obj.textures = [await assets.loadTexture("fonts/arial.png")];
+		obj.frag.textures = [await assets.loadTexture("fonts/arial.png")];
 		this.objects.push(obj);
 
 		obj = new Object();
@@ -80,16 +80,16 @@ export class DebugTextScene extends Scene {
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(2.5, 0, -5), new Vec3(), 2);
 		obj.mesh = await assets.loadMesh("quad_v.obj");
-		obj.textures = [await assets.loadTexture("default.png")];
+		obj.frag.textures = [await assets.loadTexture("default.png")];
 		obj.uv_scale = 0.25;
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(2.5, 2, -4.99), new Vec3(), 1);
 		obj.mesh = text2;
-		obj.textures = [await assets.loadTexture("fonts/arial_outline.png")];
+		obj.frag.textures = [await assets.loadTexture("fonts/arial_outline.png")];
 		this.objects.push(obj);
 
 		obj = new Object();
@@ -101,16 +101,16 @@ export class DebugTextScene extends Scene {
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(7.5, 0, -5), new Vec3(), 2);
 		obj.mesh = await assets.loadMesh("quad_v.obj");
-		obj.textures = [await assets.loadTexture("default.png")];
+		obj.frag.textures = [await assets.loadTexture("default.png")];
 		obj.uv_scale = 0.25;
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(9.5, 2, -4.99), new Vec3(), 1);
 		obj.mesh = text3;
-		obj.textures = [await assets.loadTexture("fonts/noto_outline.png")];
+		obj.frag.textures = [await assets.loadTexture("fonts/noto_outline.png")];
 		this.objects.push(obj);
 
 		obj = new Object();
@@ -122,19 +122,19 @@ export class DebugTextScene extends Scene {
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 20);
 		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.textures = [await assets.loadTexture("default.png")];
+		obj.frag.textures = [await assets.loadTexture("default.png")];
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
-		obj.fragShader = await assets.loadShader("world/skybox.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("world/skybox.frag.wgsl");
 		obj.z = 1000.0;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 10);
 		obj.mesh = await assets.loadMesh("quad.obj");
-		obj.textures = [await assets.loadTexture("default.png")];
+		obj.frag.textures = [await assets.loadTexture("default.png")];
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 		obj.z = 900.0;
 		this.objects.push(obj);
 	}

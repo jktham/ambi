@@ -22,7 +22,7 @@ export class DebugPixelScene extends Scene {
 		obj.model = Mat4.transform(new Vec3(0, 0, -1), new Vec3(Math.PI/2.0, 0, 0), 2);
 		obj.mesh = await assets.loadMesh("quad.obj");
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
-		obj.fragShader = await assets.loadShader("world/px_frame.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("world/px_frame.frag.wgsl");
 		this.objects.push(obj);
 	}
 }

@@ -32,23 +32,23 @@ export class DebugReloadScene extends Scene {
 		obj.tags = ["lookat"];
 		obj.model = Mat4.transform(new Vec3(0, 2, 0), new Vec3(), 1.0);
 		obj.mesh = generateTextMesh(":text1.obj", await assets.loadFont("noto_outline.fnt"), "[E] to cycle assets", 0.5, "center");
-		obj.textures = [await assets.loadTexture("fonts/noto_outline.png")];
+		obj.frag.textures = [await assets.loadTexture("fonts/noto_outline.png")];
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.tags = ["reload"];
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(), 1.0);
 		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.textures = [await assets.loadTexture("default.png")];
+		obj.frag.textures = [await assets.loadTexture("default.png")];
 		this.objects.push(obj);
 
 		// skybox
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 100);
 		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.textures = [await assets.loadTexture("default.png")];
+		obj.frag.textures = [await assets.loadTexture("default.png")];
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
-		obj.fragShader = await assets.loadShader("world/skybox.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("world/skybox.frag.wgsl");
 		obj.z = 1000.0;
 		this.objects.push(obj);
 
@@ -56,10 +56,10 @@ export class DebugReloadScene extends Scene {
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 10);
 		obj.mesh = await assets.loadMesh("quad.obj");
-		obj.textures = [await assets.loadTexture("default.png")];
+		obj.frag.textures = [await assets.loadTexture("default.png")];
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 		obj.z = 900.0;
 		this.objects.push(obj);
 	}
@@ -80,8 +80,8 @@ export class DebugReloadScene extends Scene {
 
 		for (let obj of this.getObjects("reload")) {
 			obj.mesh = await assets.loadMesh(meshes[this.index % meshes.length]);
-			obj.textures[0] = await assets.loadTexture(textures[this.index % textures.length]);
-			obj.fragShader = await assets.loadShader(shaders[this.index % shaders.length]);
+			obj.frag.textures[0] = await assets.loadTexture(textures[this.index % textures.length]);
+			obj.frag.shader = await assets.loadShader(shaders[this.index % shaders.length]);
 			obj.reload = true;
 		}
 	}

@@ -1,11 +1,10 @@
 import type { Player, CameraMode } from "./player";
 import type { Object } from "./object";
 import type { Trigger } from "./trigger";
-import { Uniforms } from "./uniforms";
-import { Vec2, Vec3, Vec4 } from "./vec";
+import { Vec2, Vec3 } from "./vec";
 import type { Camera } from "./camera";
-import type { Assets, FontPath, MaterialPath, MeshPath, Shader, ShaderPath, Texture, TexturePath } from "./assets";
-import { defaultPostShader } from "./defaults";
+import type { Assets, FontPath, MaterialPath, MeshPath, ShaderPath, TexturePath } from "./assets";
+import { getDefaultPostShaderStage, type PostShaderStage } from "./shader_stage";
 
 export class Scene {
 	name: string = "none";
@@ -19,10 +18,7 @@ export class Scene {
 	spawnRot: Vec3 = new Vec3();
 
 	/** post fragment shader */
-	postShader: Shader = defaultPostShader;
-	postUniforms: Uniforms = new Uniforms();
-	postTextures: Texture[] = [];
-	postConfig: Vec4 = new Vec4();
+	post: PostShaderStage = getDefaultPostShaderStage();
 
 	/** renders depth to $shadowmap builtin texture */
 	shadowCamera?: Camera;

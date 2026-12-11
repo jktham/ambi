@@ -15,7 +15,7 @@ export class EchoScene extends Scene {
 		this.name = "echo";
 		this.spawnPos = new Vec3(0, 1.8, 0);
 
-		this.postUniforms = new PostEchoUniforms();
+		this.post.uniforms = new PostEchoUniforms();
 
 		this.phong.light.pos = new Vec3(0, 10, 0);
 
@@ -27,31 +27,31 @@ export class EchoScene extends Scene {
 	}
 
 	async init(assets: Assets) {
-		this.postShader = await assets.loadShader("post/echo.frag.wgsl");
+		this.post.shader = await assets.loadShader("post/echo.frag.wgsl");
 
 		let obj = new Object();
 		obj.model = Mat4.transform(new Vec3(0, 2, -2), new Vec3(), 1.0);
 		obj.mesh = generateTextMesh(":text1.obj", await assets.loadFont("noto_outline.fnt"), "[E] to fire pulse", 0.5, "center");
-		obj.textures = [await assets.loadTexture("fonts/noto_outline.png")];
+		obj.frag.textures = [await assets.loadTexture("fonts/noto_outline.png")];
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.mesh = await assets.loadMesh("quad.obj");
 		obj.model = Mat4.transform(new Vec3(), new Vec3(), 20);
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.mesh = await assets.loadMesh("monke.obj");
-		obj.vertShader = await assets.loadShader("world/instanced.vert.wgsl");
-		obj.vertUniforms = new InstancedUniforms();
-		obj.fragShader = await assets.loadShader("world/phong.frag.wgsl");
-		obj.fragUniforms = this.phong;
+		obj.vert.shader = await assets.loadShader("world/instanced.vert.wgsl");
+		obj.vert.uniforms = new InstancedUniforms();
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
 
 		let count = 1000;
 		let range = 100;
-		let inst = obj.vertUniforms as InstancedUniforms;
+		let inst = obj.vert.uniforms as InstancedUniforms;
 		inst.instanceCount = count;
 		for (let i=0; i<count; i++) {
 			let model = Mat4.translate(new Vec3(Math.random()*range - range/2, Math.random()*range - range/2, Math.random()*range - range/2)).mul(Mat4.rotateIntrinsic(new Vec3(Math.random()*2*Math.PI, Math.random()*2*Math.PI, Math.random()*2*Math.PI)));
@@ -63,7 +63,7 @@ export class EchoScene extends Scene {
 		obj = new Object();
 		obj.tags = ["pulse_source"];
 		obj.mesh = await assets.loadMesh("uvsphere.obj");
-		obj.textures = [await assets.loadTexture("colors/white.png")];
+		obj.frag.textures = [await assets.loadTexture("colors/white.png")];
 		obj.model = Mat4.transform(new Vec3(0, 10, 0), new Vec3(), 1);
 		this.objects.push(obj);
 	}
@@ -84,7 +84,7 @@ export class EchoScene extends Scene {
 	}
 
 	sendPulse(origin: Vec3, color: Vec4, time: number) {
-		let u = this.postUniforms as PostEchoUniforms;
+		let u = this.post.uniforms as PostEchoUniforms;
 		u.pulse_origins.unshift(new Vec3(origin.x, origin.y, origin.z));
 		u.pulse_origins.pop();
 		u.pulse_times.unshift(time);

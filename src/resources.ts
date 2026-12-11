@@ -1,5 +1,5 @@
 import { MESH_STRIDE, type Mesh, type MeshPath, type Shader, type Texture, type TexturePath, type VertShaderPath } from "./assets";
-import { libDataShader } from "./defaults";
+import { libDataShader } from "./raw_assets";
 import type { oid } from "./object";
 import { GlobalUniforms, ObjectUniforms, PostUniforms, Uniforms } from "./uniforms";
 import type { Vec2 } from "./vec";
