@@ -3,7 +3,7 @@ import { Scene } from "../scene";
 import { Object } from "../object";
 import { InstancedUniforms, PostPsxFogUniforms } from "../uniforms";
 import { Mat4, Vec2, Vec3, Vec4 } from "../vec";
-import { rad, rnd, rndvec3 } from "../utils";
+import { rad, rnd, rndvec3 } from "../math";
 import type { Assets } from "../assets";
 
 export class PierScene extends Scene {

@@ -2,7 +2,7 @@ import type { Player } from "../player";
 import { Scene } from "../scene";
 import { Object } from "../object";
 import { InstancedUniforms, PostPsxFogUniforms } from "../uniforms";
-import { rad, rnd } from "../utils";
+import { rad, rnd } from "../math";
 import { Mat4, Vec2, Vec3, Vec4 } from "../vec";
 import type { Assets } from "../assets";
 

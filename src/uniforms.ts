@@ -1,4 +1,4 @@
-import { lerp, rnd } from "./utils";
+import { lerp, rnd } from "./math";
 import { Mat4, Vec2, Vec3, Vec4 } from "./vec";
 
 /** uniform data, memory layout according to https://webgpufundamentals.org/webgpu/lessons/resources/wgsl-offset-computer.html# */
@@ -22,6 +22,7 @@ export class Uniforms {
 	}
 }
 
+/** one instance of global uniforms that is always bound in world shaders */
 export class GlobalUniforms extends Uniforms {
 	name = "GlobalUniforms";
 
@@ -53,6 +54,7 @@ export class GlobalUniforms extends Uniforms {
 	}
 }
 
+/** per object uniforms that are always bound in world shaders */
 export class ObjectUniforms extends Uniforms {
 	name = "ObjectUniforms";
 
@@ -223,6 +225,7 @@ export class RayspheresUniforms extends Uniforms {
 	}
 }
 
+/** one instance of global uniforms that is always bound in post shaders */
 export class PostUniforms extends Uniforms {
 	name = "PostUniforms";
 

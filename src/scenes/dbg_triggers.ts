@@ -6,7 +6,7 @@ import type { Player } from "../player";
 import { AreaTrigger, PortalTrigger } from "../trigger";
 import { Bbox } from "../bbox";
 import type { Assets } from "../assets";
-import { rad } from "../utils";
+import { rad } from "../math";
 
 export class DebugTriggersScene extends Scene {
 	phong = new PhongUniforms();

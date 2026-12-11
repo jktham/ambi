@@ -5,7 +5,7 @@ import type { Player } from "../player";
 import { PhongUniforms, PostOutlineUniforms } from "../uniforms";
 import { Camera } from "../camera";
 import type { Assets } from "../assets";
-import { rad, rnd, rndvec3 } from "../utils";
+import { rad, rnd, rndvec3 } from "../math";
 import { PortalTrigger } from "../trigger";
 import { engine } from "../main";
 

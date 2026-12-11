@@ -4,7 +4,7 @@ import { PhongUniforms } from "../uniforms";
 import { Mat4, Vec3, Vec4 } from "../vec";
 import type { Player } from "../player";
 import type { Assets } from "../assets";
-import { clamp, rad } from "../utils";
+import { clamp, rad } from "../math";
 import { generateTextMesh } from "../parse";
 
 export class DebugRotationScene extends Scene {

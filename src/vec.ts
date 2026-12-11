@@ -1,4 +1,4 @@
-import { lerp } from "./utils";
+import { lerp } from "./math";
 
 export class Vec2 {
 	data: [number, number];
