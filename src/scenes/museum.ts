@@ -534,14 +534,16 @@ export class MuseumScene extends Scene {
 		obj.model = Mat4.transform(new Vec3(0, 0.01, 4), new Vec3(0, 0, 0), new Vec3(8, 1, 4));
 		obj.mesh = await assets.loadMesh("quad.obj");
 		obj.frag.textures = [await assets.loadTexture("colors/white.png")];
-		obj.color = new Vec4(1, 0, 0, 1);
+		obj.color = Vec4.fromHex("#0065ff");
+		obj.mask = MASK_OUTLINE_NONE;
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(0, 0.01, -4), new Vec3(0, 0, 0), new Vec3(8, 1, 4));
 		obj.mesh = await assets.loadMesh("quad.obj");
 		obj.frag.textures = [await assets.loadTexture("colors/white.png")];
-		obj.color = new Vec4(0, 0, 1, 1);
+		obj.color = Vec4.fromHex("#ff5d00");
+		obj.mask = MASK_OUTLINE_NONE;
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
@@ -559,7 +561,7 @@ export class MuseumScene extends Scene {
 		obj.mesh = await assets.loadMesh("quad_v.obj");
 		obj.frag.textures = ["$portal_0"];
 		obj.portal_visible = [false];
-		obj.mask = 0;
+		obj.mask = MASK_OUTLINE_NONE;
 		obj.frag.shader = await assets.loadShader("world/portal.frag.wgsl");
 		this.roomObjects[r].push(obj);
 
@@ -569,12 +571,10 @@ export class MuseumScene extends Scene {
 		trg.onEnter = () => {
 			engine.player.position = ptf.mulVec(engine.player.position);
 			engine.player.rotation = engine.player.rotation.add(new Vec3(0, rad(180), 0));
-			console.log("enter");
 		}
 		trg.onLeave = () => {
 			engine.player.position = ptf.mulVec(engine.player.position);
 			engine.player.rotation = engine.player.rotation.add(new Vec3(0, rad(180), 0));
-			console.log("leave");
 		}
 		this.roomTriggers[r].push(trg);
 

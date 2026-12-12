@@ -270,6 +270,16 @@ export class Vec4 {
 	static lerp(a: Vec4, b: Vec4, t: number): Vec4 {
 		return new Vec4(lerp(a.x, b.x, t), lerp(a.y, b.y, t), lerp(a.z, b.z, t), lerp(a.w, b.w, t));
 	}
+
+	/** returns 0..1 vec4 from 3 or 4 digit hex color code */
+	static fromHex(hex: `#${string}`) {
+		let b16 = hex.slice(1);
+		if (!(b16.length == 6 || b16.length == 8)) {
+			throw new Error("invalid hex input, must be 3 or 4 digits")
+		}
+		let u8 = [parseInt(b16.slice(0, 2), 16), parseInt(b16.slice(2, 4), 16), parseInt(b16.slice(4, 6), 16), b16.length > 6 ? parseInt(b16.slice(6, 8), 16) : 255];
+		return new Vec4(u8[0], u8[1], u8[2], u8[3]).div(255);
+	}
 }
 
 export type N16 = [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number];
