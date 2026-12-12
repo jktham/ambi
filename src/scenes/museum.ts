@@ -1,25 +1,26 @@
 import type { Player } from "../player";
 import { Scene } from "../scene";
 import { Object } from "../object";
-import { AreaTrigger } from "../trigger";
+import { AreaTrigger, PortalTrigger, Trigger } from "../trigger";
 import { InstancedUniforms, PhongUniforms, PostOutlineUniforms, RayspheresUniforms } from "../uniforms";
 import { clamp, rad, rnd, rndarr, rndint, rndseed, rndvec3, rndvec4 } from "../math";
 import { Mat4, Vec2, Vec3, Vec4 } from "../vec";
 import { engine } from "../main";
 import type { Assets, TexturePath } from "../assets";
 import { generateTextMesh } from "../parse";
+import { Camera } from "../camera";
 
 const MASK_OUTLINE_NONE = 13;
 const MASK_OUTLINE_EXT_ONLY = 14;
 const MASK_OUTLINE_WHITE = 15;
 
-const N_ROOMS = 10;
-const FIRST_ROOM = 0;
+const N_ROOMS = 11;
+const FIRST_ROOM = 10;
 
 export class MuseumScene extends Scene {
 	roomSlots: number[] = [0, 1, 2, 3, 4]; // CNESW
 	roomObjects: Object[][] = Array(N_ROOMS).fill(0).map(_ => []); // different [] objects
-	roomTriggers: AreaTrigger[][] = Array(N_ROOMS).fill(0).map(_ => []);
+	roomTriggers: Trigger[][] = Array(N_ROOMS).fill(0).map(_ => []);
 
 	phong = new PhongUniforms();
 
@@ -39,6 +40,7 @@ export class MuseumScene extends Scene {
 		this.cameraMode = "walk";
 		this.resolution = new Vec2(1920, 1080);
 		this.spawnPos = new Vec3(0.001, 2, 0.001);
+		this.portalCameras = [new Camera()];
 
 		let postUniforms = new PostOutlineUniforms();
 		postUniforms.scale.fill(2);
@@ -76,12 +78,12 @@ export class MuseumScene extends Scene {
 	async init(assets: Assets) {
 		this.post.shader = await assets.loadShader("post/outline.frag.wgsl");
 
-		// room 0: portals
+		// room 0: doors
 		let r = 0;
 		let o = await this.createRoomBase(assets);
 		this.roomObjects[r].push(...o);
 		
-		let [o2, t] = await this.createPortals(assets, this.portalScenes);
+		let [o2, t] = await this.createDoors(assets, this.portalScenes);
 		this.roomObjects[r].push(...o2);
 		this.roomTriggers[r].push(...t);
 
@@ -523,6 +525,58 @@ export class MuseumScene extends Scene {
 		obj.frag.shader = await assets.loadShader("world/base.frag.wgsl");
 		this.roomObjects[r].push(obj);
 
+		// room 10: mirror
+		r = 10;
+		o = await this.createRoomBase(assets);
+		this.roomObjects[r].push(...o);
+
+		obj = new Object();
+		obj.model = Mat4.transform(new Vec3(0, 0.01, 4), new Vec3(0, 0, 0), new Vec3(8, 1, 4));
+		obj.mesh = await assets.loadMesh("quad.obj");
+		obj.frag.textures = [await assets.loadTexture("colors/white.png")];
+		obj.color = new Vec4(1, 0, 0, 1);
+		this.roomObjects[r].push(obj);
+
+		obj = new Object();
+		obj.model = Mat4.transform(new Vec3(0, 0.01, -4), new Vec3(0, 0, 0), new Vec3(8, 1, 4));
+		obj.mesh = await assets.loadMesh("quad.obj");
+		obj.frag.textures = [await assets.loadTexture("colors/white.png")];
+		obj.color = new Vec4(0, 0, 1, 1);
+		this.roomObjects[r].push(obj);
+
+		obj = new Object();
+		obj.model = Mat4.transform(new Vec3(0, -0.01, 0), new Vec3(0, rad(0), 0), 1);
+		obj.mesh = await assets.loadMesh("museum/portal_frame.obj");
+		obj.collider = await assets.loadCollider("museum/portal_frame.obj");
+		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.mask = 2;
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
+		this.roomObjects[r].push(obj);
+
+		obj = new Object();
+		obj.model = Mat4.transform(new Vec3(0, 2-0.01, 0), new Vec3(0, rad(0), 0), new Vec3(1, 2, 1));
+		obj.mesh = await assets.loadMesh("quad_v.obj");
+		obj.frag.textures = ["$portal_0"];
+		obj.portal_visible = [false];
+		obj.mask = 0;
+		obj.frag.shader = await assets.loadShader("world/portal.frag.wgsl");
+		this.roomObjects[r].push(obj);
+
+		let ptf = Mat4.rotateY(rad(180));
+		let trg = new PortalTrigger();
+		trg.model = obj.model;
+		trg.onEnter = () => {
+			engine.player.position = ptf.mulVec(engine.player.position);
+			engine.player.rotation = engine.player.rotation.add(new Vec3(0, rad(180), 0));
+			console.log("enter");
+		}
+		trg.onLeave = () => {
+			engine.player.position = ptf.mulVec(engine.player.position);
+			engine.player.rotation = engine.player.rotation.add(new Vec3(0, rad(180), 0));
+			console.log("leave");
+		}
+		this.roomTriggers[r].push(trg);
 
 		// concat
 		this.applyRoomOffsets();
@@ -666,6 +720,13 @@ export class MuseumScene extends Scene {
 			obj.model = Mat4.translate(t).mul(Mat4.lookIn(dir).mul(Mat4.scale(s))); // negate so +z towards player
 			obj.update = true;
 		}
+
+		player.updateCamera();
+		let ptf = Mat4.rotateY(rad(180));
+		this.portalCameras[0].model = ptf.mul(player.camera.model);
+		this.portalCameras[0].aspect = player.camera.aspect;
+		this.portalCameras[0].fov = player.camera.fov;
+		this.portalCameras[0].updateMatrices();
 	}
 
 	async interact(time: number, player: Player, assets: Assets) {
@@ -789,7 +850,7 @@ export class MuseumScene extends Scene {
 		return objects;
 	}
 
-	async createPortals(assets: Assets, scenes: string[][]): Promise<[Object[], AreaTrigger[]]> {
+	async createDoors(assets: Assets, scenes: string[][]): Promise<[Object[], AreaTrigger[]]> {
 		let objects: Object[] = [];
 		let triggers: AreaTrigger[] = [];
 

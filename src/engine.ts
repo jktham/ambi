@@ -141,8 +141,8 @@ export class Engine {
 
 		// ---- player ----
 		this.profiler.start("    updatePlayer");
-        this.player.updatePosition(this.input.activeActions, deltaTime);
-        this.player.updateRotation(this.input.cursorChange);
+        this.player.move(this.input.activeActions, deltaTime);
+        this.player.rotate(this.input.cursorChange);
         this.input.resetChange();
 		this.player.updateCamera();
 		this.profiler.stop("    updatePlayer");

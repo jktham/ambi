@@ -32,11 +32,20 @@ export class Player {
 
 	private objects: Object[] = [];
 
+	updateBasis() {
+		let rot = Mat4.rotateHeading(this.rotation);
+		this.front = rot.mulVec(new Vec3(0, 0, -1)).normalize();
+		this.right = rot.mulVec(new Vec3(1, 0, 0)).normalize();
+		this.up = rot.mulVec(new Vec3(0, 1, 0)).normalize();
+	}
+
 	/** update position based on action input */
-	updatePosition(actions: Set<Action>, deltaTime: number) {
+	move(actions: Set<Action>, deltaTime: number) {
 		if (this.mode == "static") {
 			return;
 		}
+
+		this.updateBasis();
 
 		let velocity = new Vec3();
 		let front = this.front;
@@ -85,7 +94,7 @@ export class Player {
 	}
 
 	/** update rotation based on cursor input */
-	updateRotation(cursorChange: Vec2) {
+	rotate(cursorChange: Vec2) {
 		if (this.mode == "static") {
 			return;
 		}
@@ -94,10 +103,7 @@ export class Player {
 		this.rotation.y += -cursorChange.x * this.sensitivity;
 		this.rotation.x = clamp(this.rotation.x, -Math.PI/2 + 0.01, Math.PI/2 - 0.01);
 
-		let rot = Mat4.rotateHeading(this.rotation);
-		this.front = rot.mulVec(new Vec3(0, 0, -1)).normalize();
-		this.right = rot.mulVec(new Vec3(1, 0, 0)).normalize();
-		this.up = rot.mulVec(new Vec3(0, 1, 0)).normalize();
+		this.updateBasis();
 	}
 
 	/** update player camera transforms, keep in sync with player pos */

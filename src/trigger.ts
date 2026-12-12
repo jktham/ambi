@@ -2,6 +2,7 @@ import { Bbox } from "./bbox";
 import { Mat4, Vec3 } from "./vec";
 
 export class Trigger {
+	model: Mat4 = new Mat4();
 	enabled: boolean = true;
 	active: boolean = false; // true while player in area or alternating after portal enter
 	onEnter?: Function;
