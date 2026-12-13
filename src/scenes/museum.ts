@@ -592,16 +592,37 @@ export class MuseumScene extends Scene {
 		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		obj.vert.shader = await assets.loadShader("world/instanced.vert.wgsl");
-		let uniforms = new InstancedUniforms();
-		uniforms.instanceCount = 4;
-		uniforms.models = [
+		let inst = new InstancedUniforms();
+		inst.instanceCount = 4;
+		inst.models = [
 			Mat4.transform(new Vec3(0, 0, -88), new Vec3(0, 0, 0), 1),
 			Mat4.transform(new Vec3(88, 0, 0), new Vec3(0, 0, 0), 1),
 			Mat4.transform(new Vec3(0, 0, 88), new Vec3(0, 0, 0), 1),
 			Mat4.transform(new Vec3(-88, 0, 0), new Vec3(0, 0, 0), 1),
 		];
-		uniforms.normals = uniforms.models.map(m => m.inverse().transpose());
-		obj.vert.uniforms = uniforms;
+		inst.normals = inst.models.map(m => m.inverse().transpose());
+		obj.vert.uniforms = inst;
+		this.objects.push(obj);
+
+		obj = new Object();
+		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(0, 0, 0), 1);
+		obj.mesh = await assets.loadMesh("quad_v.obj");
+		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.mask = 0;
+		obj.color = new Vec4(0, 0, 0, 1);
+		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.uniforms = this.phong;
+		obj.vert.shader = await assets.loadShader("world/instanced.vert.wgsl");
+		inst = new InstancedUniforms();
+		inst.instanceCount = 4;
+		inst.models = [
+			Mat4.transform(new Vec3(0, 0, -120), new Vec3(0, 0, 0), 20),
+			Mat4.transform(new Vec3(120, 0, 0), new Vec3(0, rad(90), 0), 20),
+			Mat4.transform(new Vec3(0, 0, 120), new Vec3(0, 0, 0), 20),
+			Mat4.transform(new Vec3(-120, 0, 0), new Vec3(0, rad(90), 0), 20),
+		];
+		inst.normals = inst.models.map(m => m.inverse().transpose());
+		obj.vert.uniforms = inst;
 		this.objects.push(obj);
 	}
 
