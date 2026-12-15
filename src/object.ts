@@ -1,4 +1,5 @@
 import { type Mesh, type Collider } from "./assets";
+import type { Params } from "./params";
 import { defaultMesh } from "./raw_assets";
 import { getDefaultFragShaderStage, getDefaultVertShaderStage, type FragShaderStage, type VertShaderStage } from "./shader_stage";
 import { Mat4, Vec4 } from "./vec";
@@ -53,6 +54,20 @@ export class Object {
     /** shader stages, contain shader, non-base uniforms, textures */
     vert: VertShaderStage = getDefaultVertShaderStage();
     frag: FragShaderStage = getDefaultFragShaderStage();
+
+    /** user editable params */
+    params: Params = new Map([
+        ["tags", "string[]"],
+        ["visible", "boolean"],
+        ["collidable", "boolean"],
+        ["color", "vec4"],
+        ["mesh", "mesh"],
+        ["mask", "number"],
+        ["cull", "number"],
+        ["uv_scale", "number"],
+        ["z", "number"],
+        ["z_sort", "number"],
+    ]);
 
     constructor() {
         this.id = id_counter;

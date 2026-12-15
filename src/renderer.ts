@@ -1,9 +1,9 @@
 import type { Camera } from "./camera";
 import type { Profiler } from "./profiler";
-import { MESH_STRIDE, type Shader, type Texture } from "./assets";
+import { MESH_STRIDE } from "./assets";
 import type { Scene } from "./scene";
 import type { Object } from "./object";
-import { GlobalUniforms, ObjectUniforms, PostUniforms, Uniforms } from "./uniforms";
+import { GlobalUniforms, ObjectUniforms, PostUniforms } from "./uniforms";
 import { Mat4, Vec2 } from "./vec";
 import type { Gui } from "./gui";
 import { Resources, type ObjectResources } from "./resources";
@@ -21,9 +21,6 @@ export class Renderer {
     private scenePortalsCount = 0;;
 
     resolution: Vec2 = new Vec2(960, 540);
-	postShaderOverride?: Shader;
-	postFragUniformsOverride?: Uniforms;
-	postTexturesOverride?: Texture[];
 
     constructor(canvas: HTMLCanvasElement, profiler: Profiler) {
         canvas.width = this.resolution.x;
@@ -173,24 +170,25 @@ export class Renderer {
 
     async loadPost(scene: Scene) {
         this.resources.destroyPostBuffers();
+        const post = scene.post;
 
         // post pipeline
-        this.resources.postPipeline = this.resources.createPostPipeline(this.postShaderOverride ?? scene.post.shader, this.presentationFormat);
+        this.resources.postPipeline = this.resources.createPostPipeline(post.shader, this.presentationFormat);
 
         // post uniforms
-        [this.resources.postBaseUniformBuffer, this.resources.postFragUniformBuffer, this.resources.postUniformBindgroup] = this.resources.createPostUniformBuffers(this.postFragUniformsOverride ?? scene.post.uniforms, this.resources.postPipeline);
+        [this.resources.postBaseUniformBuffer, this.resources.postFragUniformBuffer, this.resources.postUniformBindgroup] = this.resources.createPostUniformBuffers(post.uniforms, this.resources.postPipeline);
 
         // framebuffer textures
         this.resources.postFramebufferBindgroup = this.resources.createPostFramebufferBindgroup(this.resources.postPipeline);
 
         // post textures
-        for (let texture of this.postTexturesOverride ?? scene.post.textures) {
+        for (let texture of post.textures) {
             if (!this.resources.postTextureBuffers.has(texture.path)) {
                 const textureBuffer = this.resources.createTextureBuffer(texture);
                 this.resources.postTextureBuffers.set(texture.path, textureBuffer);
             }
         }
-        const textureBuffers = (this.postTexturesOverride ?? scene.post.textures).map(texture => this.resources.postTextureBuffers.get(texture.path)!);
+        const textureBuffers = post.textures.map(texture => this.resources.postTextureBuffers.get(texture.path)!);
         const textureBindgroup = this.resources.createTextureBindgroup(textureBuffers, this.resources.postPipeline);
         this.resources.postTextureBindgroup = textureBindgroup;
     }
@@ -335,7 +333,7 @@ export class Renderer {
 
         this.device.queue.writeBuffer(postBaseUniformBuffer, 0, postBaseUniforms.update().buffer);
 
-        let postUniforms = this.postFragUniformsOverride ?? scene.post.uniforms;
+        let postUniforms = scene.post.uniforms;
         if (postUniforms.size() > 0) {
             this.device.queue.writeBuffer(postFragUniformBuffer, 0, postUniforms.update().buffer);
         }

@@ -10,6 +10,7 @@ import type { Vec2 } from "./vec";
 import { Profiler } from "./profiler";
 import { Player } from "./player";
 import { resetIdCounter, type Object } from "./object";
+import type { PostShaderStage } from "./shader_stage";
 
 /** main engine class, holds subcomponents and handles update and draw loop */
 export class Engine {
@@ -43,28 +44,18 @@ export class Engine {
 		this.gui = new Gui(this); // needs some things to be constructed already
 	}
 
-	async run(scene: string) {
+	async run(scene: Scene) {
 		await this.renderer.init();
 		await this.setScene(scene);
 	}
 
-	async setScene(name: string) {
+	async setScene(scene: Scene) {
 		cancelAnimationFrame(this.scheduledFrameHandle);
 		this.deltaHist = [];
-        console.log(`setting scene: ${name}`);
-		this.gui.updateInfoText(`loading scene: ${name}`);
+        console.log(`setting scene: ${scene.name}`);
+		this.gui.updateInfoText(`loading scene: ${scene.name}`);
 
-		if (name != this.scene.name) {
-			this.assets.clear();
-		}
-
-		let scene = scenes.get(name);
-		if (scene) {
-			this.scene = new scene();
-		} else {
-			console.error(`no scene called ${name}`);
-			this.scene = new Scene();
-		}
+		this.scene = scene;
 
 		this.renderer.setResolution(this.scene.resolution); // just for black screen during load
 
@@ -76,19 +67,15 @@ export class Engine {
         console.log(`initializing scene`);
 		await this.scene.init(this.assets);
 
-		this.renderer.postShaderOverride = undefined;
-		this.renderer.postFragUniformsOverride = undefined;
-		this.renderer.postTexturesOverride = undefined;
-
 		this.player.mode = this.scene.cameraMode;
 		this.player.position = this.scene.spawnPos;
 		this.player.rotation = this.scene.spawnRot;
 		this.player.loadObjects(this.scene.objects);
 
 		this.gui.updateSceneSelect(this.scene.name);
-		this.gui.updatePostSelect("scene", this.scene.post.shader.path, this.scene.post.uniforms, this.scene.post.textures.map(t => t.path));
 		this.gui.updateCameraModeSelect(this.scene.cameraMode);
 		this.gui.updateResolutionInput(this.scene.resolution);
+		this.gui.updateParamsTargetSelect(this.scene);
 
         console.log(`loading scene`);
 		await this.renderer.loadScene(this.scene, this.gui);
@@ -99,26 +86,12 @@ export class Engine {
 		this.loop();
 	}
 
-	async setPost(shaderPath: ShaderPath | "scene", uniforms: Uniforms, texturePaths: TexturePath[]) {
+	async setPost(post: PostShaderStage) {
 		cancelAnimationFrame(this.scheduledFrameHandle);
 		this.deltaHist = [];
-		console.log(`loading post: ${shaderPath}`);
-		this.gui.updateInfoText(`loading post: ${shaderPath}`);
+		console.log(`loading post: ${post.name}`);
+		this.gui.updateInfoText(`loading post: ${post.name}`);
 
-		let textures = await Promise.all(texturePaths.map(async path => await this.assets.loadTexture(path)));
-
-		if (shaderPath == "scene") { // use scene default
-			this.renderer.postShaderOverride = undefined;
-			this.renderer.postFragUniformsOverride = undefined;
-			this.renderer.postTexturesOverride = textures.length > 0 ? textures : undefined;
-			this.gui.updatePostSelect(shaderPath, this.scene.post.shader.path, this.scene.post.uniforms, (this.renderer.postTexturesOverride ?? this.scene.post.textures).map(t => t.path));
-
-		} else {
-			this.renderer.postShaderOverride = await this.assets.loadShader(shaderPath);
-			this.renderer.postFragUniformsOverride = uniforms;
-			this.renderer.postTexturesOverride = textures;
-			this.gui.updatePostSelect(shaderPath, this.scene.post.shader.path, this.renderer.postFragUniformsOverride, this.renderer.postTexturesOverride.map(t => t.path));
-		}
 		await this.renderer.loadPost(this.scene);
 
         console.log(`done`);

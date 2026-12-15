@@ -1,15 +1,15 @@
 import { cameraModes, type CameraMode } from "./player";
-import { postShaders, resolutionPresets, scenes } from "./presets";
+import { instantiateScene, resolutionPresets, scenes } from "./presets";
 import type { Engine } from "./engine";
-import { Uniforms } from "./uniforms";
 import { Vec2 } from "./vec";
-import type { FragShaderPath, ShaderPath, TexturePath } from "./assets";
+import { Scene } from "./scene";
+import { deserializeParam, getField, serializeParam, setField, updateParent, type ParamParent, type ParamParentType, type ParamType } from "./params";
 
 /** </3 */
 export class Gui {
+	private engine!: Engine;
 	private info: HTMLSpanElement = document.getElementById("gui-info")! as HTMLSpanElement;
 	private sceneSelect: HTMLSelectElement = document.getElementById("gui-scene-select")! as HTMLSelectElement;
-	private postSelect: HTMLSelectElement = document.getElementById("gui-post-select")! as HTMLSelectElement;
 	private cameraModeSelect: HTMLSelectElement = document.getElementById("gui-camera-mode-select")! as HTMLSelectElement;
 	private resolutionInputX: HTMLInputElement = document.getElementById("gui-resolution-input-x")! as HTMLInputElement;
 	private resolutionInputY: HTMLInputElement = document.getElementById("gui-resolution-input-y")! as HTMLInputElement;
@@ -17,29 +17,22 @@ export class Gui {
 	private fovRange: HTMLInputElement = document.getElementById("gui-fov-range")! as HTMLInputElement;
 	private fovInput: HTMLInputElement = document.getElementById("gui-fov-input")! as HTMLInputElement;
 	private keyboardInput: HTMLInputElement = document.getElementById("gui-keyboard-input")! as HTMLInputElement;
+	private paramsTargetSelect: HTMLSelectElement = document.getElementById("gui-params-target")! as HTMLSelectElement;
+	private paramsList: HTMLDivElement = document.getElementById("gui-params-list")! as HTMLDivElement;
 
 	private inputKeyUpHandles: Map<string, number> = new Map();
 
 	constructor(engine: Engine) {
+		this.engine = engine;
+		
 		for (let scene of scenes.keys()) {
 			this.sceneSelect.options.add(new Option(scene));
 		}
 		this.sceneSelect.addEventListener("change", async (e) => {
-			await engine.setScene((e.target as HTMLSelectElement).value);
+			let name = (e.target as HTMLSelectElement).value;
+			await engine.setScene(instantiateScene(name));
 		});
 		this.sceneSelect.addEventListener("keydown", (e) => {
-			if (e.key.length == 1 && !e.ctrlKey) {
-				e.preventDefault();
-			}
-		});
-		for (let postShader of postShaders.keys()) {
-			this.postSelect.options.add(new Option(postShader));
-		}
-		this.postSelect.addEventListener("change", async (e) => {
-			let value = (e.target as HTMLSelectElement).value as FragShaderPath | "scene";
-			await engine.setPost(value, (postShaders.get(value)?.[0] ?? new Uniforms()), postShaders.get(value)?.[1] ?? []); // TODO
-		});
-		this.postSelect.addEventListener("keydown", (e) => {
 			if (e.key.length == 1 && !e.ctrlKey) {
 				e.preventDefault();
 			}
@@ -127,9 +120,6 @@ export class Gui {
 			if (!isNaN(Number(e.key)) && Number(e.key) < this.sceneSelect.options.length && e.key != " ") {
 				this.sceneSelect.value = this.sceneSelect.options[Number(e.key)].value;
 				this.sceneSelect.dispatchEvent(new Event("change"));
-			} else if (e.key.toLowerCase() == "p") {
-				this.postSelect.value = this.postSelect.options[(this.postSelect.selectedIndex + 1) % this.postSelect.options.length].value;
-				this.postSelect.dispatchEvent(new Event("change"));
 			} else if (e.key.toLowerCase() == "m") {
 				this.cameraModeSelect.value = this.cameraModeSelect.options[(this.cameraModeSelect.selectedIndex + 1) % this.cameraModeSelect.options.length].value;
 				this.cameraModeSelect.dispatchEvent(new Event("change"));
@@ -148,13 +138,6 @@ export class Gui {
 		this.sceneSelect.value = name;
 	}
 
-	updatePostSelect(currentShaderPath: ShaderPath | "scene", sceneShader: ShaderPath, uniforms: Uniforms, texturePaths: TexturePath[]) {
-		this.postSelect.value = currentShaderPath;
-		if (currentShaderPath == "scene") {
-			this.postSelect.options[0].label = `scene (${sceneShader})`;
-		}
-	}
-
 	updateCameraModeSelect(cameraMode: CameraMode) {
 		this.cameraModeSelect.value = cameraMode;
 	}
@@ -169,6 +152,101 @@ export class Gui {
 			this.resolutionSelect.value = "";
 		}
 		
+	}
+
+	makeParamRow(obj: ParamParent, parentType: ParamParentType, field: string, type: ParamType): HTMLDivElement {
+		let row = document.createElement("div");
+		let label = document.createElement("span");
+		let input = document.createElement("input");
+		row.className = "row";
+
+		label.textContent = `${field}: ${type}`;
+		input.value = serializeParam(getField(obj, field), type);
+		input.addEventListener("change", async e => {
+			let val = await deserializeParam(input.value, type, this.engine.assets);
+			input.value = serializeParam(val, type);
+			setField(obj, field, val);
+			updateParent(this.engine, obj, parentType, val, field, type);
+			this.reloadParamsList(this.engine.scene);
+		});
+
+		row.appendChild(label);
+		row.appendChild(input);
+		return row;
+	}
+
+	makeParamRowHeader(title: string): HTMLDivElement {
+		let row = document.createElement("div");
+		let label = document.createElement("span");
+		row.className = "row";
+
+		row.textContent = title;
+
+		row.appendChild(label);
+		return row;
+	}
+
+	updateParamsTargetSelect(scene: Scene) {
+		this.paramsTargetSelect.textContent = "";
+
+		this.paramsTargetSelect.options.add(new Option(`scene ${scene.name}`));
+		for (let obj of scene.objects) {
+			this.paramsTargetSelect.options.add(new Option(`obj ${obj.id}`));
+		}
+		this.reloadParamsList(scene);
+
+		this.paramsTargetSelect.addEventListener("change", async (e) => {
+			this.reloadParamsList(scene);
+		});
+	}
+
+	reloadParamsList(scene: Scene) {
+		this.paramsList.textContent = "";
+
+		if (this.paramsTargetSelect.value.startsWith("scene")) {
+			this.paramsList.appendChild(this.makeParamRowHeader("scene params: " + scene.name));
+			for (let [field, type] of scene.params.entries()) {
+				this.paramsList.appendChild(this.makeParamRow(scene, "scene", field, type));
+			}
+			this.paramsList.appendChild(this.makeParamRowHeader("post params: " + scene.post.name));
+			for (let [field, type] of scene.post.params.entries()) {
+				this.paramsList.appendChild(this.makeParamRow(scene.post, "post", field, type));
+			}
+			this.paramsList.appendChild(this.makeParamRowHeader("post uniform params: " + scene.post.uniforms.name));
+			for (let [field, type] of scene.post.uniforms.params.entries()) {
+				this.paramsList.appendChild(this.makeParamRow(scene.post.uniforms, "post_uniforms", field, type));
+			}
+
+		} else {
+			let id: number = Number(this.paramsTargetSelect.value.split(" ")[1]);
+			let object = scene.objects.find(o => o.id == id);
+
+			if (object == undefined) {
+				this.paramsList.appendChild(this.makeParamRowHeader("invalid object"));
+				return;
+			}
+
+			this.paramsList.appendChild(this.makeParamRowHeader("object params: " + object.id));
+			for (let [field, type] of object.params.entries()) {
+				this.paramsList.appendChild(this.makeParamRow(object, "object", field, type));
+			}
+			this.paramsList.appendChild(this.makeParamRowHeader("vert params: " + object.vert.name));
+			for (let [field, type] of object.vert.params.entries()) {
+				this.paramsList.appendChild(this.makeParamRow(object.vert, "vert", field, type));
+			}
+			this.paramsList.appendChild(this.makeParamRowHeader("vert uniform params: " + object.vert.uniforms.name));
+			for (let [field, type] of object.vert.uniforms.params.entries()) {
+				this.paramsList.appendChild(this.makeParamRow(object.vert.uniforms, "vert_uniforms", field, type));
+			}
+			this.paramsList.appendChild(this.makeParamRowHeader("frag params: " + object.frag.name));
+			for (let [field, type] of object.frag.params.entries()) {
+				this.paramsList.appendChild(this.makeParamRow(object.frag, "frag", field, type));
+			}
+			this.paramsList.appendChild(this.makeParamRowHeader("frag uniform params: " + object.frag.uniforms.name));
+			for (let [field, type] of object.frag.uniforms.params.entries()) {
+				this.paramsList.appendChild(this.makeParamRow(object.frag.uniforms, "frag_uniforms", field, type));
+			}
+		}
 	}
 
 }

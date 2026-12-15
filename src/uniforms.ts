@@ -1,4 +1,5 @@
 import { lerp, rnd } from "./math";
+import type { Params } from "./params";
 import { Mat4, Vec2, Vec3, Vec4 } from "./vec";
 
 /** uniform data, memory layout according to https://webgpufundamentals.org/webgpu/lessons/resources/wgsl-offset-computer.html# */
@@ -10,6 +11,9 @@ export class Uniforms {
 	instanceCount = 0;
 	/** sent to shader each frame */
 	data = new Float32Array(this.size());
+
+	/** user editable params */
+	params: Params = new Map();
 	
 	/** size of buffer in floats */
 	size(): number {
@@ -121,6 +125,20 @@ export class PhongUniforms extends Uniforms {
 		falloff_exponential: 0.0,
 	};
 
+	/** user editable params */
+	params: Params = new Map([
+		["material.ambient", "vec3"],
+		["material.diffuse", "vec3"],
+		["material.specular", "vec3"],
+		["material.shininess", "number"],
+		["light.pos", "vec3"],
+		["light.diffuse", "vec3"],
+		["light.specular", "vec3"],
+		["light.falloff_constant", "number"],
+		["light.falloff_linear", "number"],
+		["light.falloff_exponential", "number"],
+	]);
+
 	size(): number {
 		return 28;
 	}
@@ -196,6 +214,22 @@ export class RayspheresUniforms extends Uniforms {
 	background_color = new Vec4(0.0, 0.0, 0.0, 0.0);
 	spheres: RaySphere[] = [];
 
+	/** user editable params */
+	params: Params = new Map([
+		["material.ambient", "vec3"],
+		["material.diffuse", "vec3"],
+		["material.specular", "vec3"],
+		["material.shininess", "number"],
+		["light.pos", "vec3"],
+		["light.diffuse", "vec3"],
+		["light.specular", "vec3"],
+		["light.falloff_constant", "number"],
+		["light.falloff_linear", "number"],
+		["light.falloff_exponential", "number"],
+		["relative_pos", "number"],
+		["background_color", "vec4"],
+	]);
+
 	size(): number {
 		return 36 + 8*this.sphere_count;
 	}
@@ -262,6 +296,17 @@ export class PostPsxFogUniforms extends Uniforms {
 	glow_radius = 8.0;
 	glow_strength = 0.4;
 
+	/** user editable params */
+	params: Params = new Map([
+		["fog_start", "number"],
+		["fog_end", "number"],
+		["fog_color", "vec4"],
+		["glow_samples", "number"],
+		["glow_step", "number"],
+		["glow_radius", "number"],
+		["glow_strength", "number"],
+	]);
+
 	size(): number {
 		return 12;
 	}
@@ -287,6 +332,13 @@ export class PostOutlineUniforms extends Uniforms {
 	mode = [1].concat(new Array<number>(16-1).fill(0));
 	color = new Array<Vec4>(16).fill(new Vec4()).map(_ => new Vec4(1, 1, 1, 1));
 
+	/** user editable params */
+	params: Params = new Map([
+		["scale", "number[]"],
+		["mode", "number[]"],
+		["color", "vec4[]"],
+	]);
+
 	size(): number {
 		return 96;
 	}
@@ -306,6 +358,13 @@ export class PostEchoUniforms extends Uniforms {
 	pulse_origins = new Array<Vec3>(16).fill(new Vec3());
 	pulse_colors = new Array<Vec4>(16).fill(new Vec4(1, 1, 1, 1));
 	pulse_times = new Array<number>(16).fill(0);
+
+	/** user editable params */
+	params: Params = new Map([
+		["pulse_origins", "vec3[]"],
+		["pulse_colors", "vec4[]"],
+		["pulse_times", "number[]"],
+	]);
 
 	size(): number {
 		return 16*4 + 16*4 + 16;
@@ -339,6 +398,13 @@ export class PostSsaoUniforms extends Uniforms {
 	radius = 1.0;
 	noise = true;
 
+	/** user editable params */
+	params: Params = new Map([
+		["samples", "number"],
+		["radius", "number"],
+		["noise", "boolean"],
+	]);
+
 	size(): number {
 		return 64*4 + 4; // vec4f array alignment
 	}
@@ -362,6 +428,16 @@ export class PostDitherUniforms extends Uniforms {
 	frames = 3;
 	speed = 10.0;
 
+	/** user editable params */
+	params: Params = new Map([
+		["res", "number"],
+		["scale", "number"],
+		["strength", "number"],
+		["threshold", "number"],
+		["frames", "number"],
+		["speed", "number"],
+	]);
+
 	size(): number {
 		return 6;
 	}
@@ -384,6 +460,14 @@ export class PostAsciiUniforms extends Uniforms {
 	pixel_scale = 4;
 	samples = 4;
 	stages = 8;
+
+	/** user editable params */
+	params: Params = new Map([
+		["char_size", "number"],
+		["pixel_scale", "number"],
+		["samples", "number"],
+		["stages", "number"],
+	]);
 
 	size(): number {
 		return 4;
@@ -410,6 +494,19 @@ export class PostCrtUniforms extends Uniforms {
 	vignette_radius_end = 1.2;
 	noise_strength_multiplicative = 1.0; // color * (noise * noise_strength_multiplicative + 1.0)
 	noise_strength_additive = 0.01; // color + noise * noise_strength_additive
+
+	/** user editable params */
+	params: Params = new Map([
+		["n_scanlines", "number"],
+		["scroll_speed", "number"],
+		["scanline_strength_multiplicative", "number"],
+		["scanline_strength_additive", "number"],
+		["vignette_strength", "number"],
+		["vignette_radius_start", "number"],
+		["vignette_radius_end", "number"],
+		["noise_strength_multiplicative", "number"],
+		["noise_strength_additive", "number"],
+	]);
 
 	size(): number {
 		return 9;

@@ -5,6 +5,7 @@ import { Vec2, Vec3 } from "./vec";
 import type { Camera } from "./camera";
 import type { Assets, FontPath, MaterialPath, MeshPath, ShaderPath, TexturePath } from "./assets";
 import { getDefaultPostShaderStage, type PostShaderStage } from "./shader_stage";
+import type { Params } from "./params";
 
 export class Scene {
 	name: string = "none";
@@ -19,6 +20,9 @@ export class Scene {
 
 	/** post fragment shader */
 	post: PostShaderStage = getDefaultPostShaderStage();
+
+	/** user editable params */
+	params: Params = new Map();
 
 	/** renders depth to $shadowmap builtin texture */
 	shadowCamera?: Camera;

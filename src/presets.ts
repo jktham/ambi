@@ -47,6 +47,15 @@ export const scenes: Map<string, new () => Scene> = new Map([
 	["dbg_reload", DebugReloadScene],
 ]);
 
+export function instantiateScene(name: string): Scene {
+	let scene = scenes.get(name);
+	if (scene == undefined) {
+		console.error("no scene called " + name);
+		return new Scene();
+	}
+	return new scene();
+}
+
 // <path, [uniforms constructor, textures]>
 export const postShaders: Map<FragShaderPath | "scene", [Uniforms, TexturePath[]]> = new Map([
 	["scene", [new Uniforms(), []]], // use scene default

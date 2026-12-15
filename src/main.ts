@@ -1,7 +1,8 @@
 import { Engine } from "./engine";
+import { instantiateScene } from "./presets";
 
 const canvas = document.getElementById("canvas") as HTMLCanvasElement;
 const params = new URLSearchParams(window.location.search);
 
 export const engine = new Engine(canvas);
-engine.run(params.get("scene") || "pier");
+engine.run(instantiateScene(params.get("scene") || "pier"));

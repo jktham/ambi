@@ -38,6 +38,24 @@ body {
 	width: 20rem;
 }
 
+#gui-params {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	max-width: 40rem;
+}
+
+#gui-params-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	max-width: 40rem;
+}
+
+#gui-params-list input {
+	max-width: 10rem;
+}
+
 .row {
 	display: flex;
 	gap: 0.25rem;

@@ -9,6 +9,7 @@ import { engine } from "../main";
 import type { Assets, TexturePath } from "../assets";
 import { generateTextMesh } from "../parse";
 import { Camera } from "../camera";
+import { instantiateScene } from "../presets";
 
 const MASK_OUTLINE_NONE = 13;
 const MASK_OUTLINE_EXT_ONLY = 14;
@@ -929,7 +930,7 @@ export class MuseumScene extends Scene {
 				let t = new AreaTrigger();
 				t.bbox = await assets.loadBbox(`museum/portal_${["h", "v", "h", "v"][i]}.obj`);
 				t.model = Mat4.translate(positions[i][j]);
-				t.onEnter = async () => await engine.setScene(scenes[i][j]);
+				t.onEnter = async () => await engine.setScene(instantiateScene(scenes[i][j]));
 				triggers.push(t);
 			}
 		}
