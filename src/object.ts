@@ -66,7 +66,7 @@ export class Object {
         ["cull", "number"],
         ["uv_scale", "number"],
         ["z", "number"],
-        ["z_sort", "number"],
+        ["z_sort", "boolean"],
     ]);
 
     constructor() {

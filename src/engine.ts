@@ -3,9 +3,7 @@ import { type CameraMode } from "./player";
 import { Input } from "./input";
 import { Scene } from "./scene";
 import { Gui } from "./gui";
-import { Uniforms } from "./uniforms";
 import { Assets, type MaterialPath, type MeshPath, type ShaderPath, type TexturePath } from "./assets";
-import { scenes } from "./presets";
 import type { Vec2 } from "./vec";
 import { Profiler } from "./profiler";
 import { Player } from "./player";
@@ -89,8 +87,8 @@ export class Engine {
 	async setPost(post: PostShaderStage) {
 		cancelAnimationFrame(this.scheduledFrameHandle);
 		this.deltaHist = [];
-		console.log(`loading post: ${post.name}`);
-		this.gui.updateInfoText(`loading post: ${post.name}`);
+		console.log(`loading post: ${post.shader.path}`);
+		this.gui.updateInfoText(`loading post: ${post.shader.path}`);
 
 		await this.renderer.loadPost(this.scene);
 

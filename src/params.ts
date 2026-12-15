@@ -2,7 +2,7 @@ import type { Assets, Mesh, MeshPath, Shader, ShaderPath, Texture, TexturePath }
 import type { Engine } from "./engine";
 import type { Object } from "./object";
 import type { Scene } from "./scene";
-import type { FragShaderStage, PostShaderStage, VertShaderStage } from "./shader_stage";
+import { shaderMap, type FragShaderStage, type PostShaderStage, type VertShaderStage } from "./shader_stage";
 import { Uniforms } from "./uniforms";
 import { Vec2, Vec3, Vec4 } from "./vec";
 
@@ -13,8 +13,11 @@ export type ParamTypePrimitive = "string" | "number" | "boolean" | "vec2" | "vec
 export type ParamType = ParamTypePrimitive | `${ParamTypePrimitive}[]`;
 export type Params = Map<string, ParamType>;
 
-export type ParamParent = Object | Scene | VertShaderStage | FragShaderStage | PostShaderStage | Uniforms;
-export type ParamParentType = "object" | "scene" | "vert" | "frag" | "post" | "vert_uniforms" | "frag_uniforms" | "post_uniforms";
+export type ParamTarget = Object | Scene | VertShaderStage | FragShaderStage | PostShaderStage | Uniforms;
+export type ParamTargetType = "object" | "scene" | "vert" | "frag" | "post" | "vert_uniforms" | "frag_uniforms" | "post_uniforms";
+
+export type ParamParent = Object | Scene;
+export type ParamParentType = "object" | "scene";
 
 export function serializeParam(val: ParamValue, type: ParamType): string {
     if (type.endsWith("[]")) {
@@ -28,11 +31,11 @@ export function serializeParam(val: ParamValue, type: ParamType): string {
             return v;
         }
         case "number": {
-            let v = val as string;
+            let v = val.toString();
             return v;
         }
         case "boolean": {
-            let v = val as string;
+            let v = val.toString();
             return v;
         }
         case "vec2": {
@@ -79,7 +82,7 @@ export async function deserializeParam(str: string, type: ParamType, assets: Ass
             return Number(str);
         }
         case "boolean": {
-            return Boolean(str);
+            return str == "true" ? true : false;
         }
         case "vec2": {
             let vals = str.slice(1, -1).split(",").map(s => Number(s.trim()));
@@ -109,7 +112,7 @@ export async function deserializeParam(str: string, type: ParamType, assets: Ass
 }
 
 /** get a field by dot separated path, e.g. "material.ambient" */
-export function getField(obj: ParamParent, field: string): ParamValue {
+export function getField(obj: ParamTarget, field: string): ParamValue {
     try {
         return field.split(".").reduce((o: any, k) => o[k], obj);
     } catch(e) {
@@ -118,7 +121,7 @@ export function getField(obj: ParamParent, field: string): ParamValue {
 }
 
 /** set a field by dot separated path, e.g. "material.ambient" */
-export function setField(obj: ParamParent, field: string, val: ParamValue) {
+export function setField(obj: ParamTarget, field: string, val: ParamValue) {
     try {
         let keys = field.split(".");
         let last = keys.pop()!;
@@ -129,20 +132,41 @@ export function setField(obj: ParamParent, field: string, val: ParamValue) {
     }
 }
 
-export function updateParent(engine: Engine, obj: ParamParent, objType: ParamParentType, val: ParamValue, field: string, type: ParamType) {
-    if (["object", "vert", "frag", "vert_uniforms", "frag_uniforms"].includes(objType)) {
-        let o = obj as Object;
-        o.reload = true; // todo: decide if reload necessary somehow
-        o.update = true;
+/** this is some bullshit */
+export async function updateParent(engine: Engine, parent: ParamParent, parentType: ParamParentType, target: ParamTarget, targetType: ParamTargetType, val: ParamValue, field: string, type: ParamType) {
+    if (parentType == "object") {
+        let p = parent as Object;
+
+        if (type == "shader") {
+            if (targetType == "vert") {
+                p.vert.uniforms = new (shaderMap.get(p.vert.shader.path)?.[0] ?? Uniforms)();
+            } else if (targetType == "frag") {
+                p.frag.uniforms = new (shaderMap.get(p.frag.shader.path)?.[0] ?? Uniforms)();
+                p.frag.textures = await Promise.all((shaderMap.get(p.frag.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t as TexturePath)));
+            }
+        }
+
+        if (["shader", "texture[]", "mesh"].includes(type)) {
+            p.reload = true;
+        } else {
+            p.update = true;
+        }
     }
-    if (["post", "post_uniforms"].includes(objType)) {
-        let p = obj as PostShaderStage;
-        p.uniforms = new Uniforms(); // todo: set based on shader
-        p.textures = [];
-        engine.setPost(p);
-    }
-    if (["scene"].includes(objType)) {
-        let s = obj as Scene;
-        engine.setScene(s);
+
+    if (parentType == "scene") {
+        let p = parent as Scene;
+
+        if (type == "shader") {
+            if (targetType == "post") {
+                p.post.uniforms = new (shaderMap.get(p.post.shader.path)?.[0] ?? Uniforms)();
+                p.post.textures = await Promise.all((shaderMap.get(p.post.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t as TexturePath)));
+            }
+        }
+        
+        if (targetType == "scene") {
+            await engine.setScene(p);
+        } else {
+            await engine.setPost(p.post);
+        }
     }
 }

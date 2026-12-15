@@ -3,7 +3,7 @@ import { instantiateScene, resolutionPresets, scenes } from "./presets";
 import type { Engine } from "./engine";
 import { Vec2 } from "./vec";
 import { Scene } from "./scene";
-import { deserializeParam, getField, serializeParam, setField, updateParent, type ParamParent, type ParamParentType, type ParamType } from "./params";
+import { deserializeParam, getField, serializeParam, setField, updateParent, type ParamParent, type ParamParentType, type ParamTarget, type ParamTargetType, type ParamType } from "./params";
 
 /** </3 */
 export class Gui {
@@ -154,19 +154,19 @@ export class Gui {
 		
 	}
 
-	makeParamRow(obj: ParamParent, parentType: ParamParentType, field: string, type: ParamType): HTMLDivElement {
+	makeParamRow(parent: ParamParent, parentType: ParamParentType, target: ParamTarget, targetType: ParamTargetType, field: string, type: ParamType): HTMLDivElement {
 		let row = document.createElement("div");
 		let label = document.createElement("span");
 		let input = document.createElement("input");
 		row.className = "row";
 
 		label.textContent = `${field}: ${type}`;
-		input.value = serializeParam(getField(obj, field), type);
+		input.value = serializeParam(getField(target, field), type);
 		input.addEventListener("change", async e => {
 			let val = await deserializeParam(input.value, type, this.engine.assets);
 			input.value = serializeParam(val, type);
-			setField(obj, field, val);
-			updateParent(this.engine, obj, parentType, val, field, type);
+			setField(target, field, val);
+			await updateParent(this.engine, parent, parentType, target, targetType, val, field, type);
 			this.reloadParamsList(this.engine.scene);
 		});
 
@@ -206,15 +206,15 @@ export class Gui {
 		if (this.paramsTargetSelect.value.startsWith("scene")) {
 			this.paramsList.appendChild(this.makeParamRowHeader("scene params: " + scene.name));
 			for (let [field, type] of scene.params.entries()) {
-				this.paramsList.appendChild(this.makeParamRow(scene, "scene", field, type));
+				this.paramsList.appendChild(this.makeParamRow(scene, "scene", scene, "scene", field, type));
 			}
-			this.paramsList.appendChild(this.makeParamRowHeader("post params: " + scene.post.name));
+			this.paramsList.appendChild(this.makeParamRowHeader("post params: " + scene.post.shader.path));
 			for (let [field, type] of scene.post.params.entries()) {
-				this.paramsList.appendChild(this.makeParamRow(scene.post, "post", field, type));
+				this.paramsList.appendChild(this.makeParamRow(scene, "scene", scene.post, "post", field, type));
 			}
 			this.paramsList.appendChild(this.makeParamRowHeader("post uniform params: " + scene.post.uniforms.name));
 			for (let [field, type] of scene.post.uniforms.params.entries()) {
-				this.paramsList.appendChild(this.makeParamRow(scene.post.uniforms, "post_uniforms", field, type));
+				this.paramsList.appendChild(this.makeParamRow(scene, "scene", scene.post.uniforms, "post_uniforms", field, type));
 			}
 
 		} else {
@@ -228,23 +228,23 @@ export class Gui {
 
 			this.paramsList.appendChild(this.makeParamRowHeader("object params: " + object.id));
 			for (let [field, type] of object.params.entries()) {
-				this.paramsList.appendChild(this.makeParamRow(object, "object", field, type));
+				this.paramsList.appendChild(this.makeParamRow(object, "object", object, "object", field, type));
 			}
-			this.paramsList.appendChild(this.makeParamRowHeader("vert params: " + object.vert.name));
+			this.paramsList.appendChild(this.makeParamRowHeader("vert params: " + object.vert.shader.path));
 			for (let [field, type] of object.vert.params.entries()) {
-				this.paramsList.appendChild(this.makeParamRow(object.vert, "vert", field, type));
+				this.paramsList.appendChild(this.makeParamRow(object, "object", object.vert, "vert", field, type));
 			}
 			this.paramsList.appendChild(this.makeParamRowHeader("vert uniform params: " + object.vert.uniforms.name));
 			for (let [field, type] of object.vert.uniforms.params.entries()) {
-				this.paramsList.appendChild(this.makeParamRow(object.vert.uniforms, "vert_uniforms", field, type));
+				this.paramsList.appendChild(this.makeParamRow(object, "object", object.vert.uniforms, "vert_uniforms", field, type));
 			}
-			this.paramsList.appendChild(this.makeParamRowHeader("frag params: " + object.frag.name));
+			this.paramsList.appendChild(this.makeParamRowHeader("frag params: " + object.frag.shader.path));
 			for (let [field, type] of object.frag.params.entries()) {
-				this.paramsList.appendChild(this.makeParamRow(object.frag, "frag", field, type));
+				this.paramsList.appendChild(this.makeParamRow(object, "object", object.frag, "frag", field, type));
 			}
 			this.paramsList.appendChild(this.makeParamRowHeader("frag uniform params: " + object.frag.uniforms.name));
 			for (let [field, type] of object.frag.uniforms.params.entries()) {
-				this.paramsList.appendChild(this.makeParamRow(object.frag.uniforms, "frag_uniforms", field, type));
+				this.paramsList.appendChild(this.makeParamRow(object, "object", object.frag.uniforms, "frag_uniforms", field, type));
 			}
 		}
 	}
