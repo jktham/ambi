@@ -1,6 +1,6 @@
 import type { Assets, Collider, Mesh, MeshPath, Shader, ShaderPath, Texture, TexturePath } from "../assets/assets";
 import type { Engine } from "../game/engine";
-import { meshPaths, shaderMap, shaderPaths, texturePaths } from "./constants";
+import { meshPaths, shaderAssets, shaderPaths, texturePaths } from "./constants";
 import type { Object } from "../game/object";
 import type { Scene } from "../game/scene";
 import { type FragShaderStage, type PostShaderStage, type VertShaderStage } from "../render/shader_stage";
@@ -201,12 +201,12 @@ export async function updateParent(engine: Engine, parent: ParamParent, parentTy
 
         if (type == "shader") {
             if (targetType == "vert") {
-                let newUniforms = new (shaderMap.get(p.vert.shader.path)?.[0] ?? Uniforms)();
+                let newUniforms = new (shaderAssets.get(p.vert.shader.path)?.[0] ?? Uniforms)();
                 if (p.vert.uniforms.name != newUniforms.name) p.vert.uniforms = newUniforms;
             } else if (targetType == "frag") {
-                let newUniforms = new (shaderMap.get(p.frag.shader.path)?.[0] ?? Uniforms)();
+                let newUniforms = new (shaderAssets.get(p.frag.shader.path)?.[0] ?? Uniforms)();
                 if (p.frag.uniforms.name != newUniforms.name) p.frag.uniforms = newUniforms;
-                let newTextures = await Promise.all((shaderMap.get(p.frag.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t as TexturePath)));
+                let newTextures = await Promise.all((shaderAssets.get(p.frag.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t as TexturePath)));
                 if (p.frag.textures.length != newTextures.length) p.frag.textures = newTextures;
             }
         }
@@ -223,9 +223,9 @@ export async function updateParent(engine: Engine, parent: ParamParent, parentTy
 
         if (type == "shader") {
             if (targetType == "post") {
-                let newUniforms = new (shaderMap.get(p.post.shader.path)?.[0] ?? Uniforms)();
+                let newUniforms = new (shaderAssets.get(p.post.shader.path)?.[0] ?? Uniforms)();
                 if (p.post.uniforms.name != newUniforms.name) p.post.uniforms = newUniforms;
-                let newTextures = await Promise.all((shaderMap.get(p.post.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t as TexturePath)));
+                let newTextures = await Promise.all((shaderAssets.get(p.post.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t as TexturePath)));
                 if (p.post.textures.length != newTextures.length)p.post.textures = newTextures;
             }
         }

@@ -464,7 +464,7 @@ export class PostAsciiUniforms extends Uniforms {
 	name = "PostAsciiUniforms";
 
 	char_size = 7;
-	pixel_scale = 4;
+	pixel_scale = 2;
 	samples = 4;
 	stages = 8;
 

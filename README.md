@@ -6,13 +6,16 @@ silly engine for cool scenes and per object shader stages c:
 
 ## adding a new scene
 - create class extending `Scene` in `src/scenes/`
-- add name and constructor to `src/presets.ts` to add to dropdown
+- add name and constructor to `src/gui/constants.ts` to add to dropdown
 
 ## adding a new shader
 - create `*.{vert|frag}.wgsl` in `public/shaders/{post|world}/`
 - create class extending `Uniforms` in `src/uniforms.ts` if needed
-- add path and uniforms, textures to `src/presets.ts` to add to dropdown
+- add path and related uniforms, textures to `src/gui/constants.ts` to add to gui dropdown
 
+## adding a new asset
+- place in `public/{fonts|meshes|textures}/`
+- add path to `src/gui/constants.ts` to add to gui validation
 
 ## todo
 
@@ -69,8 +72,9 @@ silly engine for cool scenes and per object shader stages c:
     - [x] rework: assets available from scene
     - [ ] gltf parser
     - [ ] animations
+    - [ ] animated textures
     - [ ] separate combined and postprocess pass
-    - [ ] declare editable params and expose per object uniform values
+    - [x] declare editable params and expose per object uniform values
 - scenes
     - [x] museum (wip), general tests and mini scenes
     - [x] psx pier, affine texture mapping

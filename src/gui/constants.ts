@@ -210,7 +210,7 @@ export const texturePaths: TexturePath[] = [
 
 
 /** required default assets for each shader, compatible uniforms and textures (in binding order, starting after the samplers) */
-export const shaderMap: Map<ShaderPath, [new () => Uniforms, (TexturePath | BuiltinTextureLabel)[]]> = new Map<ShaderPath, [new () => Uniforms, (TexturePath | BuiltinTextureLabel)[]]>([
+export const shaderAssets: Map<ShaderPath, [new () => Uniforms, (TexturePath | BuiltinTextureLabel)[]]> = new Map<ShaderPath, [new () => Uniforms, (TexturePath | BuiltinTextureLabel)[]]>([
     // post
     ["post/quad.vert.wgsl", [Uniforms, []]],
     ["post/ascii.frag.wgsl", [PostAsciiUniforms, ["chars/ascii_7x7x8.png"]]],
