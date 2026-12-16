@@ -1,7 +1,7 @@
-import { Scene } from "../scene";
-import { Object } from "../object";
-import { Mat4, Vec2, Vec3, Vec4 } from "../vec";
-import type { Assets } from "../assets";
+import { Scene } from "../game/scene";
+import { Object } from "../game/object";
+import { Mat4, Vec2, Vec3, Vec4 } from "../lib/vec";
+import type { Assets } from "../assets/assets";
 
 export class DebugPixelScene extends Scene {
 	constructor() {

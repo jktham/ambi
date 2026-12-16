@@ -1,10 +1,10 @@
-import { Scene } from "../scene";
-import { Object } from "../object";
-import { InstancedUniforms, PhongUniforms, PostEchoUniforms } from "../uniforms";
-import { Mat4, Vec3, Vec4 } from "../vec";
-import type { Player } from "../player";
-import type { Assets } from "../assets";
-import { generateTextMesh } from "../parse";
+import { Scene } from "../game/scene";
+import { Object } from "../game/object";
+import { InstancedUniforms, PhongUniforms, PostEchoUniforms } from "../render/uniforms";
+import { Mat4, Vec3, Vec4 } from "../lib/vec";
+import type { Player } from "../game/player";
+import type { Assets } from "../assets/assets";
+import { generateTextMesh } from "../assets/parse";
 
 export class EchoScene extends Scene {
 	phong = new PhongUniforms();

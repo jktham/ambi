@@ -1,6 +1,6 @@
 import { MESH_STRIDE, type MeshPath, Vertex, type MaterialPath, type Material, type TexturePath, type FontPath, type Font, type Collider, type Mesh, type Texture, type ShaderPath, type Shader } from "./assets";
-import { Bbox } from "./bbox";
-import { Vec3, Vec4, Vec2 } from "./vec";
+import { Bbox } from "../game/bbox";
+import { Vec3, Vec4, Vec2 } from "../lib/vec";
 
 export function parseShader(path: ShaderPath, file: string): Shader {
     let type: "vert" | "frag" | "post" | "any" = "any";

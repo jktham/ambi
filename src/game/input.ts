@@ -1,4 +1,4 @@
-import { Vec2 } from "./vec";
+import { Vec2 } from "../lib/vec";
 
 export const actions = ["left", "right", "up", "down", "forward", "backward", "sprint", "interact"] as const;
 export type Action = typeof actions[number];

@@ -1,8 +1,8 @@
-import { cameraModes, type CameraMode } from "./player";
-import { instantiateScene, meshPaths, resolutionPresets, scenes, shaderPaths, texturePaths } from "./gui_values";
-import type { Engine } from "./engine";
-import { Vec2 } from "./vec";
-import { Scene } from "./scene";
+import { cameraModes, type CameraMode } from "../game/player";
+import { instantiateScene, meshPaths, resolutionPresets, scenes, shaderPaths, texturePaths } from "./constants";
+import type { Engine } from "../game/engine";
+import { Vec2 } from "../lib/vec";
+import { Scene } from "../game/scene";
 import { deserializeParam, getField, serializeParam, setField, updateParent, type ParamParent, type ParamParentType, type ParamTarget, type ParamTargetType, type ParamType } from "./params";
 
 /** </3 */

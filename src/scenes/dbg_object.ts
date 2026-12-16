@@ -1,10 +1,10 @@
-import { Scene } from "../scene";
-import { Object } from "../object";
-import { AreaTrigger } from "../trigger";
-import { InstancedUniforms, PhongUniforms } from "../uniforms";
-import { Mat4, Vec3 } from "../vec";
-import type { Player } from "../player";
-import type { Assets } from "../assets";
+import { Scene } from "../game/scene";
+import { Object } from "../game/object";
+import { AreaTrigger } from "../game/trigger";
+import { InstancedUniforms, PhongUniforms } from "../render/uniforms";
+import { Mat4, Vec3 } from "../lib/vec";
+import type { Player } from "../game/player";
+import type { Assets } from "../assets/assets";
 
 export class DebugObjectScene extends Scene {
 	phong = new PhongUniforms();

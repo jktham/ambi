@@ -1,8 +1,8 @@
-import { Scene } from "../scene";
-import { Object } from "../object";
-import { InstancedUniforms, PhongUniforms, PostCrtUniforms } from "../uniforms";
-import { Mat4, Vec3, Vec4 } from "../vec";
-import type { Assets, MeshPath } from "../assets";
+import { Scene } from "../game/scene";
+import { Object } from "../game/object";
+import { InstancedUniforms, PhongUniforms, PostCrtUniforms } from "../render/uniforms";
+import { Mat4, Vec3, Vec4 } from "../lib/vec";
+import type { Assets, MeshPath } from "../assets/assets";
 
 export class BrutalScene extends Scene {
 	phong = new PhongUniforms();

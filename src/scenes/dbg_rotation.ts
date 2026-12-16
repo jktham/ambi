@@ -1,11 +1,11 @@
-import { Scene } from "../scene";
-import { Object } from "../object";
-import { PhongUniforms } from "../uniforms";
-import { Mat4, Vec3, Vec4 } from "../vec";
-import type { Player } from "../player";
-import type { Assets } from "../assets";
-import { clamp, rad } from "../math";
-import { generateTextMesh } from "../parse";
+import { Scene } from "../game/scene";
+import { Object } from "../game/object";
+import { PhongUniforms } from "../render/uniforms";
+import { Mat4, Vec3, Vec4 } from "../lib/vec";
+import type { Player } from "../game/player";
+import type { Assets } from "../assets/assets";
+import { clamp, rad } from "../lib/math";
+import { generateTextMesh } from "../assets/parse";
 
 export class DebugRotationScene extends Scene {
 	phong = new PhongUniforms();

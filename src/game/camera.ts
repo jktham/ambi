@@ -1,4 +1,4 @@
-import { Mat4 } from "./vec";
+import { Mat4 } from "../lib/vec";
 
 export class Camera {
 	fov: number = 100.0;

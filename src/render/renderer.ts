@@ -1,11 +1,11 @@
-import type { Camera } from "./camera";
-import type { Profiler } from "./profiler";
-import { MESH_STRIDE } from "./assets";
-import type { Scene } from "./scene";
-import type { Object } from "./object";
+import type { Camera } from "../game/camera";
+import type { Profiler } from "../lib/profiler";
+import { MESH_STRIDE } from "../assets/assets";
+import type { Scene } from "../game/scene";
+import type { Object } from "../game/object";
 import { GlobalUniforms, ObjectUniforms, PostUniforms } from "./uniforms";
-import { Mat4, Vec2 } from "./vec";
-import type { Gui } from "./gui";
+import { Mat4, Vec2 } from "../lib/vec";
+import type { Gui } from "../gui/gui";
 import { Resources, type ObjectResources } from "./resources";
 
 /** renderer, handles drawing and high level scene loading */

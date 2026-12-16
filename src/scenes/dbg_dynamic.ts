@@ -1,10 +1,10 @@
-import { Scene } from "../scene";
-import { Object } from "../object";
-import { PhongUniforms } from "../uniforms";
-import { Mat4, Vec3, Vec4 } from "../vec";
-import type { Player } from "../player";
-import { MESH_STRIDE, type Assets, type Mesh, type Texture } from "../assets";
-import { parseCollider } from "../parse";
+import { Scene } from "../game/scene";
+import { Object } from "../game/object";
+import { PhongUniforms } from "../render/uniforms";
+import { Mat4, Vec3, Vec4 } from "../lib/vec";
+import type { Player } from "../game/player";
+import { MESH_STRIDE, type Assets, type Mesh, type Texture } from "../assets/assets";
+import { parseCollider } from "../assets/parse";
 
 export class DebugDynamicScene extends Scene {
 	phong = new PhongUniforms();

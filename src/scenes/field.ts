@@ -1,10 +1,10 @@
-import type { Player } from "../player";
-import { Scene } from "../scene";
-import { Object } from "../object";
-import { InstancedUniforms, PostPsxFogUniforms } from "../uniforms";
-import { rad, rnd } from "../math";
-import { Mat4, Vec2, Vec3, Vec4 } from "../vec";
-import type { Assets } from "../assets";
+import type { Player } from "../game/player";
+import { Scene } from "../game/scene";
+import { Object } from "../game/object";
+import { InstancedUniforms, PostPsxFogUniforms } from "../render/uniforms";
+import { rad, rnd } from "../lib/math";
+import { Mat4, Vec2, Vec3, Vec4 } from "../lib/vec";
+import type { Assets } from "../assets/assets";
 
 export class FieldScene extends Scene {
 	CHUNK_SIZE = 30.0;

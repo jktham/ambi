@@ -1,5 +1,5 @@
 import { Bbox } from "./bbox";
-import { Mat4, Vec3 } from "./vec";
+import { Mat4, Vec3 } from "../lib/vec";
 
 export class Trigger {
 	model: Mat4 = new Mat4();

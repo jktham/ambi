@@ -1,11 +1,11 @@
 import type { Player, CameraMode } from "./player";
 import type { Object } from "./object";
 import type { Trigger } from "./trigger";
-import { Vec2, Vec3 } from "./vec";
+import { Vec2, Vec3 } from "../lib/vec";
 import type { Camera } from "./camera";
-import type { Assets, FontPath, MaterialPath, MeshPath, ShaderPath, TexturePath } from "./assets";
-import { getDefaultPostShaderStage, type PostShaderStage } from "./shader_stage";
-import type { Params } from "./params";
+import type { Assets, FontPath, MaterialPath, MeshPath, ShaderPath, TexturePath } from "../assets/assets";
+import { getDefaultPostShaderStage, type PostShaderStage } from "../render/shader_stage";
+import type { Params } from "../gui/params";
 
 export class Scene {
 	name: string = "none";

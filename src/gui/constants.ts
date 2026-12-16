@@ -1,25 +1,26 @@
-import { Scene } from "./scene";
-import { PierScene } from "./scenes/pier";
-import { BrutalScene } from "./scenes/brutal";
-import { MuseumScene } from "./scenes/museum";
-import { FieldScene } from "./scenes/field";
-import { DebugObjectScene } from "./scenes/dbg_object";
-import { DebugDitherScene } from "./scenes/dbg_dither";
-import { DebugOutlineScene } from "./scenes/dbg_outline";
-import { DebugTransparencyScene } from "./scenes/dbg_transparency";
-import { EchoScene } from "./scenes/echo";
-import { DebugPixelScene } from "./scenes/dbg_pixel";
-import { DebugTriggersScene } from "./scenes/dbg_triggers";
-import { DebugShadowsScene } from "./scenes/dbg_shadows";
-import { DebugMaterialScene } from "./scenes/dbg_material";
-import type { MeshPath, ShaderPath, TexturePath } from "./assets";
-import { DebugRotationScene } from "./scenes/dbg_rotation";
-import { DebugErrorScene } from "./scenes/dbg_error";
-import { DebugLightingScene } from "./scenes/dbg_lighting";
-import { DebugDynamicScene } from "./scenes/dbg_dynamic";
-import { DebugPortalsScene } from "./scenes/dbg_portals";
-import { DebugTextScene } from "./scenes/dbg_text";
-import { DebugReloadScene } from "./scenes/dbg_reload";
+import { Scene } from "../game/scene";
+import { PierScene } from "../scenes/pier";
+import { BrutalScene } from "../scenes/brutal";
+import { MuseumScene } from "../scenes/museum";
+import { FieldScene } from "../scenes/field";
+import { DebugObjectScene } from "../scenes/dbg_object";
+import { DebugDitherScene } from "../scenes/dbg_dither";
+import { DebugOutlineScene } from "../scenes/dbg_outline";
+import { DebugTransparencyScene } from "../scenes/dbg_transparency";
+import { EchoScene } from "../scenes/echo";
+import { DebugPixelScene } from "../scenes/dbg_pixel";
+import { DebugTriggersScene } from "../scenes/dbg_triggers";
+import { DebugShadowsScene } from "../scenes/dbg_shadows";
+import { DebugMaterialScene } from "../scenes/dbg_material";
+import type { BuiltinTextureLabel, MeshPath, ShaderPath, TexturePath } from "../assets/assets";
+import { DebugRotationScene } from "../scenes/dbg_rotation";
+import { DebugErrorScene } from "../scenes/dbg_error";
+import { DebugLightingScene } from "../scenes/dbg_lighting";
+import { DebugDynamicScene } from "../scenes/dbg_dynamic";
+import { DebugPortalsScene } from "../scenes/dbg_portals";
+import { DebugTextScene } from "../scenes/dbg_text";
+import { DebugReloadScene } from "../scenes/dbg_reload";
+import { Uniforms, PostAsciiUniforms, PostCrtUniforms, PostDitherUniforms, PostEchoUniforms, PostOutlineUniforms, PostPsxFogUniforms, PostSsaoUniforms, InstancedUniforms, PhongUniforms, RayspheresUniforms } from "../render/uniforms";
 
 /** <name, Scene> */
 export const scenes: Map<string, new () => Scene> = new Map([
@@ -206,3 +207,53 @@ export const texturePaths: TexturePath[] = [
     "skybox/pure_cloudy.jpg",
     "skybox/pure_stars.jpg",
 ];
+
+
+/** required default assets for each shader, compatible uniforms and textures (in binding order, starting after the samplers) */
+export const shaderMap: Map<ShaderPath, [new () => Uniforms, (TexturePath | BuiltinTextureLabel)[]]> = new Map<ShaderPath, [new () => Uniforms, (TexturePath | BuiltinTextureLabel)[]]>([
+    // post
+    ["post/quad.vert.wgsl", [Uniforms, []]],
+    ["post/ascii.frag.wgsl", [PostAsciiUniforms, ["chars/ascii_7x7x8.png"]]],
+    ["post/crt.frag.wgsl", [PostCrtUniforms, []]],
+    ["post/dither.frag.wgsl", [PostDitherUniforms, ["noise/blue_0.png"]]],
+    ["post/echo.frag.wgsl", [PostEchoUniforms, []]],
+    ["post/fb_color.frag.wgsl", [Uniforms, []]],
+    ["post/fb_depth.frag.wgsl", [Uniforms, []]],
+    ["post/fb_mask.frag.wgsl", [Uniforms, []]],
+    ["post/fb_normal.frag.wgsl", [Uniforms, []]],
+    ["post/fb_pos.frag.wgsl", [Uniforms, []]],
+    ["post/invert.frag.wgsl", [Uniforms, []]],
+    ["post/noise.frag.wgsl", [Uniforms, []]],
+    ["post/outline.frag.wgsl", [PostOutlineUniforms, []]],
+    ["post/psx_fog.frag.wgsl", [PostPsxFogUniforms, []]],
+    ["post/psx.frag.wgsl", [Uniforms, []]],
+    ["post/ssao.frag.wgsl", [PostSsaoUniforms, ["noise/blue_0.png"]]],
+    ["post/test.frag.wgsl", [Uniforms, ["house.jpg"]]],
+
+    // world vert
+    ["world/base.vert.wgsl", [Uniforms, []]],
+    ["world/explode.vert.wgsl", [Uniforms, []]],
+    ["world/glitch.vert.wgsl", [Uniforms, []]],
+    ["world/instanced.vert.wgsl", [InstancedUniforms, []]],
+    ["world/psx_instanced.vert.wgsl", [InstancedUniforms, []]],
+    ["world/psx.vert.wgsl", [Uniforms, []]],
+    ["world/ripple.vert.wgsl", [Uniforms, []]],
+
+    // world frag
+    ["world/base.frag.wgsl", [Uniforms, ["default.png"]]],
+    ["world/cel.frag.wgsl", [PhongUniforms, ["default.png"]]],
+    ["world/noise.frag.wgsl", [Uniforms, ["default.png"]]],
+    ["world/phong.frag.wgsl", [PhongUniforms, ["default.png"]]],
+    ["world/phong_material.frag.wgsl", [PhongUniforms, ["default.png", "colors/blue.png", "colors/gray.png", "colors/gray.png"]]],
+    ["world/phong_shadow.frag.wgsl", [PhongUniforms, ["default.png", "$shadowmap"]]],
+    ["world/portal.frag.wgsl", [Uniforms, ["$portal_0"]]],
+    ["world/psx.frag.wgsl", [Uniforms, ["default.png"]]],
+    ["world/pulse.frag.wgsl", [Uniforms, ["default.png"]]],
+    ["world/px_frame.frag.wgsl", [Uniforms, ["default.png"]]],
+    ["world/px_rainbow.frag.wgsl", [Uniforms, ["default.png"]]],
+    ["world/rainbow.frag.wgsl", [Uniforms, ["default.png"]]],
+    ["world/rayspheres.frag.wgsl", [RayspheresUniforms, ["default.png"]]],
+    ["world/skybox.frag.wgsl", [Uniforms, ["default.png"]]],
+    ["world/test.frag.wgsl", [Uniforms, ["default.png", "default.png"]]],
+    ["world/wireframe.frag.wgsl", [Uniforms, ["default.png"]]],
+]);

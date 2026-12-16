@@ -1,10 +1,10 @@
-import { Scene } from "../scene";
-import { Object } from "../object";
-import { Mat4, Vec3, Vec4 } from "../vec";
-import type { Player } from "../player";
-import { Camera } from "../camera";
-import { PhongUniforms } from "../uniforms";
-import type { Assets } from "../assets";
+import { Scene } from "../game/scene";
+import { Object } from "../game/object";
+import { Mat4, Vec3, Vec4 } from "../lib/vec";
+import type { Player } from "../game/player";
+import { Camera } from "../game/camera";
+import { PhongUniforms } from "../render/uniforms";
+import type { Assets } from "../assets/assets";
 
 export class DebugShadowsScene extends Scene {
 	phong = new PhongUniforms();

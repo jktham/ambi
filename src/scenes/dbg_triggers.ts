@@ -1,12 +1,12 @@
-import { Scene } from "../scene";
-import { Object } from "../object";
-import { PhongUniforms } from "../uniforms";
-import { Mat4, Vec3, Vec4 } from "../vec";
-import type { Player } from "../player";
-import { AreaTrigger, PortalTrigger } from "../trigger";
-import { Bbox } from "../bbox";
-import type { Assets } from "../assets";
-import { rad } from "../math";
+import { Scene } from "../game/scene";
+import { Object } from "../game/object";
+import { PhongUniforms } from "../render/uniforms";
+import { Mat4, Vec3, Vec4 } from "../lib/vec";
+import type { Player } from "../game/player";
+import { AreaTrigger, PortalTrigger } from "../game/trigger";
+import { Bbox } from "../game/bbox";
+import type { Assets } from "../assets/assets";
+import { rad } from "../lib/math";
 
 export class DebugTriggersScene extends Scene {
 	phong = new PhongUniforms();

@@ -1,8 +1,8 @@
-import { MESH_STRIDE, type Mesh, type MeshPath, type Shader, type Texture, type TexturePath, type VertShaderPath } from "./assets";
-import { defaultQuadShader } from "./raw_assets";
-import type { oid } from "./object";
+import { MESH_STRIDE, type Mesh, type MeshPath, type Shader, type Texture, type TexturePath, type VertShaderPath } from "../assets/assets";
+import { defaultQuadShader } from "../assets/constants";
+import type { oid } from "../game/object";
 import { GlobalUniforms, ObjectUniforms, PostUniforms, Uniforms } from "./uniforms";
-import type { Vec2 } from "./vec";
+import type { Vec2 } from "../lib/vec";
 
 export type ObjectResources = {
     pipeline: GPURenderPipeline;

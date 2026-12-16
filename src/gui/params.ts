@@ -1,11 +1,11 @@
-import type { Assets, Collider, Mesh, MeshPath, Shader, ShaderPath, Texture, TexturePath } from "./assets";
-import type { Engine } from "./engine";
-import { meshPaths, shaderPaths, texturePaths } from "./gui_values";
-import type { Object } from "./object";
-import type { Scene } from "./scene";
-import { shaderMap, type FragShaderStage, type PostShaderStage, type VertShaderStage } from "./shader_stage";
-import { Uniforms } from "./uniforms";
-import { Mat4, Vec2, Vec3, Vec4, type N16 } from "./vec";
+import type { Assets, Collider, Mesh, MeshPath, Shader, ShaderPath, Texture, TexturePath } from "../assets/assets";
+import type { Engine } from "../game/engine";
+import { meshPaths, shaderMap, shaderPaths, texturePaths } from "./constants";
+import type { Object } from "../game/object";
+import type { Scene } from "../game/scene";
+import { type FragShaderStage, type PostShaderStage, type VertShaderStage } from "../render/shader_stage";
+import { Uniforms } from "../render/uniforms";
+import { Mat4, Vec2, Vec3, Vec4, type N16 } from "../lib/vec";
 
 export type ParamValuePrimitive = string | number | boolean | Vec2 | Vec3 | Vec4 | Mat4 | Texture | Mesh | Shader | Collider | undefined;
 export type ParamValue = ParamValuePrimitive | ParamValuePrimitive[];

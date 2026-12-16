@@ -1,15 +1,15 @@
-import type { Player } from "../player";
-import { Scene } from "../scene";
-import { Object } from "../object";
-import { AreaTrigger, PortalTrigger, Trigger } from "../trigger";
-import { InstancedUniforms, PhongUniforms, PostOutlineUniforms, RayspheresUniforms } from "../uniforms";
-import { clamp, rad, rnd, rndarr, rndint, rndseed, rndvec3, rndvec4 } from "../math";
-import { Mat4, Vec2, Vec3, Vec4 } from "../vec";
+import type { Player } from "../game/player";
+import { Scene } from "../game/scene";
+import { Object } from "../game/object";
+import { AreaTrigger, PortalTrigger, Trigger } from "../game/trigger";
+import { InstancedUniforms, PhongUniforms, PostOutlineUniforms, RayspheresUniforms } from "../render/uniforms";
+import { clamp, rad, rnd, rndarr, rndint, rndseed, rndvec3, rndvec4 } from "../lib/math";
+import { Mat4, Vec2, Vec3, Vec4 } from "../lib/vec";
 import { engine } from "../main";
-import type { Assets, TexturePath } from "../assets";
-import { generateTextMesh } from "../parse";
-import { Camera } from "../camera";
-import { instantiateScene } from "../gui_values";
+import type { Assets, TexturePath } from "../assets/assets";
+import { generateTextMesh } from "../assets/parse";
+import { Camera } from "../game/camera";
+import { instantiateScene } from "../gui/constants";
 
 const MASK_OUTLINE_NONE = 13;
 const MASK_OUTLINE_EXT_ONLY = 14;

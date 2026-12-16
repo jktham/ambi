@@ -1,9 +1,9 @@
-import { Scene } from "../scene";
-import { Object } from "../object";
-import { PhongUniforms, PostOutlineUniforms } from "../uniforms";
-import { Mat4, Vec2, Vec3, Vec4 } from "../vec";
-import type { Player } from "../player";
-import type { Assets } from "../assets";
+import { Scene } from "../game/scene";
+import { Object } from "../game/object";
+import { PhongUniforms, PostOutlineUniforms } from "../render/uniforms";
+import { Mat4, Vec2, Vec3, Vec4 } from "../lib/vec";
+import type { Player } from "../game/player";
+import type { Assets } from "../assets/assets";
 
 export class DebugOutlineScene extends Scene {
 	phong = new PhongUniforms();

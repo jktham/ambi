@@ -1,4 +1,4 @@
-import { Mat4, Vec3 } from "./vec";
+import { Mat4, Vec3 } from "../lib/vec";
 
 /** axis aligned bounding box */
 export class Bbox {

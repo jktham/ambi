@@ -1,6 +1,6 @@
-import { Bbox } from "./bbox";
+import { Bbox } from "../game/bbox";
 import { parseMeshOBJ, parseCollider, parseBbox, parseMaterialMTL, parseFontFNT, parseMeshJSON, parseTextureJSON, parseTexturePNGJPG, parseShader } from "./parse";
-import { Vec2, Vec3, Vec4 } from "./vec";
+import { Vec2, Vec3, Vec4 } from "../lib/vec";
 
 /** supported shader filetypes */
 const shaderTypes = ["wgsl"] as const;

@@ -1,8 +1,8 @@
 import { Camera } from "./camera";
 import type { Object } from "./object";
 import type { Action } from "./input";
-import { clamp } from "./math";
-import { Vec2, Vec3, Mat4 } from "./vec";
+import { clamp } from "../lib/math";
+import { Vec2, Vec3, Mat4 } from "../lib/vec";
 
 export const cameraModes = ["walk", "fly", "static"] as const;
 export type CameraMode = typeof cameraModes[number];

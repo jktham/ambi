@@ -1,12 +1,12 @@
-import { Scene } from "../scene";
-import { Object } from "../object";
-import { Mat4, Vec3, Vec4 } from "../vec";
-import type { Player } from "../player";
-import { PhongUniforms, PostOutlineUniforms } from "../uniforms";
-import { Camera } from "../camera";
-import type { Assets } from "../assets";
-import { rad, rnd, rndvec3 } from "../math";
-import { PortalTrigger } from "../trigger";
+import { Scene } from "../game/scene";
+import { Object } from "../game/object";
+import { Mat4, Vec3, Vec4 } from "../lib/vec";
+import type { Player } from "../game/player";
+import { PhongUniforms, PostOutlineUniforms } from "../render/uniforms";
+import { Camera } from "../game/camera";
+import type { Assets } from "../assets/assets";
+import { rad, rnd, rndvec3 } from "../lib/math";
+import { PortalTrigger } from "../game/trigger";
 import { engine } from "../main";
 
 export class DebugPortalsScene extends Scene {

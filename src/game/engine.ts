@@ -1,14 +1,14 @@
-import { Renderer } from "./renderer";
+import { Renderer } from "../render/renderer";
 import { type CameraMode } from "./player";
 import { Input } from "./input";
 import { Scene } from "./scene";
-import { Gui } from "./gui";
-import { Assets, type MaterialPath, type MeshPath, type ShaderPath, type TexturePath } from "./assets";
-import type { Vec2 } from "./vec";
-import { Profiler } from "./profiler";
+import { Gui } from "../gui/gui";
+import { Assets, type MaterialPath, type MeshPath, type ShaderPath, type TexturePath } from "../assets/assets";
+import type { Vec2 } from "../lib/vec";
+import { Profiler } from "../lib/profiler";
 import { Player } from "./player";
 import { resetIdCounter, type Object } from "./object";
-import type { PostShaderStage } from "./shader_stage";
+import type { PostShaderStage } from "../render/shader_stage";
 
 /** main engine class, holds subcomponents and handles update and draw loop */
 export class Engine {

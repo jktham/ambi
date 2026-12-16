@@ -1,8 +1,8 @@
-import { type Mesh, type Collider } from "./assets";
-import type { Params } from "./params";
-import { defaultMesh } from "./raw_assets";
-import { getDefaultFragShaderStage, getDefaultVertShaderStage, type FragShaderStage, type VertShaderStage } from "./shader_stage";
-import { Mat4, Vec4 } from "./vec";
+import { type Mesh, type Collider } from "../assets/assets";
+import type { Params } from "../gui/params";
+import { defaultMesh } from "../assets/constants";
+import { getDefaultFragShaderStage, getDefaultVertShaderStage, type FragShaderStage, type VertShaderStage } from "../render/shader_stage";
+import { Mat4, Vec4 } from "../lib/vec";
 
 export type oid = number;
 

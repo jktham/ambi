@@ -1,10 +1,10 @@
-import type { Player } from "../player";
-import { Scene } from "../scene";
-import { Object } from "../object";
-import { InstancedUniforms, PostPsxFogUniforms } from "../uniforms";
-import { Mat4, Vec2, Vec3, Vec4 } from "../vec";
-import { rad, rnd, rndvec3 } from "../math";
-import type { Assets } from "../assets";
+import type { Player } from "../game/player";
+import { Scene } from "../game/scene";
+import { Object } from "../game/object";
+import { InstancedUniforms, PostPsxFogUniforms } from "../render/uniforms";
+import { Mat4, Vec2, Vec3, Vec4 } from "../lib/vec";
+import { rad, rnd, rndvec3 } from "../lib/math";
+import type { Assets } from "../assets/assets";
 
 export class PierScene extends Scene {
 	constructor() {

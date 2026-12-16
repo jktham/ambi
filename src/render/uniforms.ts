@@ -1,6 +1,6 @@
-import { lerp, rnd } from "./math";
-import type { Params } from "./params";
-import { Mat4, Vec2, Vec3, Vec4 } from "./vec";
+import { lerp, rnd } from "../lib/math";
+import type { Params } from "../gui/params";
+import { Mat4, Vec2, Vec3, Vec4 } from "../lib/vec";
 
 /** uniform data, memory layout according to https://webgpufundamentals.org/webgpu/lessons/resources/wgsl-offset-computer.html# */
 export class Uniforms {
