@@ -1,5 +1,6 @@
 import type { Assets, Collider, Mesh, MeshPath, Shader, ShaderPath, Texture, TexturePath } from "./assets";
 import type { Engine } from "./engine";
+import { meshPaths, shaderPaths, texturePaths } from "./gui_values";
 import type { Object } from "./object";
 import type { Scene } from "./scene";
 import { shaderMap, type FragShaderStage, type PostShaderStage, type VertShaderStage } from "./shader_stage";
@@ -116,30 +117,54 @@ export async function deserializeParam(str: string, type: ParamType, assets: Ass
         }
         case "vec2": {
             let vals = str.slice(1, -1).split(",").map(s => Number(s.trim()));
-            return new Vec2(vals[0], vals[1]);
+            if (vals.length != 2) {
+                return new Vec2();
+            }
+            return new Vec2(...vals);
         }
         case "vec3": {
             let vals = str.slice(1, -1).split(",").map(s => Number(s.trim()));
-            return new Vec3(vals[0], vals[1], vals[2]);
+            if (vals.length != 3) {
+                return new Vec3();
+            }
+            return new Vec3(...vals);
         }
         case "vec4": {
             let vals = str.slice(1, -1).split(",").map(s => Number(s.trim()));
-            return new Vec4(vals[0], vals[1], vals[2], vals[3]);
+            if (vals.length != 4) {
+                return new Vec4();
+            }
+            return new Vec4(...vals);
         }
         case "mat4": {
             let vals = str.slice(1, -1).split(",").map(s => Number(s.trim()));
+            if (vals.length != 16) {
+                return new Mat4();
+            }
             return new Mat4(vals as N16);
         }
         case "texture": {
+            if (!texturePaths.includes(str as TexturePath)) {
+                return await assets.loadTexture("error.png");
+            }
             return await assets.loadTexture(str as TexturePath);
         }
         case "mesh": {
+            if (!meshPaths.includes(str as MeshPath)) {
+                return await assets.loadMesh("error.obj");
+            }
             return await assets.loadMesh(str as MeshPath);
         }
         case "shader": {
+            if (!shaderPaths.includes(str as ShaderPath)) {
+                throw new Error(`unknown shader ${str}`); // cant recover, should be impossible via preset select
+            }
             return await assets.loadShader(str as ShaderPath);
         }
         case "collider": {
+            if (!meshPaths.includes(str as MeshPath)) {
+                return await assets.loadCollider("cube.obj");
+            }
             return await assets.loadCollider(str as MeshPath);
         }
         default: {
