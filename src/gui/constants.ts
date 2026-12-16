@@ -67,15 +67,15 @@ export const resolutionPresets: Map<string, string> = new Map([
 ]);
 
 export const shaderPaths: ShaderPath[] = [
-    "post/ascii.frag.wgsl",
-    "post/crt.frag.wgsl",
-    "post/dither.frag.wgsl",
-    "post/echo.frag.wgsl",
     "post/fb_color.frag.wgsl",
     "post/fb_depth.frag.wgsl",
     "post/fb_mask.frag.wgsl",
     "post/fb_normal.frag.wgsl",
     "post/fb_pos.frag.wgsl",
+    "post/ascii.frag.wgsl",
+    "post/crt.frag.wgsl",
+    "post/dither.frag.wgsl",
+    "post/echo.frag.wgsl",
     "post/invert.frag.wgsl",
     "post/noise.frag.wgsl",
     "post/outline.frag.wgsl",
@@ -212,16 +212,16 @@ export const texturePaths: TexturePath[] = [
 /** required default assets for each shader, compatible uniforms and textures (in binding order, starting after the samplers) */
 export const shaderAssets: Map<ShaderPath, [new () => Uniforms, (TexturePath | BuiltinTextureLabel)[]]> = new Map<ShaderPath, [new () => Uniforms, (TexturePath | BuiltinTextureLabel)[]]>([
     // post
-    ["post/quad.vert.wgsl", [Uniforms, []]],
-    ["post/ascii.frag.wgsl", [PostAsciiUniforms, ["chars/ascii_7x7x8.png"]]],
-    ["post/crt.frag.wgsl", [PostCrtUniforms, []]],
-    ["post/dither.frag.wgsl", [PostDitherUniforms, ["noise/blue_0.png"]]],
-    ["post/echo.frag.wgsl", [PostEchoUniforms, []]],
     ["post/fb_color.frag.wgsl", [Uniforms, []]],
     ["post/fb_depth.frag.wgsl", [Uniforms, []]],
     ["post/fb_mask.frag.wgsl", [Uniforms, []]],
     ["post/fb_normal.frag.wgsl", [Uniforms, []]],
     ["post/fb_pos.frag.wgsl", [Uniforms, []]],
+    ["post/quad.vert.wgsl", [Uniforms, []]],
+    ["post/ascii.frag.wgsl", [PostAsciiUniforms, ["chars/ascii_7x7x8.png"]]],
+    ["post/crt.frag.wgsl", [PostCrtUniforms, []]],
+    ["post/dither.frag.wgsl", [PostDitherUniforms, ["noise/blue_0.png"]]],
+    ["post/echo.frag.wgsl", [PostEchoUniforms, []]],
     ["post/invert.frag.wgsl", [Uniforms, []]],
     ["post/noise.frag.wgsl", [Uniforms, []]],
     ["post/outline.frag.wgsl", [PostOutlineUniforms, []]],
