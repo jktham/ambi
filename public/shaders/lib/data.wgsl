@@ -13,8 +13,9 @@ struct VertexOut {
 	@location(2) color: vec4f,
 	@location(3) uv: vec2f,
 	@location(4) tangent: vec3f, // GL tangent
-	@location(5) bary: vec3f, // barycentric triangle coords, 0..1
-	@location(6) shadow_space: vec4f, // -1..1
+	@location(5) w: f32, // clip space w, for perspective-incorrect interpolation
+	@location(6) bary: vec3f, // barycentric triangle coords, 0..1
+	@location(7) shadow_space: vec4f, // -1..1
 };
 
 struct FragmentIn {
@@ -24,8 +25,9 @@ struct FragmentIn {
 	@location(2) color: vec4f,
 	@location(3) uv: vec2f,
 	@location(4) tangent: vec3f, // GL tangent
-	@location(5) bary: vec3f, // barycentric triangle coords, 0..1
-	@location(6) shadow_space: vec4f, // -1..1
+	@location(5) w: f32, // clip space w, for perspective-incorrect interpolation
+	@location(6) bary: vec3f, // barycentric triangle coords, 0..1
+	@location(7) shadow_space: vec4f, // -1..1
 };
 
 struct FragmentOut {

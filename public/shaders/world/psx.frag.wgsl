@@ -1,17 +1,5 @@
 #import "../lib/data.wgsl"
 
-struct PsxFragmentIn {
-	@builtin(position) screen: vec4f,
-	@location(0) pos: vec3f,
-	@location(1) normal: vec3f,
-	@location(2) color: vec4f,
-	@location(3) uv: vec2f,
-	@location(4) tangent: vec3f,
-	@location(5) w: f32,
-	@location(6) bary: vec3f,
-	@location(7) shadow_space: vec4f,
-};
-
 @group(0) @binding(0) var<uniform> u_global: GlobalUniforms;
 @group(0) @binding(1) var<uniform> u_object: ObjectUniforms;
 
@@ -20,7 +8,7 @@ struct PsxFragmentIn {
 @group(1) @binding(2) var t_color: texture_2d<f32>;
 
 @fragment 
-fn main(in: PsxFragmentIn) -> FragmentOut {
+fn main(in: FragmentIn) -> FragmentOut {
 	_ = t_sampler_direct;
 	
 	var data: FbData;

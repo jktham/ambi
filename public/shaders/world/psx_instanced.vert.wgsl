@@ -1,17 +1,5 @@
 #import "../lib/data.wgsl"
 
-struct PsxVertexOut {
-	@builtin(position) ndc: vec4f,
-	@location(0) pos: vec3f,
-	@location(1) normal: vec3f,
-	@location(2) color: vec4f,
-	@location(3) uv: vec2f,
-	@location(4) tangent: vec3f,
-	@location(5) w: f32,
-	@location(6) bary: vec3f,
-	@location(7) shadow_space: vec4f,
-};
-
 struct Instance {
 	model: mat4x4f,
 	normal: mat4x4f,
@@ -27,11 +15,11 @@ struct InstancedUniforms {
 @group(0) @binding(2) var<storage, read> u_instanced: InstancedUniforms;
 
 @vertex 
-fn main(in: VertexIn, @builtin(instance_index) i: u32) -> PsxVertexOut {
+fn main(in: VertexIn, @builtin(instance_index) i: u32) -> VertexOut {
 	let model = u_object.model * u_instanced.instances[i].model;
 	let normal = u_object.normal * u_instanced.instances[i].normal;
 
-	var out: PsxVertexOut;
+	var out: VertexOut;
 	out.ndc = u_global.projection * u_global.view * model * vec4f(in.pos, 1.0);
 	out.pos = (model * vec4f(in.pos, 1.0)).xyz;
 	out.normal = normalize((normal * vec4f(in.normal, 0.0)).xyz);

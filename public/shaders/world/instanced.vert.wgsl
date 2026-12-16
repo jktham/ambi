@@ -32,6 +32,7 @@ fn main(in: VertexIn, @builtin(vertex_index) vi: u32, @builtin(instance_index) i
 	out.bary = bary;
 
 	out.shadow_space = u_global.shadow_transform * model * vec4f(in.pos, 1.0);
+	out.w = out.ndc.w;
 
 	return out;
 }

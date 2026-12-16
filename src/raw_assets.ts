@@ -162,8 +162,9 @@ export const libDataShader = `
         @location(2) color: vec4f,
         @location(3) uv: vec2f,
         @location(4) tangent: vec3f, // GL tangent
-        @location(5) bary: vec3f, // barycentric triangle coords, 0..1
-        @location(6) shadow_space: vec4f, // -1..1
+        @location(5) w: f32, // clip space w, for perspective-incorrect interpolation
+        @location(6) bary: vec3f, // barycentric triangle coords, 0..1
+        @location(7) shadow_space: vec4f, // -1..1
     };
 
     struct FragmentIn {
@@ -173,8 +174,9 @@ export const libDataShader = `
         @location(2) color: vec4f,
         @location(3) uv: vec2f,
         @location(4) tangent: vec3f, // GL tangent
-        @location(5) bary: vec3f, // barycentric triangle coords, 0..1
-        @location(6) shadow_space: vec4f, // -1..1
+        @location(5) w: f32, // clip space w, for perspective-incorrect interpolation
+        @location(6) bary: vec3f, // barycentric triangle coords, 0..1
+        @location(7) shadow_space: vec4f, // -1..1
     };
 
     struct FragmentOut {
@@ -289,6 +291,7 @@ export const defaultVertShader: Shader = {
             out.bary = bary;
 
             out.shadow_space = u_global.shadow_transform * u_object.model * vec4f(in.pos, 1.0);
+            out.w = out.ndc.w;
 
             return out;
         }
