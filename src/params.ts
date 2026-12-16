@@ -168,10 +168,13 @@ export async function updateParent(engine: Engine, parent: ParamParent, parentTy
 
         if (type == "shader") {
             if (targetType == "vert") {
-                p.vert.uniforms = new (shaderMap.get(p.vert.shader.path)?.[0] ?? Uniforms)();
+                let newUniforms = new (shaderMap.get(p.vert.shader.path)?.[0] ?? Uniforms)();
+                if (p.vert.uniforms.name != newUniforms.name) p.vert.uniforms = newUniforms;
             } else if (targetType == "frag") {
-                p.frag.uniforms = new (shaderMap.get(p.frag.shader.path)?.[0] ?? Uniforms)();
-                p.frag.textures = await Promise.all((shaderMap.get(p.frag.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t as TexturePath)));
+                let newUniforms = new (shaderMap.get(p.frag.shader.path)?.[0] ?? Uniforms)();
+                if (p.frag.uniforms.name != newUniforms.name) p.frag.uniforms = newUniforms;
+                let newTextures = await Promise.all((shaderMap.get(p.frag.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t as TexturePath)));
+                if (p.frag.textures.length != newTextures.length) p.frag.textures = newTextures;
             }
         }
 
@@ -187,8 +190,10 @@ export async function updateParent(engine: Engine, parent: ParamParent, parentTy
 
         if (type == "shader") {
             if (targetType == "post") {
-                p.post.uniforms = new (shaderMap.get(p.post.shader.path)?.[0] ?? Uniforms)();
-                p.post.textures = await Promise.all((shaderMap.get(p.post.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t as TexturePath)));
+                let newUniforms = new (shaderMap.get(p.post.shader.path)?.[0] ?? Uniforms)();
+                if (p.post.uniforms.name != newUniforms.name) p.post.uniforms = newUniforms;
+                let newTextures = await Promise.all((shaderMap.get(p.post.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t as TexturePath)));
+                if (p.post.textures.length != newTextures.length)p.post.textures = newTextures;
             }
         }
         
