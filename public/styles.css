@@ -45,6 +45,10 @@ body {
 	max-width: 40rem;
 }
 
+#gui-params select {
+	width: 10rem;
+}
+
 #gui-params-list {
 	display: flex;
 	flex-direction: column;
@@ -53,7 +57,11 @@ body {
 }
 
 #gui-params-list input {
-	max-width: 10rem;
+	width: 8rem;
+}
+
+#gui-params-list select {
+	width: 10rem;
 }
 
 .row {

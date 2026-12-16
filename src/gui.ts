@@ -1,5 +1,5 @@
 import { cameraModes, type CameraMode } from "./player";
-import { instantiateScene, resolutionPresets, scenes } from "./presets";
+import { instantiateScene, meshPaths, resolutionPresets, scenes, shaderPaths, texturePaths } from "./gui_values";
 import type { Engine } from "./engine";
 import { Vec2 } from "./vec";
 import { Scene } from "./scene";
@@ -157,22 +157,81 @@ export class Gui {
 	makeParamRow(parent: ParamParent, parentType: ParamParentType, target: ParamTarget, targetType: ParamTargetType, field: string, type: ParamType): HTMLDivElement {
 		let row = document.createElement("div");
 		let label = document.createElement("span");
-		let input = document.createElement("input");
-		row.className = "row";
 
-		label.textContent = `${field}: ${type}`;
-		input.value = serializeParam(getField(target, field), type);
-		input.addEventListener("change", async e => {
-			let val = await deserializeParam(input.value, type, this.engine.assets);
-			input.value = serializeParam(val, type);
+		row.className = "row";
+		label.textContent = `${field}: `;
+
+		let shortType = type.slice(0, 1);
+		if (type.includes("shader") || type.includes("texture") || type.includes("mesh") || type.includes("collider")) {
+			shortType = shortType.toUpperCase();
+		}
+		if (type.includes("vec")) {
+			shortType += type.slice(3, 4);
+		}
+		if (type.includes("[]")) {
+			shortType += "[]";
+		}
+		if (type.includes("?")) {
+			shortType += "?";
+		}
+		label.textContent += shortType;
+
+		const onChange = async (e: Event) => {
+			let el = e.target as HTMLInputElement | HTMLSelectElement;
+			let val = await deserializeParam(el.value, type, this.engine.assets);
+			el.value = serializeParam(val, type);
 			setField(target, field, val);
 			await updateParent(this.engine, parent, parentType, target, targetType, val, field, type);
 			this.reloadParamsList(this.engine.scene);
-		});
+		}
 
-		row.appendChild(label);
-		row.appendChild(input);
-		return row;
+		if (type.includes("shader")) {
+			let select = document.createElement("select");
+
+			let validPaths = shaderPaths;
+			if (targetType == "post") {
+				validPaths = validPaths.filter(p => p.includes("post/"))
+				validPaths = validPaths.filter(p => p.includes(".frag.wgsl"))
+			} else {
+				validPaths = validPaths.filter(p => p.includes("world/"))
+				if (targetType == "vert") {
+					validPaths = validPaths.filter(p => p.includes(".vert.wgsl"))
+				} else {
+					validPaths = validPaths.filter(p => p.includes(".frag.wgsl"))
+				}
+			}
+
+			for (let p of validPaths) {
+				select.options.add(new Option(p));
+			}
+
+			select.value = serializeParam(getField(target, field), type);
+			select.addEventListener("change", onChange);
+
+			row.appendChild(label);
+			row.appendChild(select);
+			return row;
+
+		} else {
+			let input = document.createElement("input");
+			
+			if (type.endsWith("?")) {
+				input.title += "undefined\n";
+			}
+			if (type.includes("texture")) {
+				input.title += texturePaths.join("\n");
+			}
+			if (type.includes("mesh") || type.includes("collider")) {
+				input.title += meshPaths.join("\n");
+			}
+
+			input.value = serializeParam(getField(target, field), type);
+			input.addEventListener("change", onChange);
+
+			row.appendChild(label);
+			row.appendChild(input);
+			return row;
+		}
 	}
 
 	makeParamRowHeader(title: string): HTMLDivElement {
@@ -191,7 +250,7 @@ export class Gui {
 
 		this.paramsTargetSelect.options.add(new Option(`scene ${scene.name}`));
 		for (let obj of scene.objects) {
-			this.paramsTargetSelect.options.add(new Option(`obj ${obj.id}`));
+			this.paramsTargetSelect.options.add(new Option(`object ${obj.id}`));
 		}
 		this.reloadParamsList(scene);
 
@@ -204,17 +263,23 @@ export class Gui {
 		this.paramsList.textContent = "";
 
 		if (this.paramsTargetSelect.value.startsWith("scene")) {
-			this.paramsList.appendChild(this.makeParamRowHeader("scene params: " + scene.name));
-			for (let [field, type] of scene.params.entries()) {
-				this.paramsList.appendChild(this.makeParamRow(scene, "scene", scene, "scene", field, type));
+			if (scene.params.size > 0) {
+				this.paramsList.appendChild(this.makeParamRowHeader("--scene params"));
+				for (let [field, type] of scene.params.entries()) {
+					this.paramsList.appendChild(this.makeParamRow(scene, "scene", scene, "scene", field, type));
+				}
 			}
-			this.paramsList.appendChild(this.makeParamRowHeader("post params: " + scene.post.shader.path));
-			for (let [field, type] of scene.post.params.entries()) {
-				this.paramsList.appendChild(this.makeParamRow(scene, "scene", scene.post, "post", field, type));
+			if (scene.post.params.size > 0) {
+				this.paramsList.appendChild(this.makeParamRowHeader("--post params"));
+				for (let [field, type] of scene.post.params.entries()) {
+					this.paramsList.appendChild(this.makeParamRow(scene, "scene", scene.post, "post", field, type));
+				}
 			}
-			this.paramsList.appendChild(this.makeParamRowHeader("post uniform params: " + scene.post.uniforms.name));
-			for (let [field, type] of scene.post.uniforms.params.entries()) {
-				this.paramsList.appendChild(this.makeParamRow(scene, "scene", scene.post.uniforms, "post_uniforms", field, type));
+			if (scene.post.uniforms.params.size > 0) {
+				this.paramsList.appendChild(this.makeParamRowHeader("--post uniforms"));
+				for (let [field, type] of scene.post.uniforms.params.entries()) {
+					this.paramsList.appendChild(this.makeParamRow(scene, "scene", scene.post.uniforms, "post_uniforms", field, type));
+				}
 			}
 
 		} else {
@@ -226,25 +291,35 @@ export class Gui {
 				return;
 			}
 
-			this.paramsList.appendChild(this.makeParamRowHeader("object params: " + object.id));
-			for (let [field, type] of object.params.entries()) {
-				this.paramsList.appendChild(this.makeParamRow(object, "object", object, "object", field, type));
+			if (object.params.size > 0) {
+				this.paramsList.appendChild(this.makeParamRowHeader("--object params"));
+				for (let [field, type] of object.params.entries()) {
+					this.paramsList.appendChild(this.makeParamRow(object, "object", object, "object", field, type));
+				}
 			}
-			this.paramsList.appendChild(this.makeParamRowHeader("vert params: " + object.vert.shader.path));
-			for (let [field, type] of object.vert.params.entries()) {
-				this.paramsList.appendChild(this.makeParamRow(object, "object", object.vert, "vert", field, type));
+			if (object.vert.params.size > 0) {
+				this.paramsList.appendChild(this.makeParamRowHeader("--vert params"));
+				for (let [field, type] of object.vert.params.entries()) {
+					this.paramsList.appendChild(this.makeParamRow(object, "object", object.vert, "vert", field, type));
+				}
 			}
-			this.paramsList.appendChild(this.makeParamRowHeader("vert uniform params: " + object.vert.uniforms.name));
-			for (let [field, type] of object.vert.uniforms.params.entries()) {
-				this.paramsList.appendChild(this.makeParamRow(object, "object", object.vert.uniforms, "vert_uniforms", field, type));
+			if (object.vert.uniforms.params.size > 0) {
+				this.paramsList.appendChild(this.makeParamRowHeader("--vert uniforms"));
+				for (let [field, type] of object.vert.uniforms.params.entries()) {
+					this.paramsList.appendChild(this.makeParamRow(object, "object", object.vert.uniforms, "vert_uniforms", field, type));
+				}
 			}
-			this.paramsList.appendChild(this.makeParamRowHeader("frag params: " + object.frag.shader.path));
-			for (let [field, type] of object.frag.params.entries()) {
-				this.paramsList.appendChild(this.makeParamRow(object, "object", object.frag, "frag", field, type));
+			if (object.frag.params.size > 0) {
+				this.paramsList.appendChild(this.makeParamRowHeader("--frag params"));
+				for (let [field, type] of object.frag.params.entries()) {
+					this.paramsList.appendChild(this.makeParamRow(object, "object", object.frag, "frag", field, type));
+				}
 			}
-			this.paramsList.appendChild(this.makeParamRowHeader("frag uniform params: " + object.frag.uniforms.name));
-			for (let [field, type] of object.frag.uniforms.params.entries()) {
-				this.paramsList.appendChild(this.makeParamRow(object, "object", object.frag.uniforms, "frag_uniforms", field, type));
+			if (object.frag.uniforms.params.size > 0) {
+				this.paramsList.appendChild(this.makeParamRowHeader("--frag uniforms"));
+				for (let [field, type] of object.frag.uniforms.params.entries()) {
+					this.paramsList.appendChild(this.makeParamRow(object, "object", object.frag.uniforms, "frag_uniforms", field, type));
+				}
 			}
 		}
 	}

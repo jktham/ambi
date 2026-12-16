@@ -63,7 +63,7 @@ export class Object {
         ["shadows", "boolean"],
         ["color", "vec4"],
         ["mesh", "mesh"],
-        ["collider", "collider"],
+        ["collider", "collider?"],
         ["mask", "number"],
         ["cull", "number"],
         ["uv_scale", "number"],

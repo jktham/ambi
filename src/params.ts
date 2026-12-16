@@ -6,11 +6,11 @@ import { shaderMap, type FragShaderStage, type PostShaderStage, type VertShaderS
 import { Uniforms } from "./uniforms";
 import { Vec2, Vec3, Vec4 } from "./vec";
 
-export type ParamValuePrimitive = string | number | boolean | Vec2 | Vec3 | Vec4 | Texture | Mesh | Shader | Collider;
+export type ParamValuePrimitive = string | number | boolean | Vec2 | Vec3 | Vec4 | Texture | Mesh | Shader | Collider | undefined;
 export type ParamValue = ParamValuePrimitive | ParamValuePrimitive[];
 
 export type ParamTypePrimitive = "string" | "number" | "boolean" | "vec2" | "vec3" | "vec4" | "texture" | "mesh" | "shader" | "collider";
-export type ParamType = ParamTypePrimitive | `${ParamTypePrimitive}[]`;
+export type ParamType = ParamTypePrimitive | `${ParamTypePrimitive}[]` | `${ParamTypePrimitive}?`;
 export type Params = Map<string, ParamType>;
 
 export type ParamTarget = Object | Scene | VertShaderStage | FragShaderStage | PostShaderStage | Uniforms;
@@ -24,6 +24,17 @@ export function serializeParam(val: ParamValue, type: ParamType): string {
         let strs = val as string[];
         return `[${strs.map(s => serializeParam(s, type.slice(0, -2) as ParamType)).join("; ")}]`;
     }
+    if (type.endsWith("?")) {
+        if (val == undefined) {
+            return "undefined";
+        } else {
+            return serializeParam(val, type.slice(0, -1) as ParamType);
+        }
+    }
+
+    if (val == undefined) {
+        throw new Error(`unexpected undefined ${type}`);
+    }
     
     switch (type) {
         case "string": {
@@ -31,12 +42,12 @@ export function serializeParam(val: ParamValue, type: ParamType): string {
             return v;
         }
         case "number": {
-            let v = val.toString();
-            return v;
+            let v = val as number;
+            return v.toString();
         }
         case "boolean": {
-            let v = val.toString();
-            return v;
+            let v = val as boolean;
+            return v.toString();
         }
         case "vec2": {
             let v = val as Vec2;
@@ -76,6 +87,17 @@ export async function deserializeParam(str: string, type: ParamType, assets: Ass
     if (type.endsWith("[]")) {
         let vals = str.slice(1, -1).split(";").map(s => deserializeParam(s.trim(), type.slice(0, -2) as ParamType, assets));
         return await Promise.all(vals) as ParamValuePrimitive[];
+    }
+    if (type.endsWith("?")) {
+        if (str == "undefined") {
+            return undefined;
+        } else {
+            return await deserializeParam(str, type.slice(0, -1) as ParamType, assets);
+        }
+    }
+
+    if (str == "undefined") {
+        throw new Error(`unexpected undefined ${type}`);
     }
 
     switch (type) {

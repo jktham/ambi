@@ -1,0 +1,208 @@
+import { Scene } from "./scene";
+import { PierScene } from "./scenes/pier";
+import { BrutalScene } from "./scenes/brutal";
+import { MuseumScene } from "./scenes/museum";
+import { FieldScene } from "./scenes/field";
+import { DebugObjectScene } from "./scenes/dbg_object";
+import { DebugDitherScene } from "./scenes/dbg_dither";
+import { DebugOutlineScene } from "./scenes/dbg_outline";
+import { DebugTransparencyScene } from "./scenes/dbg_transparency";
+import { EchoScene } from "./scenes/echo";
+import { DebugPixelScene } from "./scenes/dbg_pixel";
+import { DebugTriggersScene } from "./scenes/dbg_triggers";
+import { DebugShadowsScene } from "./scenes/dbg_shadows";
+import { DebugMaterialScene } from "./scenes/dbg_material";
+import type { MeshPath, ShaderPath, TexturePath } from "./assets";
+import { DebugRotationScene } from "./scenes/dbg_rotation";
+import { DebugErrorScene } from "./scenes/dbg_error";
+import { DebugLightingScene } from "./scenes/dbg_lighting";
+import { DebugDynamicScene } from "./scenes/dbg_dynamic";
+import { DebugPortalsScene } from "./scenes/dbg_portals";
+import { DebugTextScene } from "./scenes/dbg_text";
+import { DebugReloadScene } from "./scenes/dbg_reload";
+
+/** <name, Scene> */
+export const scenes: Map<string, new () => Scene> = new Map([
+	["none", Scene],
+	["museum", MuseumScene],
+	["pier", PierScene],
+	["brutal", BrutalScene],
+	["field", FieldScene],
+	["echo", EchoScene],
+	["dbg_object", DebugObjectScene],
+	["dbg_dither", DebugDitherScene],
+	["dbg_outline", DebugOutlineScene],
+	["dbg_transparency", DebugTransparencyScene],
+	["dbg_pixel", DebugPixelScene],
+	["dbg_triggers", DebugTriggersScene],
+	["dbg_rotation", DebugRotationScene],
+	["dbg_shadows", DebugShadowsScene],
+	["dbg_material", DebugMaterialScene],
+	["dbg_error", DebugErrorScene],
+	["dbg_lighting", DebugLightingScene],
+	["dbg_dynamic", DebugDynamicScene],
+	["dbg_text", DebugTextScene],
+	["dbg_portals", DebugPortalsScene],
+	["dbg_reload", DebugReloadScene],
+]);
+
+export function instantiateScene(name: string): Scene {
+	let scene = scenes.get(name);
+	if (scene == undefined) {
+		console.error("no scene called " + name);
+		return new Scene();
+	}
+	return new scene();
+}
+
+export const resolutionPresets: Map<string, string> = new Map([
+	["divine", "1x1"],
+	["yum", "32x18"],
+	["crusty", "96x54"],
+	["psx", "320x180"],
+	["mid", "960x540"],
+	["hd", "1920x1080"],
+	["4k", "3840x2160"],
+]);
+
+export const shaderPaths: ShaderPath[] = [
+    "post/ascii.frag.wgsl",
+    "post/crt.frag.wgsl",
+    "post/dither.frag.wgsl",
+    "post/echo.frag.wgsl",
+    "post/fb_color.frag.wgsl",
+    "post/fb_depth.frag.wgsl",
+    "post/fb_mask.frag.wgsl",
+    "post/fb_normal.frag.wgsl",
+    "post/fb_pos.frag.wgsl",
+    "post/invert.frag.wgsl",
+    "post/noise.frag.wgsl",
+    "post/outline.frag.wgsl",
+    "post/psx.frag.wgsl",
+    "post/psx_fog.frag.wgsl",
+    "post/quad.vert.wgsl",
+    "post/ssao.frag.wgsl",
+    "post/test.frag.wgsl",
+    "world/base.frag.wgsl",
+    "world/base.vert.wgsl",
+    "world/explode.vert.wgsl",
+    "world/glitch.vert.wgsl",
+    "world/instanced.vert.wgsl",
+    "world/noise.frag.wgsl",
+    "world/phong.frag.wgsl",
+    "world/phong_material.frag.wgsl",
+    "world/phong_shadow.frag.wgsl",
+    "world/portal.frag.wgsl",
+    "world/psx.frag.wgsl",
+    "world/psx.vert.wgsl",
+    "world/psx_instanced.vert.wgsl",
+    "world/pulse.frag.wgsl",
+    "world/px_frame.frag.wgsl",
+    "world/px_rainbow.frag.wgsl",
+    "world/rainbow.frag.wgsl",
+    "world/rayspheres.frag.wgsl",
+    "world/ripple.vert.wgsl",
+    "world/skybox.frag.wgsl",
+    "world/test.frag.wgsl",
+    "world/wireframe.frag.wgsl",
+];
+
+export const meshPaths: MeshPath[] = [
+    "cube.obj",
+    "error.obj",
+    "gimbal.obj",
+    "grid.obj",
+    "icosphere.obj",
+    "monke.obj",
+    "monkesmooth.obj",
+    "quad.json",
+    "quad.obj",
+    "quad_v.obj",
+    "test_mat.obj",
+    "torus.obj",
+    "triangle.json",
+    "uvsphere.obj",
+    "brutal/building.obj",
+    "brutal/floor.obj",
+    "brutal/tiles/path_cross.obj",
+    "brutal/tiles/path_end.obj",
+    "brutal/tiles/path_fork.obj",
+    "brutal/tiles/path_straight.obj",
+    "brutal/tiles/path_turn.obj",
+    "brutal/tiles/plaza.obj",
+    "brutal/tiles/tower.obj",
+    "field/grass.obj",
+    "field/ground.obj",
+    "museum/monke_lod0.obj",
+    "museum/monke_lod1.obj",
+    "museum/monke_lod2.obj",
+    "museum/monke_lod3.obj",
+    "museum/monke_lod4.obj",
+    "museum/monke_lod5.obj",
+    "museum/monke_lod6.obj",
+    "museum/pillar.obj",
+    "museum/portal_frame.obj",
+    "museum/portal_h.obj",
+    "museum/portal_v.obj",
+    "museum/room.obj",
+    "museum/tree.obj",
+    "museum/tree_collider.obj",
+    "museum/tunnel.obj",
+    "museum/wall.obj",
+    "pier/collider.obj",
+    "pier/ground.obj",
+    "pier/lantern.obj",
+    "pier/lantern_chain.obj",
+    "pier/lantern_holder.obj",
+    "pier/lantern_post.obj",
+    "pier/pier.obj",
+    "pier/schilf.obj",
+    "pier/snow.obj",
+    "pier/tree_stem.obj",
+    "pier/tree_top.obj",
+    "pier/water.obj",
+];
+
+export const texturePaths: TexturePath[] = [
+    "default.json",
+    "default.png",
+    "error.png",
+    "house.jpg",
+    "test_roughness.png",
+    "test_specular.png",
+    "test_trans.png",
+    "test_trans2.png",
+    "chars/ascii_7x7x8.png",
+    "colors/black.png",
+    "colors/blue.png",
+    "colors/gray.png",
+    "colors/green.png",
+    "colors/red.png",
+    "colors/white.png",
+    "fonts/arial.png",
+    "fonts/arial_outline.png",
+    "fonts/noto.png",
+    "fonts/noto_outline.png",
+    "materials/brick.jpg",
+    "materials/brick_normal.jpg",
+    "materials/brick_roughness.jpg",
+    "materials/brick_specular.jpg",
+    "materials/concrete.jpg",
+    "materials/cracked.jpg",
+    "materials/ground.jpg",
+    "materials/leaves.jpg",
+    "materials/metal.jpg",
+    "materials/snow.jpg",
+    "materials/wood.jpg",
+    "noise/blue_0.png",
+    "noise/blue_1.png",
+    "noise/perlin_0.png",
+    "noise/perlin_1.png",
+    "noise/white_0.png",
+    "noise/white_1.png",
+    "skybox/desert_stars.jpg",
+    "skybox/pure_clear.jpg",
+    "skybox/pure_clouds.jpg",
+    "skybox/pure_cloudy.jpg",
+    "skybox/pure_stars.jpg",
+];

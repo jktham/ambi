@@ -1,5 +1,5 @@
 import { Engine } from "./engine";
-import { instantiateScene } from "./presets";
+import { instantiateScene } from "./gui_values";
 
 const canvas = document.getElementById("canvas") as HTMLCanvasElement;
 const params = new URLSearchParams(window.location.search);

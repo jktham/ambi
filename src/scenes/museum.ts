@@ -9,7 +9,7 @@ import { engine } from "../main";
 import type { Assets, TexturePath } from "../assets";
 import { generateTextMesh } from "../parse";
 import { Camera } from "../camera";
-import { instantiateScene } from "../presets";
+import { instantiateScene } from "../gui_values";
 
 const MASK_OUTLINE_NONE = 13;
 const MASK_OUTLINE_EXT_ONLY = 14;
