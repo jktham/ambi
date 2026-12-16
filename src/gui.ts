@@ -168,6 +168,9 @@ export class Gui {
 		if (type.includes("vec")) {
 			shortType += type.slice(3, 4);
 		}
+		if (type.includes("mat")) {
+			shortType += type.slice(3, 4);
+		}
 		if (type.includes("[]")) {
 			shortType += "[]";
 		}

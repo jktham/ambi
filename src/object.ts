@@ -63,12 +63,14 @@ export class Object {
         ["shadows", "boolean"],
         ["color", "vec4"],
         ["mesh", "mesh"],
-        ["collider", "collider?"],
+        ["model", "mat4"],
         ["mask", "number"],
         ["cull", "number"],
         ["uv_scale", "number"],
         ["z", "number"],
         ["z_sort", "boolean"],
+        ["lifetime", "number?"],
+        ["collider", "collider?"],
     ]);
 
     constructor() {

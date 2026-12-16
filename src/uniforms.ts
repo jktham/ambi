@@ -166,6 +166,13 @@ export class InstancedUniforms extends Uniforms {
 	models: Mat4[] = [];
 	normals: Mat4[] = [];
 
+	/** user editable params */
+	params: Params = new Map([
+		["instanceCount", "number"],
+		["models", "mat4[]"],
+		["normals", "mat4[]"],
+	]);
+
 	size(): number {
 		return 4 + 32*this.instanceCount;
 	}

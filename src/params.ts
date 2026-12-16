@@ -4,12 +4,12 @@ import type { Object } from "./object";
 import type { Scene } from "./scene";
 import { shaderMap, type FragShaderStage, type PostShaderStage, type VertShaderStage } from "./shader_stage";
 import { Uniforms } from "./uniforms";
-import { Vec2, Vec3, Vec4 } from "./vec";
+import { Mat4, Vec2, Vec3, Vec4, type N16 } from "./vec";
 
-export type ParamValuePrimitive = string | number | boolean | Vec2 | Vec3 | Vec4 | Texture | Mesh | Shader | Collider | undefined;
+export type ParamValuePrimitive = string | number | boolean | Vec2 | Vec3 | Vec4 | Mat4 | Texture | Mesh | Shader | Collider | undefined;
 export type ParamValue = ParamValuePrimitive | ParamValuePrimitive[];
 
-export type ParamTypePrimitive = "string" | "number" | "boolean" | "vec2" | "vec3" | "vec4" | "texture" | "mesh" | "shader" | "collider";
+export type ParamTypePrimitive = "string" | "number" | "boolean" | "vec2" | "vec3" | "vec4" | "mat4" | "texture" | "mesh" | "shader" | "collider";
 export type ParamType = ParamTypePrimitive | `${ParamTypePrimitive}[]` | `${ParamTypePrimitive}?`;
 export type Params = Map<string, ParamType>;
 
@@ -51,15 +51,19 @@ export function serializeParam(val: ParamValue, type: ParamType): string {
         }
         case "vec2": {
             let v = val as Vec2;
-            return `(${v.x}, ${v.y})`;
+            return `(${v.data.join(", ")})`;
         }
         case "vec3": {
             let v = val as Vec3;
-            return `(${v.x}, ${v.y}, ${v.z})`;
+            return `(${v.data.join(", ")})`;
         }
         case "vec4": {
             let v = val as Vec4;
-            return `(${v.x}, ${v.y}, ${v.z}, ${v.w})`;
+            return `(${v.data.join(", ")})`;
+        }
+        case "mat4": {
+            let v = val as Mat4;
+            return `(${v.data.join(", ")})`;
         }
         case "texture": {
             let v = val as Texture;
@@ -121,6 +125,10 @@ export async function deserializeParam(str: string, type: ParamType, assets: Ass
         case "vec4": {
             let vals = str.slice(1, -1).split(",").map(s => Number(s.trim()));
             return new Vec4(vals[0], vals[1], vals[2], vals[3]);
+        }
+        case "mat4": {
+            let vals = str.slice(1, -1).split(",").map(s => Number(s.trim()));
+            return new Mat4(vals as N16);
         }
         case "texture": {
             return await assets.loadTexture(str as TexturePath);
