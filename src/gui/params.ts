@@ -1,4 +1,4 @@
-import type { Assets, Collider, Mesh, MeshPath, Shader, ShaderPath, Texture, TexturePath } from "../assets/assets";
+import type { Assets, BuiltinTextureLabel, Collider, Mesh, MeshPath, Shader, ShaderPath, Texture, TexturePath } from "../assets/assets";
 import type { Engine } from "../game/engine";
 import { meshPaths, shaderAssets, shaderPaths, texturePaths } from "./constants";
 import type { Object } from "../game/object";
@@ -7,7 +7,7 @@ import { type FragShaderStage, type PostShaderStage, type VertShaderStage } from
 import { Uniforms } from "../render/uniforms";
 import { Mat4, Vec2, Vec3, Vec4, type N16 } from "../lib/vec";
 
-export type ParamValuePrimitive = string | number | boolean | Vec2 | Vec3 | Vec4 | Mat4 | Texture | Mesh | Shader | Collider | undefined;
+export type ParamValuePrimitive = string | number | boolean | Vec2 | Vec3 | Vec4 | Mat4 | Texture | BuiltinTextureLabel | Mesh | Shader | Collider | undefined;
 export type ParamValue = ParamValuePrimitive | ParamValuePrimitive[];
 
 export type ParamTypePrimitive = "string" | "number" | "boolean" | "vec2" | "vec3" | "vec4" | "mat4" | "texture" | "mesh" | "shader" | "collider";
@@ -67,6 +67,9 @@ export function serializeParam(val: ParamValue, type: ParamType): string {
             return `(${v.data.join(", ")})`;
         }
         case "texture": {
+            if (typeof val == "string" && val.startsWith("$")) {
+                return val as BuiltinTextureLabel;
+            }
             let v = val as Texture;
             return v.path;
         }
@@ -144,6 +147,9 @@ export async function deserializeParam(str: string, type: ParamType, assets: Ass
             return new Mat4(vals as N16);
         }
         case "texture": {
+            if (str.startsWith("$")) {
+                return str as BuiltinTextureLabel;
+            }
             if (!texturePaths.includes(str as TexturePath)) {
                 return await assets.loadTexture("error.png");
             }
