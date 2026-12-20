@@ -63,6 +63,7 @@ export class Engine {
 		await this.preloadAssets(this.scene);
 
         console.log(`initializing scene`);
+		this.scene.reset();
 		await this.scene.init(this.assets);
 
 		this.player.mode = this.scene.cameraMode;
@@ -76,7 +77,7 @@ export class Engine {
 		this.gui.updateParamsTargetSelect(this.scene);
 
         console.log(`loading scene`);
-		await this.renderer.loadScene(this.scene, this.gui);
+		await this.renderer.loadScene(this.scene);
 
 		this.timeOffset = performance.now() / 1000; // start time at 0 after done loading scene
 

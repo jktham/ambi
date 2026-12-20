@@ -1,9 +1,12 @@
 import { cameraModes, type CameraMode } from "../game/player";
-import { instantiateScene, meshPaths, resolutionPresets, scenes, shaderPaths, texturePaths } from "./constants";
+import { instantiateScene, meshPaths, resolutionPresets, scenes, shaderAssets, shaderPaths, texturePaths } from "./constants";
 import type { Engine } from "../game/engine";
 import { Vec2 } from "../lib/vec";
 import { Scene } from "../game/scene";
-import { deserializeParam, getField, serializeParam, setField, updateParent, type ParamParent, type ParamParentType, type ParamTarget, type ParamTargetType, type ParamType } from "./params";
+import { deserializeParam, getField, serializeParam, setField, type ParamTarget, type ParamTargetType, type ParamType } from "./params";
+import { engine } from "../main";
+import { Uniforms } from "../render/uniforms";
+import type { TexturePath } from "../assets/assets";
 
 /** </3 */
 export class Gui {
@@ -154,7 +157,7 @@ export class Gui {
 		
 	}
 
-	makeParamRow(parent: ParamParent, parentType: ParamParentType, target: ParamTarget, targetType: ParamTargetType, field: string, type: ParamType): HTMLDivElement {
+	makeParamRow(target: ParamTarget, targetType: ParamTargetType, field: string, type: ParamType, updateParent: () => void | Promise<void>): HTMLDivElement {
 		let row = document.createElement("div");
 		let label = document.createElement("span");
 
@@ -184,7 +187,7 @@ export class Gui {
 			let val = await deserializeParam(el.value, type, this.engine.assets);
 			el.value = serializeParam(val, type);
 			setField(target, field, val);
-			await updateParent(this.engine, parent, parentType, target, targetType, val, field, type);
+			await updateParent();
 			this.reloadParamsList(this.engine.scene);
 		}
 
@@ -269,19 +272,38 @@ export class Gui {
 			if (scene.params.size > 0) {
 				this.paramsList.appendChild(this.makeParamRowHeader("--scene params"));
 				for (let [field, type] of scene.params.entries()) {
-					this.paramsList.appendChild(this.makeParamRow(scene, "scene", scene, "scene", field, type));
+					this.paramsList.appendChild(this.makeParamRow(scene, "scene", field, type, 
+						async () => {
+							// reload scene from scratch, todo: in-scene updates
+							await engine.setScene(scene);
+						}
+					));
 				}
 			}
 			if (scene.post.params.size > 0) {
 				this.paramsList.appendChild(this.makeParamRowHeader("--post params"));
 				for (let [field, type] of scene.post.params.entries()) {
-					this.paramsList.appendChild(this.makeParamRow(scene, "scene", scene.post, "post", field, type));
+					this.paramsList.appendChild(this.makeParamRow(scene.post, "post", field, type, 
+						async () => {
+							if (type == "shader") {
+								let newUniforms = new (shaderAssets.get(scene.post.shader.path)?.[0] ?? Uniforms)();
+								if (scene.post.uniforms.name != newUniforms.name) scene.post.uniforms = newUniforms;
+								let newTextures = await Promise.all((shaderAssets.get(scene.post.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t as TexturePath)));
+								if (scene.post.textures.length != newTextures.length) scene.post.textures = newTextures;
+							}
+            				await engine.setPost(scene.post);
+						}
+					));
 				}
 			}
 			if (scene.post.uniforms.params.size > 0) {
 				this.paramsList.appendChild(this.makeParamRowHeader("--post uniforms"));
 				for (let [field, type] of scene.post.uniforms.params.entries()) {
-					this.paramsList.appendChild(this.makeParamRow(scene, "scene", scene.post.uniforms, "post_uniforms", field, type));
+					this.paramsList.appendChild(this.makeParamRow(scene.post.uniforms, "post_uniforms", field, type, 
+						() => {
+							// post uniforms always update on next frame
+						}
+					));
 				}
 			}
 
@@ -297,31 +319,64 @@ export class Gui {
 			if (object.params.size > 0) {
 				this.paramsList.appendChild(this.makeParamRowHeader("--object params"));
 				for (let [field, type] of object.params.entries()) {
-					this.paramsList.appendChild(this.makeParamRow(object, "object", object, "object", field, type));
+					this.paramsList.appendChild(this.makeParamRow(object, "object", field, type, 
+						() => {
+							// reload assets
+							object.reload = true;
+						}
+					));
 				}
 			}
 			if (object.vert.params.size > 0) {
 				this.paramsList.appendChild(this.makeParamRowHeader("--vert params"));
 				for (let [field, type] of object.vert.params.entries()) {
-					this.paramsList.appendChild(this.makeParamRow(object, "object", object.vert, "vert", field, type));
+					this.paramsList.appendChild(this.makeParamRow(object.vert, "vert", field, type, 
+						() => {
+							if (type == "shader") {
+								let newUniforms = new (shaderAssets.get(object.vert.shader.path)?.[0] ?? Uniforms)();
+								if (object.vert.uniforms.name != newUniforms.name) object.vert.uniforms = newUniforms;
+							}
+							object.reload = true;
+						}
+					));
 				}
 			}
 			if (object.vert.uniforms.params.size > 0) {
 				this.paramsList.appendChild(this.makeParamRowHeader("--vert uniforms"));
 				for (let [field, type] of object.vert.uniforms.params.entries()) {
-					this.paramsList.appendChild(this.makeParamRow(object, "object", object.vert.uniforms, "vert_uniforms", field, type));
+					this.paramsList.appendChild(this.makeParamRow(object.vert.uniforms, "vert_uniforms", field, type, 
+						() => {
+							// update uniforms
+							object.update = true;
+						}
+					));
 				}
 			}
 			if (object.frag.params.size > 0) {
 				this.paramsList.appendChild(this.makeParamRowHeader("--frag params"));
 				for (let [field, type] of object.frag.params.entries()) {
-					this.paramsList.appendChild(this.makeParamRow(object, "object", object.frag, "frag", field, type));
+					this.paramsList.appendChild(this.makeParamRow(object.frag, "frag", field, type, 
+						async () => {
+							if (type == "shader") {
+								let newUniforms = new (shaderAssets.get(object.frag.shader.path)?.[0] ?? Uniforms)();
+								if (object.frag.uniforms.name != newUniforms.name) object.frag.uniforms = newUniforms;
+								let newTextures = await Promise.all((shaderAssets.get(object.frag.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t as TexturePath)));
+								if (object.frag.textures.length != newTextures.length) object.frag.textures = newTextures;
+							}
+							object.reload = true;
+						}
+					));
 				}
 			}
 			if (object.frag.uniforms.params.size > 0) {
 				this.paramsList.appendChild(this.makeParamRowHeader("--frag uniforms"));
 				for (let [field, type] of object.frag.uniforms.params.entries()) {
-					this.paramsList.appendChild(this.makeParamRow(object, "object", object.frag.uniforms, "frag_uniforms", field, type));
+					this.paramsList.appendChild(this.makeParamRow(object.frag.uniforms, "frag_uniforms", field, type, 
+						() => {
+							// update uniforms
+							object.update = true;
+						}
+					));
 				}
 			}
 		}

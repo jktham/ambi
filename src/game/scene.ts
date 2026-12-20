@@ -4,7 +4,7 @@ import type { Trigger } from "./trigger";
 import { Vec2, Vec3 } from "../lib/vec";
 import type { Camera } from "./camera";
 import type { Assets, FontPath, MaterialPath, MeshPath, ShaderPath, TexturePath } from "../assets/assets";
-import { getDefaultPostShaderStage, type PostShaderStage } from "../render/shader_stage";
+import { PostShaderStage } from "../render/shader_stage";
 import type { Params } from "../gui/params";
 
 export class Scene {
@@ -19,10 +19,13 @@ export class Scene {
 	spawnRot: Vec3 = new Vec3();
 
 	/** post fragment shader */
-	post: PostShaderStage = getDefaultPostShaderStage();
+	post: PostShaderStage = new PostShaderStage();
 
 	/** user editable params */
-	params: Params = new Map();
+	params: Params = new Map([
+		["spawnPos", "vec3"],
+		["spawnRot", "vec3"],
+	]);
 
 	/** renders depth to $shadowmap builtin texture */
 	shadowCamera?: Camera;
@@ -49,6 +52,12 @@ export class Scene {
 		bboxes: [],
 		materials: [],
 		fonts: [],
+	}
+
+	/** undoes previous init */
+	reset() {
+		this.objects = [];
+		this.triggers = [];
 	}
 
 	/** called before scene load */

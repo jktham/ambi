@@ -1,6 +1,5 @@
 import type { Assets, BuiltinTextureLabel, Collider, Mesh, MeshPath, Shader, ShaderPath, Texture, TexturePath } from "../assets/assets";
-import type { Engine } from "../game/engine";
-import { meshPaths, shaderAssets, shaderPaths, texturePaths } from "./constants";
+import { meshPaths, shaderPaths, texturePaths } from "./constants";
 import type { Object } from "../game/object";
 import type { Scene } from "../game/scene";
 import { type FragShaderStage, type PostShaderStage, type VertShaderStage } from "../render/shader_stage";
@@ -16,9 +15,6 @@ export type Params = Map<string, ParamType>;
 
 export type ParamTarget = Object | Scene | VertShaderStage | FragShaderStage | PostShaderStage | Uniforms;
 export type ParamTargetType = "object" | "scene" | "vert" | "frag" | "post" | "vert_uniforms" | "frag_uniforms" | "post_uniforms";
-
-export type ParamParent = Object | Scene;
-export type ParamParentType = "object" | "scene";
 
 export function serializeParam(val: ParamValue, type: ParamType): string {
     if (type.endsWith("[]")) {
@@ -197,49 +193,5 @@ export function setField(obj: ParamTarget, field: string, val: ParamValue) {
         target[last] = val;
     } catch(e) {
         throw new Error(`no field ${field} in ${obj}`);
-    }
-}
-
-/** this is some bullshit */
-export async function updateParent(engine: Engine, parent: ParamParent, parentType: ParamParentType, target: ParamTarget, targetType: ParamTargetType, val: ParamValue, field: string, type: ParamType) {
-    if (parentType == "object") {
-        let p = parent as Object;
-
-        if (type == "shader") {
-            if (targetType == "vert") {
-                let newUniforms = new (shaderAssets.get(p.vert.shader.path)?.[0] ?? Uniforms)();
-                if (p.vert.uniforms.name != newUniforms.name) p.vert.uniforms = newUniforms;
-            } else if (targetType == "frag") {
-                let newUniforms = new (shaderAssets.get(p.frag.shader.path)?.[0] ?? Uniforms)();
-                if (p.frag.uniforms.name != newUniforms.name) p.frag.uniforms = newUniforms;
-                let newTextures = await Promise.all((shaderAssets.get(p.frag.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t as TexturePath)));
-                if (p.frag.textures.length != newTextures.length) p.frag.textures = newTextures;
-            }
-        }
-
-        if (["shader", "texture[]", "mesh"].includes(type)) {
-            p.reload = true;
-        } else {
-            p.update = true;
-        }
-    }
-
-    if (parentType == "scene") {
-        let p = parent as Scene;
-
-        if (type == "shader") {
-            if (targetType == "post") {
-                let newUniforms = new (shaderAssets.get(p.post.shader.path)?.[0] ?? Uniforms)();
-                if (p.post.uniforms.name != newUniforms.name) p.post.uniforms = newUniforms;
-                let newTextures = await Promise.all((shaderAssets.get(p.post.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t as TexturePath)));
-                if (p.post.textures.length != newTextures.length)p.post.textures = newTextures;
-            }
-        }
-        
-        if (targetType == "scene") {
-            await engine.setScene(p);
-        } else {
-            await engine.setPost(p.post);
-        }
     }
 }

@@ -5,7 +5,6 @@ import type { Scene } from "../game/scene";
 import type { Object } from "../game/object";
 import { GlobalUniforms, ObjectUniforms, PostUniforms } from "./uniforms";
 import { Mat4, Vec2 } from "../lib/vec";
-import type { Gui } from "../gui/gui";
 import { Resources, type ObjectResources } from "./resources";
 
 /** renderer, handles drawing and high level scene loading */
@@ -75,7 +74,7 @@ export class Renderer {
 
     // ---- load scene resources ---- 
 
-    async loadScene(scene: Scene, gui: Gui) {
+    async loadScene(scene: Scene) {
         this.scenePortalsCount = scene.portalCameras.length;
 
         this.setResolution(scene.resolution);

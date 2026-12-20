@@ -1,7 +1,7 @@
 import { type Mesh, type Collider } from "../assets/assets";
 import type { Params } from "../gui/params";
 import { defaultMesh } from "../assets/constants";
-import { getDefaultFragShaderStage, getDefaultVertShaderStage, type FragShaderStage, type VertShaderStage } from "../render/shader_stage";
+import { FragShaderStage, VertShaderStage } from "../render/shader_stage";
 import { Mat4, Vec4 } from "../lib/vec";
 
 export type oid = number;
@@ -52,8 +52,8 @@ export class Object {
     collider?: Collider = undefined;
 
     /** shader stages, contain shader, non-base uniforms, textures */
-    vert: VertShaderStage = getDefaultVertShaderStage();
-    frag: FragShaderStage = getDefaultFragShaderStage();
+    vert: VertShaderStage = new VertShaderStage();
+    frag: FragShaderStage = new FragShaderStage();
 
     /** user editable params */
     params: Params = new Map([
