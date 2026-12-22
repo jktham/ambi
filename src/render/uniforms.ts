@@ -65,7 +65,7 @@ export class ObjectUniforms extends Uniforms {
 	mask = 0;
 	cull = 0.0;
 	id = 0;
-	uv_scale = 1.0;
+	uv_scale = new Vec2(1.0, 1.0);
 	color = new Vec4();
 	vert_config = new Vec4();
 	frag_config = new Vec4();
@@ -73,19 +73,19 @@ export class ObjectUniforms extends Uniforms {
 	normal = new Mat4();
 
 	size(): number {
-		return 48;
+		return 52;
 	}
 
 	update(): Float32Array {
 		this.data[0] = this.mask;
 		this.data[1] = this.cull;
 		this.data[2] = this.id;
-		this.data[3] = this.uv_scale;
-		this.data.subarray(4, 4+4).set(this.color.data);
-		this.data.subarray(8, 8+4).set(this.vert_config.data);
-		this.data.subarray(12, 12+4).set(this.frag_config.data);
-		this.data.subarray(16, 16+16).set(this.model.transpose().data);
-		this.data.subarray(32, 32+16).set(this.normal.transpose().data);
+		this.data.subarray(4, 4+2).set(this.uv_scale.data);
+		this.data.subarray(8, 8+4).set(this.color.data);
+		this.data.subarray(12, 12+4).set(this.vert_config.data);
+		this.data.subarray(16, 16+4).set(this.frag_config.data);
+		this.data.subarray(20, 20+16).set(this.model.transpose().data);
+		this.data.subarray(36, 36+16).set(this.normal.transpose().data);
 		return this.data;
 	}
 }

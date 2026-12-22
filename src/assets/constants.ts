@@ -212,7 +212,7 @@ export const libDataShader = `
         mask: f32,
         cull: f32,
         id: f32,
-        uv_scale: f32,
+        uv_scale: vec2f,
         color: vec4f,
         vert_config: vec4f,
         frag_config: vec4f,

@@ -486,7 +486,7 @@ export class MuseumScene extends Scene {
 		obj.mesh = await assets.loadMesh("grid.obj");
 		obj.frag.textures = [await assets.loadTexture("materials/brick.jpg")];
 		obj.mask = 0;
-		obj.uv_scale = 4.0;
+		obj.uv_scale = new Vec2(4.0, 4.0);
 		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		obj.vert.shader = await assets.loadShader("world/ripple.vert.wgsl");

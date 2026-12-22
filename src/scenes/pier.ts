@@ -146,7 +146,7 @@ export class PierScene extends Scene {
 		tree_stem.mesh = await assets.loadMesh("pier/tree_stem.obj");
 		tree_stem.frag.textures = [await assets.loadTexture("materials/wood.jpg")];
 		tree_stem.color = new Vec4(0.3, 0.3, 0.3, 1.0);
-		tree_stem.uv_scale = 0.4;
+		tree_stem.uv_scale = new Vec2(0.4, 0.4);
 		tree_stem.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
 		tree_stem.vert.shader = await assets.loadShader("world/psx_instanced.vert.wgsl");
 		tree_stem.vert.uniforms = new InstancedUniforms();
@@ -159,7 +159,7 @@ export class PierScene extends Scene {
 		tree_top.mesh = await assets.loadMesh("pier/tree_top.obj");
 		tree_top.frag.textures = [await assets.loadTexture("materials/leaves.jpg")];
 		tree_top.color = new Vec4(0.1, 0.15, 0.1, 1.0);
-		tree_top.uv_scale = 0.4;
+		tree_top.uv_scale = new Vec2(0.4, 0.4);
 		tree_top.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
 		tree_top.vert.shader = await assets.loadShader("world/psx_instanced.vert.wgsl");
 		tree_top.vert.uniforms = new InstancedUniforms();
@@ -172,7 +172,7 @@ export class PierScene extends Scene {
 		schilf.mesh = await assets.loadMesh("pier/schilf.obj");
 		schilf.frag.textures = [await assets.loadTexture("materials/leaves.jpg")];
 		schilf.color = new Vec4(0.2, 0.15, 0.15, 1.0);
-		schilf.uv_scale = 0.1;
+		schilf.uv_scale = new Vec2(0.1, 0.1);
 		schilf.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
 		schilf.vert.shader = await assets.loadShader("world/psx.vert.wgsl");
 		this.objects.push(schilf);

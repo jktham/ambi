@@ -1,7 +1,7 @@
 import { Scene } from "../game/scene";
 import { Object } from "../game/object";
 import { PhongUniforms } from "../render/uniforms";
-import { Mat4, Vec3, Vec4 } from "../lib/vec";
+import { Mat4, Vec2, Vec3, Vec4 } from "../lib/vec";
 import type { Player } from "../game/player";
 import type { Assets } from "../assets/assets";
 import { generateTextMesh } from "../assets/parse";
@@ -39,7 +39,7 @@ export class DebugTextScene extends Scene {
 		obj.model = Mat4.transform(new Vec3(-7.5, 0, -5), new Vec3(), 2);
 		obj.mesh = await assets.loadMesh("quad_v.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
-		obj.uv_scale = 0.25;
+		obj.uv_scale = new Vec2(0.25, 0.25);
 		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
@@ -60,7 +60,7 @@ export class DebugTextScene extends Scene {
 		obj.model = Mat4.transform(new Vec3(-2.5, 0, -5), new Vec3(), 2);
 		obj.mesh = await assets.loadMesh("quad_v.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
-		obj.uv_scale = 0.25;
+		obj.uv_scale = new Vec2(0.25, 0.25);
 		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
@@ -81,7 +81,7 @@ export class DebugTextScene extends Scene {
 		obj.model = Mat4.transform(new Vec3(2.5, 0, -5), new Vec3(), 2);
 		obj.mesh = await assets.loadMesh("quad_v.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
-		obj.uv_scale = 0.25;
+		obj.uv_scale = new Vec2(0.25, 0.25);
 		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
@@ -102,7 +102,7 @@ export class DebugTextScene extends Scene {
 		obj.model = Mat4.transform(new Vec3(7.5, 0, -5), new Vec3(), 2);
 		obj.mesh = await assets.loadMesh("quad_v.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
-		obj.uv_scale = 0.25;
+		obj.uv_scale = new Vec2(0.25, 0.25);
 		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);

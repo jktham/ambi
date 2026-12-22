@@ -2,7 +2,7 @@ import { type Mesh, type Collider } from "../assets/assets";
 import type { Params } from "../gui/params";
 import { defaultMesh } from "../assets/constants";
 import { FragShaderStage, VertShaderStage } from "../render/shader_stage";
-import { Mat4, Vec4 } from "../lib/vec";
+import { Mat4, Vec2, Vec4 } from "../lib/vec";
 
 export type oid = number;
 
@@ -40,7 +40,7 @@ export class Object {
     /** 0 = no culling, 1 = backface culling, -1 = frontface culling */
     cull: number = 0;
     /** scaling factor for texture coordinates */
-    uv_scale: number = 1.0;
+    uv_scale: Vec2 = new Vec2(1.0, 1.0);
     /** used for draw order, lower = closer to camera */
     z: number = 0.0;
     /** sort by player distance and sets fractional part of z index every frame, (0, 1) */
@@ -66,7 +66,7 @@ export class Object {
         ["model", "mat4"],
         ["mask", "number"],
         ["cull", "number"],
-        ["uv_scale", "number"],
+        ["uv_scale", "vec2"],
         ["z", "number"],
         ["z_sort", "boolean"],
         ["lifetime", "number?"],
