@@ -21,6 +21,7 @@ import { DebugPortalsScene } from "../scenes/dbg_portals";
 import { DebugTextScene } from "../scenes/dbg_text";
 import { DebugReloadScene } from "../scenes/dbg_reload";
 import { Uniforms, PostAsciiUniforms, PostCrtUniforms, PostDitherUniforms, PostEchoUniforms, PostOutlineUniforms, PostPsxFogUniforms, PostSsaoUniforms, InstancedUniforms, PhongUniforms, RayspheresUniforms } from "../render/uniforms";
+import { DebugDisplacementScene } from "../scenes/dbg_displacement";
 
 /** <name, Scene> */
 export const scenes: Map<string, new () => Scene> = new Map([
@@ -45,6 +46,7 @@ export const scenes: Map<string, new () => Scene> = new Map([
 	["dbg_text", DebugTextScene],
 	["dbg_portals", DebugPortalsScene],
 	["dbg_reload", DebugReloadScene],
+	["dbg_displacement", DebugDisplacementScene],
 ]);
 
 export function instantiateScene(name: string): Scene {
@@ -106,6 +108,7 @@ export const shaderPaths: ShaderPath[] = [
     "world/skybox.frag.wgsl",
     "world/test.frag.wgsl",
     "world/wireframe.frag.wgsl",
+    "world/displacement.vert.wgsl",
 ];
 
 export const meshPaths: MeshPath[] = [
