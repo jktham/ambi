@@ -11,9 +11,11 @@ export class VertShaderStage {
     shader: Shader = defaultVertShader;
 	uniforms: Uniforms = new Uniforms();
     config: Vec4 = new Vec4();
+    textures: Texture[] = [];
     params: Params= new Map([
         ["shader", "shader"],
         ["config", "vec4"],
+        ["textures", "texture[]"],
     ]);
 };
 

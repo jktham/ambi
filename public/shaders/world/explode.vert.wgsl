@@ -3,8 +3,14 @@
 @group(0) @binding(0) var<uniform> u_global: GlobalUniforms;
 @group(0) @binding(1) var<uniform> u_object: ObjectUniforms;
 
+@group(1) @binding(0) var t_sampler: sampler;
+@group(1) @binding(1) var t_sampler_direct: sampler;
+
 @vertex 
 fn main(in: VertexIn, @builtin(vertex_index) vi: u32) -> VertexOut {
+	_ = t_sampler;
+	_ = t_sampler_direct;
+
 	let scale = u_object.vert_config.x;
 	let pos = in.pos + in.normal * scale;
 

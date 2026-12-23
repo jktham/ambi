@@ -3,8 +3,14 @@
 @group(0) @binding(0) var<uniform> u_global: GlobalUniforms;
 @group(0) @binding(1) var<uniform> u_object: ObjectUniforms;
 
+@group(1) @binding(0) var t_sampler: sampler;
+@group(1) @binding(1) var t_sampler_direct: sampler;
+
 @vertex 
 fn main(in: VertexIn, @builtin(vertex_index) vi: u32) -> VertexOut {
+	_ = t_sampler;
+	_ = t_sampler_direct;
+
 	var out: VertexOut;
 	out.ndc = u_global.projection * u_global.view * u_object.model * vec4f(in.pos, 1.0);
 	out.pos = (u_object.model * vec4f(in.pos, 1.0)).xyz;

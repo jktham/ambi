@@ -4,8 +4,14 @@
 @group(0) @binding(0) var<uniform> u_global: GlobalUniforms;
 @group(0) @binding(1) var<uniform> u_object: ObjectUniforms;
 
+@group(1) @binding(0) var t_sampler: sampler;
+@group(1) @binding(1) var t_sampler_direct: sampler;
+
 @vertex 
 fn main(in: VertexIn, @builtin(vertex_index) vi: u32) -> VertexOut {
+	_ = t_sampler;
+	_ = t_sampler_direct;
+
 	let t = u_global.time;
 	let scale = select(u_object.vert_config.x, 0.1, u_object.vert_config.x == 0.0);
 	let pos = in.pos + rndvec3(in.pos.x + in.pos.y + in.pos.z + t) * scale - scale/2;

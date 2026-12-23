@@ -14,8 +14,14 @@ struct InstancedUniforms {
 @group(0) @binding(1) var<uniform> u_object: ObjectUniforms;
 @group(0) @binding(2) var<storage, read> u_instanced: InstancedUniforms;
 
+@group(1) @binding(0) var t_sampler: sampler;
+@group(1) @binding(1) var t_sampler_direct: sampler;
+
 @vertex 
 fn main(in: VertexIn, @builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> VertexOut {
+	_ = t_sampler;
+	_ = t_sampler_direct;
+
 	let model = u_object.model * u_instanced.instances[ii].model; // not sure why this is left to right
 	let normal = u_object.normal * u_instanced.instances[ii].normal;
 	

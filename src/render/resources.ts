@@ -10,7 +10,8 @@ export type ObjectResources = {
     vertUniformBuffer: GPUBuffer;
     fragUniformBuffer: GPUBuffer;
     uniformBindgroup: GPUBindGroup;
-    textureBindgroup: GPUBindGroup;
+    vertTextureBindgroup: GPUBindGroup;
+    fragTextureBindgroup: GPUBindGroup;
 };
 
 /** renderer resources, handles low level buffers */
@@ -298,7 +299,7 @@ export class Resources {
         return [objectUniformBuffer, vertUniformBuffer, fragUniformBuffer, uniformBindgroup];
     }
 
-    /** create vertex buffer from mesh asset path and write */
+    /** create vertex buffer from mesh asset and write */
     createVertexBuffer(mesh: Mesh): GPUBuffer {
         const vertexBuffer = this.device.createBuffer({
             label: `vertex buffer: ${mesh.path}`,
@@ -309,7 +310,7 @@ export class Resources {
         return vertexBuffer;
     }
 
-    /** create texture buffer from texture asset path and write */
+    /** create texture buffer from texture asset and write */
     createTextureBuffer(texture: Texture): GPUTexture {
         const textureBuffer = this.device.createTexture({
             label: `texture buffer: ${texture.path}`,
@@ -326,8 +327,8 @@ export class Resources {
         return textureBuffer;
     }
 
-    /** create texture bindgroup at group 1 from set of texture buffers */
-    createTextureBindgroup(textures: GPUTexture[], pipeline: GPURenderPipeline): GPUBindGroup {
+    /** create texture bindgroup at group from set of texture buffers */
+    createTextureBindgroup(textures: GPUTexture[], pipeline: GPURenderPipeline, group: number): GPUBindGroup {
         const sampler = this.device.createSampler({
             addressModeU: "repeat", 
             addressModeV: "repeat",
@@ -345,7 +346,7 @@ export class Resources {
         let textureEntries = textures.map((t, i) => { return { binding: i+2, resource: t.createView() }});
         const textureBindgroup = this.device.createBindGroup({
             label: `texture bindgroup: ${textures.map(b => b.label).join("/")}`,
-            layout: pipeline.getBindGroupLayout(1),
+            layout: pipeline.getBindGroupLayout(group),
             entries: [
                 { binding: 0, resource: sampler },
                 { binding: 1, resource: sampler_direct },

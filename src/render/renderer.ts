@@ -124,7 +124,7 @@ export class Renderer {
         }
 
         // texture asset buffers
-        for (let texture of obj.frag.textures) {
+        for (let texture of [obj.vert.textures, obj.frag.textures].flat()) {
             if (!(typeof texture == "string")) { // concrete path
                 if (!this.resources.textureBuffers.has(texture.path)) {
                     const textureBuffer = this.resources.createTextureBuffer(texture);
@@ -134,7 +134,28 @@ export class Renderer {
         }
 
         // texture bindgroup
-        const textureBuffers = obj.frag.textures.map(texture => {
+        const vertTextureBuffers = obj.vert.textures.map(texture => {
+            if (typeof texture == "string") { // label
+                // if (texture == "$shadowmap") {
+                //     return this.resources.shadowmapFramebuffer;
+                // } else if (texture == "$framebuffer") {
+                //     return this.resources.finalFramebuffer;
+                // } else if (texture.startsWith("$portal")) {
+                //     let i = parseFloat(texture.split("_")[1]);
+                //     return this.resources.portalFramebuffers[i];
+                // } else {
+                //     throw new Error(`unknown texture label ${texture}`);
+                // }
+            } else {
+                if (!this.resources.textureBuffers.has(texture.path)) {
+                    throw new Error(`texture buffer ${texture.path} not available`);
+                }
+                return this.resources.textureBuffers.get(texture.path)!;
+            }
+        });
+        const vertTextureBindgroup = this.resources.createTextureBindgroup(vertTextureBuffers as GPUTexture[], pipeline, 1);
+
+        const fragTextureBuffers = obj.frag.textures.map(texture => {
             if (typeof texture == "string") { // label
                 if (texture == "$shadowmap") {
                     return this.resources.shadowmapFramebuffer;
@@ -153,8 +174,7 @@ export class Renderer {
                 return this.resources.textureBuffers.get(texture.path)!;
             }
         });
-        const textureBindgroup = this.resources.createTextureBindgroup(textureBuffers, pipeline);
-
+        const fragTextureBindgroup = this.resources.createTextureBindgroup(fragTextureBuffers, pipeline, 2);
 
         let objectResources: ObjectResources = {
             pipeline,
@@ -162,7 +182,8 @@ export class Renderer {
             vertUniformBuffer,
             fragUniformBuffer,
             uniformBindgroup,
-            textureBindgroup,
+            vertTextureBindgroup,
+            fragTextureBindgroup,
         };
         this.resources.objectResources.set(obj.id, objectResources);
     }
@@ -188,7 +209,7 @@ export class Renderer {
             }
         }
         const textureBuffers = post.textures.map(texture => this.resources.postTextureBuffers.get(texture.path)!);
-        const textureBindgroup = this.resources.createTextureBindgroup(textureBuffers, this.resources.postPipeline);
+        const textureBindgroup = this.resources.createTextureBindgroup(textureBuffers, this.resources.postPipeline, 1);
         this.resources.postTextureBindgroup = textureBindgroup;
     }
 
@@ -365,15 +386,17 @@ export class Renderer {
             const pipeline = this.resources.objectResources.get(obj.id)?.pipeline;
             const vertexBuffer = this.resources.vertexBuffers.get(obj.mesh.path);
             const uniformBindgroup = this.resources.objectResources.get(obj.id)?.uniformBindgroup;
-            const textureBindgroup = this.resources.objectResources.get(obj.id)?.textureBindgroup;
-            if (!pipeline || !vertexBuffer || !uniformBindgroup || !textureBindgroup) {
-                throw new Error(`missing object bindgroups ${obj.id}, ${obj.tags}, ${obj.mesh}, ${obj.frag.textures}`);
+            const vertTextureBindgroup = this.resources.objectResources.get(obj.id)?.vertTextureBindgroup;
+            const fragTextureBindgroup = this.resources.objectResources.get(obj.id)?.fragTextureBindgroup;
+            if (!pipeline || !vertexBuffer || !uniformBindgroup || !vertTextureBindgroup || !fragTextureBindgroup) {
+                throw new Error(`missing object bindgroups ${obj.id}, ${obj.tags}, ${obj.mesh}, ${obj.vert.textures}, ${obj.frag.textures}`);
             }
 
             pass.setPipeline(pipeline);
             pass.setVertexBuffer(0, vertexBuffer);
             pass.setBindGroup(0, uniformBindgroup);
-            pass.setBindGroup(1, textureBindgroup);
+            pass.setBindGroup(1, vertTextureBindgroup);
+            pass.setBindGroup(2, fragTextureBindgroup);
             pass.draw(vertexBuffer.size / 4 / MESH_STRIDE, obj.vert.uniforms.instanceCount || 1);
         }
         pass.end();
