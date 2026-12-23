@@ -308,6 +308,13 @@ export class Mat4 {
 	/** this \* op */
 	mul(op: number | Mat4): Mat4 {
 		if (op instanceof Mat4) {
+			if (this.isIdentity()) {
+				return new Mat4([...op.data]);
+			}
+			if (op.isIdentity()) {
+				return new Mat4([...this.data]);
+			}
+
 			return new Mat4([ // unrolled for performance
 				this.data[0] * op.data[0] + this.data[1] * op.data[4] + this.data[2] * op.data[8] + this.data[3] * op.data[12],
 				this.data[0] * op.data[1] + this.data[1] * op.data[5] + this.data[2] * op.data[9] + this.data[3] * op.data[13],
@@ -355,6 +362,10 @@ export class Mat4 {
 	}
 
 	inverse(): Mat4 {
+		if (this.isIdentity()) {
+			return new Mat4();
+		}
+
 		let r: N16 = new Array(16).fill(0) as N16;
 		let m = this.data;
 
@@ -379,6 +390,9 @@ export class Mat4 {
 		r[15] = m[0]*m[5]*m[10] - m[0]*m[9]*m[6] - m[1]*m[4]*m[10] + m[1]*m[8]*m[6] + m[2]*m[4]*m[9] - m[2]*m[8]*m[5];
 
 		let det = m[0]*r[0] + m[1]*r[4] + m[2]*r[8] + m[3]*r[12];
+		if (det == 0) {
+			throw new Error("Matrix is not invertible");
+		}
 		for (let i = 0; i < 16; i++) r[i] /= det;
 
 		return new Mat4(r);
@@ -447,11 +461,21 @@ export class Mat4 {
 		return new Mat4([...this.data]);
 	}
 
+	isIdentity(): boolean {
+		let m = this.data;
+		return (
+			m[0] == 1 && m[1] == 0 && m[2] == 0 && m[3] == 0 &&
+			m[4] == 0 && m[5] == 1 && m[6] == 0 && m[7] == 0 &&
+			m[8] == 0 && m[9] == 0 && m[10] == 1 && m[11] == 0 &&
+			m[12] == 0 && m[13] == 0 && m[14] == 0 && m[15] == 1
+		);
+	}
+
 	toString(): string {
 		return (
 			`Mat4(${this.data[0]}, ${this.data[1]}, ${this.data[2]}, ${this.data[3]},\n` +
 			`     ${this.data[4]}, ${this.data[5]}, ${this.data[6]}, ${this.data[7]},\n` +
-			`     ${this.data[8]}, ${this.data[9]}, ${this.data[10]}, ${this.data[12]},\n` +
+			`     ${this.data[8]}, ${this.data[9]}, ${this.data[10]}, ${this.data[11]},\n` +
 			`     ${this.data[12]}, ${this.data[13]}, ${this.data[14]}, ${this.data[15]})`
 		);
 	}
