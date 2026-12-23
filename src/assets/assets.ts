@@ -343,7 +343,8 @@ export class Assets {
 
 	private async fileExists(path: string): Promise<boolean> {
 		try {
-			let res = await fetch(path + ".gz", { method: "HEAD" });
+			const gzip = !DEV;
+			let res = await fetch(path + (gzip ? ".gz" : ""), { method: "HEAD" });
 			return res.ok;
 		} catch (e) {
 			return false;
@@ -352,7 +353,8 @@ export class Assets {
 
 	private async fetchFile(path: string): Promise<string> {
 		try {
-			let res = await fetch(path + ".gz").then(res => res.text());
+			const gzip = !DEV;
+			let res = await fetch(path + (gzip ? ".gz" : "")).then(res => res.text());
 			return res;
 		} catch (e) {
 			console.error(e);
@@ -362,7 +364,8 @@ export class Assets {
 
 	private async fetchFileBase64(path: string): Promise<string> {
 		try {
-			let blob = await fetch(path + ".gz").then(res => res.blob());
+			const gzip = !DEV;
+			let blob = await fetch(path + (gzip ? ".gz" : "")).then(res => res.blob());
 			let b64 = await new Promise((resolve, _) => {
 				const reader = new FileReader();
 				reader.onloadend = () => resolve(reader.result);
