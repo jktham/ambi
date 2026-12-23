@@ -6,7 +6,6 @@ import { Scene } from "../game/scene";
 import { deserializeParam, getField, serializeParam, setField, type ParamTarget, type ParamTargetType, type ParamType } from "./params";
 import { engine } from "../main";
 import { Uniforms } from "../render/uniforms";
-import type { TexturePath } from "../assets/assets";
 
 /** </3 */
 export class Gui {
@@ -288,7 +287,7 @@ export class Gui {
 							if (type == "shader") {
 								let newUniforms = new (shaderAssets.get(scene.post.shader.path)?.[0] ?? Uniforms)();
 								if (scene.post.uniforms.name != newUniforms.name) scene.post.uniforms = newUniforms;
-								let newTextures = await Promise.all((shaderAssets.get(scene.post.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t as TexturePath)));
+								let newTextures = await Promise.all((shaderAssets.get(scene.post.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t)));
 								if (scene.post.textures.length != newTextures.length) scene.post.textures = newTextures;
 							}
             				await engine.setPost(scene.post);
@@ -331,10 +330,12 @@ export class Gui {
 				this.paramsList.appendChild(this.makeParamRowHeader("--vert params"));
 				for (let [field, type] of object.vert.params.entries()) {
 					this.paramsList.appendChild(this.makeParamRow(object.vert, "vert", field, type, 
-						() => {
+						async () => {
 							if (type == "shader") {
 								let newUniforms = new (shaderAssets.get(object.vert.shader.path)?.[0] ?? Uniforms)();
 								if (object.vert.uniforms.name != newUniforms.name) object.vert.uniforms = newUniforms;
+								let newTextures = await Promise.all((shaderAssets.get(object.vert.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t)));
+								if (object.vert.textures.length != newTextures.length) object.vert.textures = newTextures;
 							}
 							object.reload = true;
 						}
@@ -360,7 +361,7 @@ export class Gui {
 							if (type == "shader") {
 								let newUniforms = new (shaderAssets.get(object.frag.shader.path)?.[0] ?? Uniforms)();
 								if (object.frag.uniforms.name != newUniforms.name) object.frag.uniforms = newUniforms;
-								let newTextures = await Promise.all((shaderAssets.get(object.frag.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t as TexturePath)));
+								let newTextures = await Promise.all((shaderAssets.get(object.frag.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t)));
 								if (object.frag.textures.length != newTextures.length) object.frag.textures = newTextures;
 							}
 							object.reload = true;

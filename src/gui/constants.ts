@@ -248,6 +248,7 @@ export const shaderAssets: Map<ShaderPath, [new () => Uniforms, TextureLabel[]]>
     ["world/psx_instanced.vert.wgsl", [InstancedUniforms, []]],
     ["world/psx.vert.wgsl", [Uniforms, []]],
     ["world/ripple.vert.wgsl", [Uniforms, []]],
+    ["world/displacement.vert.wgsl", [Uniforms, ["default.png"]]],
 
     // world frag
     ["world/base.frag.wgsl", [Uniforms, ["default.png"]]],
