@@ -12,7 +12,7 @@ import { DebugPixelScene } from "../scenes/dbg_pixel";
 import { DebugTriggersScene } from "../scenes/dbg_triggers";
 import { DebugShadowsScene } from "../scenes/dbg_shadows";
 import { DebugMaterialScene } from "../scenes/dbg_material";
-import type { BuiltinTextureLabel, MeshPath, ShaderPath, TexturePath } from "../assets/assets";
+import type { MeshLabel, ShaderPath, TextureLabel } from "../assets/assets";
 import { DebugRotationScene } from "../scenes/dbg_rotation";
 import { DebugErrorScene } from "../scenes/dbg_error";
 import { DebugLightingScene } from "../scenes/dbg_lighting";
@@ -68,7 +68,7 @@ export const resolutionPresets: Map<string, string> = new Map([
 	["4k", "3840x2160"],
 ]);
 
-export const shaderPaths: ShaderPath[] = [
+export const shaders: ShaderPath[] = [
     "post/fb_color.frag.wgsl",
     "post/fb_depth.frag.wgsl",
     "post/fb_mask.frag.wgsl",
@@ -111,7 +111,7 @@ export const shaderPaths: ShaderPath[] = [
     "world/displacement.vert.wgsl",
 ];
 
-export const meshPaths: MeshPath[] = [
+export const meshes: MeshLabel[] = [
     "cube.obj",
     "error.obj",
     "gimbal.obj",
@@ -165,9 +165,11 @@ export const meshPaths: MeshPath[] = [
     "pier/tree_stem.obj",
     "pier/tree_top.obj",
     "pier/water.obj",
+
+    ":{dynamic}",
 ];
 
-export const texturePaths: TexturePath[] = [
+export const textures: TextureLabel[] = [
     "default.json",
     "default.png",
     "error.png",
@@ -209,11 +211,16 @@ export const texturePaths: TexturePath[] = [
     "skybox/pure_clouds.jpg",
     "skybox/pure_cloudy.jpg",
     "skybox/pure_stars.jpg",
+
+    ":{dynamic}",
+    "$framebuffer",
+    "$shadowmap",
+    "$portal_{n}" as TextureLabel,
 ];
 
 
 /** required default assets for each shader, compatible uniforms and textures (in binding order, starting after the samplers) */
-export const shaderAssets: Map<ShaderPath, [new () => Uniforms, (TexturePath | BuiltinTextureLabel)[]]> = new Map<ShaderPath, [new () => Uniforms, (TexturePath | BuiltinTextureLabel)[]]>([
+export const shaderAssets: Map<ShaderPath, [new () => Uniforms, TextureLabel[]]> = new Map<ShaderPath, [new () => Uniforms, TextureLabel[]]>([
     // post
     ["post/fb_color.frag.wgsl", [Uniforms, []]],
     ["post/fb_depth.frag.wgsl", [Uniforms, []]],

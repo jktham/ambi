@@ -522,7 +522,7 @@ export class MuseumScene extends Scene {
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(0, 2, 0), new Vec3(), new Vec3(16/9, 1, 16/9));
 		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.frag.textures = ["$framebuffer"];
+		obj.frag.textures = [await assets.loadTexture("$framebuffer")];
 		obj.frag.shader = await assets.loadShader("world/base.frag.wgsl");
 		this.roomObjects[r].push(obj);
 
@@ -560,7 +560,7 @@ export class MuseumScene extends Scene {
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(0, 2-0.01, 0), new Vec3(0, rad(0), 0), new Vec3(1, 2, 1));
 		obj.mesh = await assets.loadMesh("quad_v.obj");
-		obj.frag.textures = ["$portal_0"];
+		obj.frag.textures = [await assets.loadTexture("$portal_0")];
 		obj.portal_visible = [false];
 		obj.mask = MASK_OUTLINE_NONE;
 		obj.frag.shader = await assets.loadShader("world/portal.frag.wgsl");

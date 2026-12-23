@@ -1,4 +1,4 @@
-import type { BuiltinTextureLabel, Shader, Texture } from "../assets/assets";
+import type { Shader, Texture } from "../assets/assets";
 import type { Params } from "../gui/params";
 import { defaultFragShader, defaultPostShader, defaultTexture, defaultVertShader } from "../assets/constants";
 import { Uniforms } from "./uniforms";
@@ -24,7 +24,7 @@ export class FragShaderStage {
     shader: Shader = defaultFragShader;
 	uniforms: Uniforms = new Uniforms();
     config: Vec4 = new Vec4();
-    textures: (Texture | BuiltinTextureLabel)[] = [defaultTexture];
+    textures: Texture[] = [defaultTexture];
     params: Params = new Map([
         ["shader", "shader"],
         ["config", "vec4"],

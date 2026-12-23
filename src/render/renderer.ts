@@ -125,7 +125,7 @@ export class Renderer {
 
         // texture asset buffers
         for (let texture of [obj.vert.textures, obj.frag.textures].flat()) {
-            if (!(typeof texture == "string")) { // concrete path
+            if (!texture.builtin) { // concrete data
                 if (!this.resources.textureBuffers.has(texture.path)) {
                     const textureBuffer = this.resources.createTextureBuffer(texture);
                     this.resources.textureBuffers.set(texture.path, textureBuffer);
@@ -133,49 +133,14 @@ export class Renderer {
             }
         }
 
-        // texture bindgroup
-        const vertTextureBuffers = obj.vert.textures.map(texture => {
-            if (typeof texture == "string") { // label
-                // if (texture == "$shadowmap") {
-                //     return this.resources.shadowmapFramebuffer;
-                // } else if (texture == "$framebuffer") {
-                //     return this.resources.finalFramebuffer;
-                // } else if (texture.startsWith("$portal")) {
-                //     let i = parseFloat(texture.split("_")[1]);
-                //     return this.resources.portalFramebuffers[i];
-                // } else {
-                //     throw new Error(`unknown texture label ${texture}`);
-                // }
-            } else {
-                if (!this.resources.textureBuffers.has(texture.path)) {
-                    throw new Error(`texture buffer ${texture.path} not available`);
-                }
-                return this.resources.textureBuffers.get(texture.path)!;
-            }
-        });
-        const vertTextureBindgroup = this.resources.createTextureBindgroup(vertTextureBuffers as GPUTexture[], pipeline, 1);
+        // texture bindgroups
+        const vertTextureBuffers = obj.vert.textures.map(texture => this.resources.resolveTextureBuffer(texture));
+        const vertTextureBindgroup = this.resources.createTextureBindgroup(vertTextureBuffers, pipeline, 1);
 
-        const fragTextureBuffers = obj.frag.textures.map(texture => {
-            if (typeof texture == "string") { // label
-                if (texture == "$shadowmap") {
-                    return this.resources.shadowmapFramebuffer;
-                } else if (texture == "$framebuffer") {
-                    return this.resources.finalFramebuffer;
-                } else if (texture.startsWith("$portal")) {
-                    let i = parseFloat(texture.split("_")[1]);
-                    return this.resources.portalFramebuffers[i];
-                } else {
-                    throw new Error(`unknown texture label ${texture}`);
-                }
-            } else {
-                if (!this.resources.textureBuffers.has(texture.path)) {
-                    throw new Error(`texture buffer ${texture.path} not available`);
-                }
-                return this.resources.textureBuffers.get(texture.path)!;
-            }
-        });
+        const fragTextureBuffers = obj.frag.textures.map(texture => this.resources.resolveTextureBuffer(texture));
         const fragTextureBindgroup = this.resources.createTextureBindgroup(fragTextureBuffers, pipeline, 2);
 
+        // store to object resources
         let objectResources: ObjectResources = {
             pipeline,
             baseUniformBuffer,
@@ -203,12 +168,14 @@ export class Renderer {
 
         // post textures
         for (let texture of post.textures) {
-            if (!this.resources.postTextureBuffers.has(texture.path)) {
-                const textureBuffer = this.resources.createTextureBuffer(texture);
-                this.resources.postTextureBuffers.set(texture.path, textureBuffer);
+            if (!texture.builtin) { // concrete data
+                if (!this.resources.postTextureBuffers.has(texture.path)) {
+                    const textureBuffer = this.resources.createTextureBuffer(texture);
+                    this.resources.postTextureBuffers.set(texture.path, textureBuffer);
+                }
             }
         }
-        const textureBuffers = post.textures.map(texture => this.resources.postTextureBuffers.get(texture.path)!);
+        const textureBuffers = post.textures.map(texture => this.resources.resolveTextureBuffer(texture));
         const textureBindgroup = this.resources.createTextureBindgroup(textureBuffers, this.resources.postPipeline, 1);
         this.resources.postTextureBindgroup = textureBindgroup;
     }
@@ -218,8 +185,7 @@ export class Renderer {
     async drawScene(scene: Scene, camera: Camera, time: number, frame: number) {
         // initialize new objects
         for (let obj of scene.objects) {
-            if (!this.resources.objectResources.has(obj.id) ||
-                obj.frag.textures.find(p => typeof p == "string" && p.startsWith("$"))) { // always recreate bindgroups if using builtins, in case framebuffers were resized
+            if (!this.resources.objectResources.has(obj.id) || obj.vert.textures.find(t => t.builtin) || obj.frag.textures.find(t => t.builtin)) { // always recreate bindgroups if using builtins, in case framebuffers were resized
                 obj.reload = true;
             }
         }
@@ -262,7 +228,7 @@ export class Renderer {
         this.updatePostBuffers(scene, camera, time, frame);
         this.drawPost();
 
-        if (scene.objects.flatMap(obj => obj.frag.textures).includes("$framebuffer")) { // only copy if we intend to use it
+        if (scene.objects.flatMap(obj => obj.frag.textures.map(t => t.path)).includes("$framebuffer")) { // only copy if we intend to use it
             // copy color buffer to final framebuffer texture
             const encoder = this.device.createCommandEncoder({ label: "copy framebuffer" });
             encoder.copyTextureToTexture({texture: this.context.getCurrentTexture()}, {texture: this.resources.finalFramebuffer}, [this.context.getCurrentTexture().width, this.context.getCurrentTexture().height])

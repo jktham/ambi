@@ -32,7 +32,7 @@ export class DebugShadowsScene extends Scene {
 		let obj = new Object();
 		obj.model = Mat4.transform(new Vec3(-4, -2, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.frag.textures = [await assets.loadTexture("test_trans2.png"), "$shadowmap"];
+		obj.frag.textures = [await assets.loadTexture("test_trans2.png"), await assets.loadTexture("$shadowmap")];
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
 		obj.frag.shader = await assets.loadShader("world/phong_shadow.frag.wgsl");
 		obj.frag.uniforms = this.phong;
@@ -43,7 +43,7 @@ export class DebugShadowsScene extends Scene {
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(0, -4, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png"), "$shadowmap"];
+		obj.frag.textures = [await assets.loadTexture("default.png"), await assets.loadTexture("$shadowmap")];
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
 		obj.frag.shader = await assets.loadShader("world/phong_shadow.frag.wgsl");
 		obj.frag.uniforms = this.phong;
@@ -54,7 +54,7 @@ export class DebugShadowsScene extends Scene {
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(4, -2, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("monke.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png"), "$shadowmap"];
+		obj.frag.textures = [await assets.loadTexture("default.png"), await assets.loadTexture("$shadowmap")];
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
 		obj.frag.shader = await assets.loadShader("world/phong_shadow.frag.wgsl");
 		obj.frag.uniforms = this.phong;
@@ -75,7 +75,7 @@ export class DebugShadowsScene extends Scene {
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 10);
 		obj.mesh = await assets.loadMesh("quad.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png"), "$shadowmap"];
+		obj.frag.textures = [await assets.loadTexture("default.png"), await assets.loadTexture("$shadowmap")];
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
 		obj.frag.shader = await assets.loadShader("world/phong_shadow.frag.wgsl");
 		obj.frag.uniforms = this.phong;

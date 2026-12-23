@@ -43,7 +43,7 @@ export class DebugPortalsScene extends Scene {
 		let obj = new Object();
 		obj.model = Mat4.transform(new Vec3(-10, 2, 0), new Vec3(), new Vec3(3, 2, 1));
 		obj.mesh = await assets.loadMesh("quad_v.obj");
-		obj.frag.textures = ["$portal_0"];
+		obj.frag.textures = [await assets.loadTexture("$portal_0")];
 		obj.portal_visible = [true, false, true];
 		obj.mask = 0;
 		obj.frag.shader = await assets.loadShader("world/portal.frag.wgsl");
@@ -64,7 +64,7 @@ export class DebugPortalsScene extends Scene {
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(10, 2, 0), new Vec3(), new Vec3(3, 2, 1));
 		obj.mesh = await assets.loadMesh("quad_v.obj");
-		obj.frag.textures = ["$portal_1"];
+		obj.frag.textures = [await assets.loadTexture("$portal_1")];
 		obj.portal_visible = [false, true, true];
 		obj.mask = 0;
 		obj.frag.shader = await assets.loadShader("world/portal.frag.wgsl");
@@ -86,7 +86,7 @@ export class DebugPortalsScene extends Scene {
 		obj.tags = ["rotate"];
 		obj.model = Mat4.transform(new Vec3(0, 1, 0), new Vec3(rad(45), 0, 0), new Vec3(1, 1, 1));
 		obj.mesh = await assets.loadMesh("quad_v.obj");
-		obj.frag.textures = ["$portal_2"];
+		obj.frag.textures = [await assets.loadTexture("$portal_2")];
 		obj.portal_visible = [true, true, true];
 		obj.mask = 0;
 		obj.frag.shader = await assets.loadShader("world/portal.frag.wgsl");

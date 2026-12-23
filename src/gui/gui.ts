@@ -1,5 +1,5 @@
 import { cameraModes, type CameraMode } from "../game/player";
-import { instantiateScene, meshPaths, resolutionPresets, scenes, shaderAssets, shaderPaths, texturePaths } from "./constants";
+import { instantiateScene, meshes, resolutionPresets, scenes, shaderAssets, shaders, textures } from "./constants";
 import type { Engine } from "../game/engine";
 import { Vec2 } from "../lib/vec";
 import { Scene } from "../game/scene";
@@ -194,7 +194,7 @@ export class Gui {
 		if (type.includes("shader")) {
 			let select = document.createElement("select");
 
-			let validPaths = shaderPaths;
+			let validPaths = shaders;
 			if (targetType == "post") {
 				validPaths = validPaths.filter(p => p.includes("post/"))
 				validPaths = validPaths.filter(p => p.includes(".frag.wgsl"))
@@ -225,10 +225,10 @@ export class Gui {
 				input.title += "undefined\n";
 			}
 			if (type.includes("texture")) {
-				input.title += texturePaths.join("\n");
+				input.title += textures.join("\n");
 			}
 			if (type.includes("mesh") || type.includes("collider")) {
-				input.title += meshPaths.join("\n");
+				input.title += meshes.join("\n");
 			}
 
 			input.value = serializeParam(getField(target, field), type);

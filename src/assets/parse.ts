@@ -1,4 +1,4 @@
-import { MESH_STRIDE, type MeshPath, Vertex, type MaterialPath, type Material, type TexturePath, type FontPath, type Font, type Collider, type Mesh, type Texture, type ShaderPath, type Shader } from "./assets";
+import { MESH_STRIDE, type MeshPath, Vertex, type MaterialPath, type Material, type TexturePath, type FontPath, type Font, type Collider, type Mesh, type Texture, type ShaderPath, type Shader, type MeshLabel, type TextureLabel } from "./assets";
 import { Bbox } from "../game/bbox";
 import { Vec3, Vec4, Vec2 } from "../lib/vec";
 
@@ -21,7 +21,7 @@ export function parseShader(path: ShaderPath, file: string): Shader {
 }
 
 /** parses .obj file as string, returns flat f32 array of triangulates vertices (pos xyz, normal xyz, color rgba, texcoord uv, tangent xyz) */
-export function parseMeshOBJ(path: MeshPath, file: string): Mesh {
+export function parseMeshOBJ(path: MeshLabel, file: string): Mesh {
     let v: number[][] = []; // vertex pos xyz
     let vc: number[][] = []; // vertex color rgba
     let vn: number[][] = []; // vertex normal xyz
@@ -112,7 +112,7 @@ export function parseMeshOBJ(path: MeshPath, file: string): Mesh {
 }
 
 /** parse .json mesh file (packed verts array) */
-export function parseMeshJSON(path: MeshPath, file: string): Mesh {
+export function parseMeshJSON(path: MeshLabel, file: string): Mesh {
     let data = new Float32Array(JSON.parse(file || "[]") as number[]); // should be flat list of vertices (pos xyz, normal xyz, color rgba, texcoord uv, tangent xyz)
 
     let mesh: Mesh = {
@@ -125,7 +125,7 @@ export function parseMeshJSON(path: MeshPath, file: string): Mesh {
 }
 
 /** parse .png or .jpg file (from base64 contents) */
-export async function parseTexturePNGJPG(path: TexturePath, file_b64: string): Promise<Texture> {
+export async function parseTexturePNGJPG(path: TextureLabel, file_b64: string): Promise<Texture> {
     let image = new Image();
     image.src = file_b64;
     await image.decode();
@@ -146,7 +146,7 @@ export async function parseTexturePNGJPG(path: TexturePath, file_b64: string): P
 }
 
 /** parse .json texture file (3d uint array [r, g, b, a][width][height] 0..=255) */
-export function parseTextureJSON(path: TexturePath, file: string): Texture {
+export function parseTextureJSON(path: TextureLabel, file: string): Texture {
     let data = JSON.parse(file || "[]") as number[][][]; // should be [r, g, b, a][width][height] as 0..=255
     if (data[0]?.[0]?.[0] === undefined) {
         throw new Error(`invalid texture data: ${path}`);
@@ -165,7 +165,7 @@ export function parseTextureJSON(path: TexturePath, file: string): Texture {
 }
 
 /** returns 2d list of vertex positions from full mesh array */
-export function parseCollider(path: MeshPath, mesh: Float32Array): Collider {
+export function parseCollider(path: MeshLabel, mesh: Float32Array): Collider {
     let data: [Vec3, Vec3, Vec3][] = [];
     for (let i=0; i<mesh.length; i+=MESH_STRIDE*3) {
         let v0 = new Vertex([...mesh.slice(i, i + MESH_STRIDE)]);

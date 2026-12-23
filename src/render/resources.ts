@@ -1,4 +1,4 @@
-import { MESH_STRIDE, type Mesh, type MeshPath, type Shader, type Texture, type TexturePath, type VertShaderPath } from "../assets/assets";
+import { MESH_STRIDE, type Mesh, type MeshLabel, type TextureLabel, type Texture, type VertShaderPath, type Shader } from "../assets/assets";
 import { defaultQuadShader } from "../assets/constants";
 import type { oid } from "../game/object";
 import { GlobalUniforms, ObjectUniforms, PostUniforms, Uniforms } from "./uniforms";
@@ -33,9 +33,9 @@ export class Resources {
     postRenderPassDescriptor!: GPURenderPassDescriptor;
 
     // asset buffers
-    vertexBuffers: Map<MeshPath, GPUBuffer> = new Map(); // mesh asset buffer
-    textureBuffers: Map<TexturePath, GPUTexture> = new Map(); // texture asset buffer
-    postTextureBuffers: Map<TexturePath, GPUTexture> = new Map(); // texture asset buffer, for post textures separately clearable
+    vertexBuffers: Map<MeshLabel, GPUBuffer> = new Map(); // mesh asset buffer
+    textureBuffers: Map<TextureLabel, GPUTexture> = new Map(); // texture asset buffer
+    postTextureBuffers: Map<TextureLabel, GPUTexture> = new Map(); // texture asset buffer, for post textures separately clearable
 
     // world resources
     globalUniformBuffer?: GPUBuffer;
@@ -308,6 +308,27 @@ export class Resources {
         });
         this.device.queue.writeBuffer(vertexBuffer, 0, mesh.data.buffer);
         return vertexBuffer;
+    }
+
+    /** resolve a texture to its corresponding GPUTexture */
+    resolveTextureBuffer(texture: Texture): GPUTexture {
+        if (texture.builtin) {
+            if (texture.path == "$shadowmap") {
+                return this.shadowmapFramebuffer;
+            } else if (texture.path == "$framebuffer") {
+                return this.finalFramebuffer;
+            } else if (texture.path.startsWith("$portal")) {
+                let i = parseFloat(texture.path.split("_")[1]);
+                return this.portalFramebuffers[i];
+            } else {
+                throw new Error(`unknown builtin texture label ${texture}`);
+            }
+        } else {
+            if (!this.textureBuffers.has(texture.path)) {
+                throw new Error(`texture buffer ${texture.path} not available`);
+            }
+            return this.textureBuffers.get(texture.path)!;
+        }
     }
 
     /** create texture buffer from texture asset and write */

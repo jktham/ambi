@@ -1,6 +1,7 @@
 import { Bbox } from "../game/bbox";
 import { parseMeshOBJ, parseCollider, parseBbox, parseMaterialMTL, parseFontFNT, parseMeshJSON, parseTextureJSON, parseTexturePNGJPG, parseShader } from "./parse";
 import { Vec2, Vec3, Vec4 } from "../lib/vec";
+import { DEV } from "../main";
 
 /** supported shader filetypes */
 const shaderTypes = ["wgsl"] as const;
@@ -18,19 +19,31 @@ export type FragShaderPath = `${string}.frag.${ShaderTypes}`;
 const meshTypes = ["obj", "json"] as const;
 type MeshTypes = typeof meshTypes[number];
 
+/** label created in scene */
+export type DynamicMeshLabel = `:${string}`;
+
 /** path relative to public/meshes/ */
 export type MeshPath = `${string}.${MeshTypes}`;
+
+/** path relative to public/meshes/ or dynamic label */
+export type MeshLabel = DynamicMeshLabel | MeshPath;
 
 
 /** supported texture filetypes */
 const textureTypes = ["png", "jpg", "json"] as const;
 type TextureTypes = typeof textureTypes[number];
 
+/** label created in scene */
+export type DynamicTextureLabel = `:${string}`;
+
 /** special labels from renderer that are intercepted before asset load */
 export type BuiltinTextureLabel = `$${"shadowmap" | "framebuffer" | `portal_${number}`}`;
 
 /** path relative to public/textures/ */
 export type TexturePath = `${string}.${TextureTypes}`;
+
+/** path relative to public/textures/ or dynamic or builtin label */
+export type TextureLabel = DynamicTextureLabel | BuiltinTextureLabel | TexturePath;
 
 
 /** supported material filetypes, wavefront mtl with pbr extensions */
@@ -58,7 +71,7 @@ export type Shader = {
 };
 
 export type Mesh = {
-	path: MeshPath;
+	path: MeshLabel;
 	/** packed f32 array with length size\*stride, triangulated vertices (pos xyz, normal xyz, color rgba, texcoord uv, tangent xyz) */
 	data: Float32Array;
 	/** number of vertices */
@@ -68,15 +81,17 @@ export type Mesh = {
 };
 
 export type Texture = {
-	path: TexturePath;
+	path: TextureLabel;
 	/** packed u8 array with length width\*height\*4 */
 	data: Uint8ClampedArray;
 	width: number;
 	height: number;
+	/** true if this is an empty dummy texture for builtins */
+	builtin?: boolean;
 };
 
 export type Collider = {
-	path: MeshPath;
+	path: MeshLabel;
 	/** bounding box (local space) */
 	bbox: Bbox;
 	/** array of triangle vertices (local space) */
@@ -163,10 +178,10 @@ export class Vertex {
 /** loads, processes and caches assets */
 export class Assets {
 	private shaders: Map<ShaderPath, Shader> = new Map();
-	private meshes: Map<MeshPath, Mesh> = new Map();
-	private textures: Map<TexturePath, Texture> = new Map();
-	private colliders: Map<MeshPath, Collider> = new Map();
-	private bboxes: Map<MeshPath, Bbox> = new Map();
+	private meshes: Map<MeshLabel, Mesh> = new Map();
+	private textures: Map<TextureLabel, Texture> = new Map();
+	private colliders: Map<MeshLabel, Collider> = new Map();
+	private bboxes: Map<MeshLabel, Bbox> = new Map();
 	private materials: Map<MaterialPath, Material> = new Map();
 	private fonts: Map<FontPath, Font> = new Map();
 
@@ -195,13 +210,13 @@ export class Assets {
 		return shader;
 	}
 
-	/** load .obj or .json mesh from public/meshes/ */
-	async loadMesh(path: MeshPath): Promise<Mesh> {
+	/** load .obj or .json mesh from public/meshes/, or instantly return a dynamic mesh */
+	async loadMesh(path: MeshLabel): Promise<Mesh> {
 		if (this.meshes.has(path)) {
 			return this.meshes.get(path)!;
 		}
 
-		if (path.startsWith(":")) {
+		if (path.startsWith(":")) { // dynamic meshes must be added to this.meshes before load
 			throw new Error(`uninitialized dynamic mesh label: ${path}`);
 		}
 
@@ -230,17 +245,23 @@ export class Assets {
 		}
 	}
 
-	/** load .png, .jpg or .json texture from public/textures/ */
-	async loadTexture(path: TexturePath): Promise<Texture> {
+	/** load .png, .jpg or .json texture from public/textures/, or instantly return a builtin or dynamic texture */
+	async loadTexture(path: TextureLabel): Promise<Texture> {
 		if (this.textures.has(path)) {
 			return this.textures.get(path)!;
 		}
 
-		if (path.startsWith(":")) {
+		if (path.startsWith(":")) { // dynamic textures must be added to this.textures before load
 			throw new Error(`uninitialized dynamic texture label: ${path}`);
 		}
-		if (path.startsWith("$")) {
-			throw new Error(`unintercepted builtin texture label: ${path}`);
+		if (path.startsWith("$")) { // builtin dummy texture, intercepted by renderer
+			return {
+				path: path,
+				data: new Uint8ClampedArray(),
+				width: 0,
+				height: 0,
+				builtin: true,
+			};
 		}
 
 		const type = (path.split(".").pop() || "") as TextureTypes;
@@ -275,7 +296,7 @@ export class Assets {
 	}
 
 	/** generate collider based on .obj or .json mesh from public/meshes/ */
-	async loadCollider(path: MeshPath): Promise<Collider> {
+	async loadCollider(path: MeshLabel): Promise<Collider> {
 		if (this.colliders.has(path)) {
 			return this.colliders.get(path)!;
 		}
@@ -288,7 +309,7 @@ export class Assets {
 	}
 
 	/** returns new bbox based on .obj or .json mesh */
-	async loadBbox(path: MeshPath): Promise<Bbox> {
+	async loadBbox(path: MeshLabel): Promise<Bbox> {
 		if (this.bboxes.has(path)) {
 			return this.bboxes.get(path)!;
 		}
