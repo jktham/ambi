@@ -319,6 +319,9 @@ export class Resources {
                 return this.finalFramebuffer;
             } else if (texture.path.startsWith("$portal")) {
                 let i = parseFloat(texture.path.split("_")[1]);
+                if (isNaN(i) || i < 0 || i >= this.portalFramebuffers.length) {
+                    throw new Error(`invalid portal texture label ${texture.path}`);
+                }
                 return this.portalFramebuffers[i];
             } else {
                 throw new Error(`unknown builtin texture label ${texture}`);
