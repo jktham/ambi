@@ -14,6 +14,15 @@ export type ObjectResources = {
     fragTextureBindgroup: GPUBindGroup;
 };
 
+export type PostResources = {
+    pipeline: GPURenderPipeline;
+    baseUniformBuffer: GPUBuffer;
+    postUniformBuffer: GPUBuffer;
+    uniformBindgroup: GPUBindGroup;
+    textureBindgroup: GPUBindGroup;
+    framebufferBindgroup: GPUBindGroup;
+};
+
 /** renderer resources, handles low level buffers */
 export class Resources {
     private device: GPUDevice;
@@ -42,12 +51,7 @@ export class Resources {
     objectResources: Map<oid, ObjectResources> = new Map();
 
     // post resources
-    postPipeline?: GPURenderPipeline;
-    postBaseUniformBuffer?: GPUBuffer;
-    postFragUniformBuffer?: GPUBuffer;
-    postUniformBindgroup?: GPUBindGroup;
-    postTextureBindgroup?: GPUBindGroup;
-    postFramebufferBindgroup?: GPUBindGroup;
+    postResources?: PostResources;
 
     constructor(device: GPUDevice, resolution: Vec2, n_portals: number, renderTarget: GPUTexture) {
 		this.device = device;
@@ -311,7 +315,7 @@ export class Resources {
     }
 
     /** resolve a texture to its corresponding GPUTexture */
-    resolveTextureBuffer(texture: Texture): GPUTexture {
+    resolveTextureBuffer(texture: Texture, post: boolean = false): GPUTexture {
         if (texture.builtin) {
             if (texture.path == "$shadowmap") {
                 return this.shadowmapFramebuffer;
@@ -327,10 +331,10 @@ export class Resources {
                 throw new Error(`unknown builtin texture label ${texture}`);
             }
         } else {
-            if (!this.textureBuffers.has(texture.path)) {
+            if (!(post ? this.postTextureBuffers : this.textureBuffers).has(texture.path)) {
                 throw new Error(`texture buffer ${texture.path} not available`);
             }
-            return this.textureBuffers.get(texture.path)!;
+            return (post ? this.postTextureBuffers : this.textureBuffers).get(texture.path)!;
         }
     }
 
@@ -395,6 +399,8 @@ export class Resources {
         o?.baseUniformBuffer.destroy();
         o?.vertUniformBuffer.destroy();
         o?.fragUniformBuffer.destroy();
+
+        this.objectResources.delete(id);
     }
 
     // ---- post resources ----
@@ -405,23 +411,23 @@ export class Resources {
         }
 
         let vertShader: VertShaderPath = "post/quad.vert.wgsl";
-        const postVertexShader = this.device.createShaderModule({
+        const vertexShader = this.device.createShaderModule({
             label: `post vertex shader: ${vertShader}`,
             code: defaultQuadShader.code,
         });
-        const postFragmentShader = this.device.createShaderModule({
+        const fragmentShader = this.device.createShaderModule({
             label: `post fragment shader: ${postShader.path}`,
             code: postShader.code,
         });
 
-        const postPipeline = this.device.createRenderPipeline({
+        const pipeline = this.device.createRenderPipeline({
             label: `post pipeline: ${vertShader}/${postShader}`,
             layout: "auto",
             vertex: {
-                module: postVertexShader,
+                module: vertexShader,
             },
             fragment: {
-                module: postFragmentShader,
+                module: fragmentShader,
                 targets: [
                     { format: presentationFormat }
                 ]
@@ -432,15 +438,15 @@ export class Resources {
                 cullMode: "back"
             }
         });
-        return postPipeline;
+        return pipeline;
     }
 
-    /** create post uniforms and bindgroup at group 0 */
-    createPostUniformBuffers(postUniforms: Uniforms, postPipeline: GPURenderPipeline): [GPUBuffer, GPUBuffer, GPUBindGroup] {
-        const postBaseUniformLength = new PostUniforms().size();
-        const postBaseUniformBuffer = this.device.createBuffer({
+    /** create base and post uniforms and bindgroup at group 0 */
+    createPostUniformBuffers(postUniforms: Uniforms, pipeline: GPURenderPipeline): [GPUBuffer, GPUBuffer, GPUBindGroup] {
+        const baseUniformLength = new PostUniforms().size();
+        const baseUniformBuffer = this.device.createBuffer({
             label: `post base uniform buffer`,
-            size: postBaseUniformLength * 4,
+            size: baseUniformLength * 4,
             usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
         });
         
@@ -454,46 +460,42 @@ export class Resources {
             this.device.queue.writeBuffer(postUniformBuffer, 0, postUniforms.update().buffer);
         }
 
-        let postUniformBindings: GPUBindGroupEntry[] = [];
-        postUniformBindings.push({ binding: 0, resource: { buffer: postBaseUniformBuffer }});
+        let uniformBindings: GPUBindGroupEntry[] = [];
+        uniformBindings.push({ binding: 0, resource: { buffer: baseUniformBuffer }});
         if (postUniformLength > 0) {
-            postUniformBindings.push({ binding: 1, resource: { buffer: postUniformBuffer }});
+            uniformBindings.push({ binding: 1, resource: { buffer: postUniformBuffer }});
         }
 
-        const postUniformBindgroup = this.device.createBindGroup({
+        const uniformBindgroup = this.device.createBindGroup({
             label: `post uniform bindgroup`,
-            layout: postPipeline.getBindGroupLayout(0),
-            entries: postUniformBindings,
+            layout: pipeline.getBindGroupLayout(0),
+            entries: uniformBindings,
         });
 
-        return [postBaseUniformBuffer, postUniformBuffer, postUniformBindgroup];
+        return [baseUniformBuffer, postUniformBuffer, uniformBindgroup];
     }
 
     /** create post fb bindgroup at group 2 */
-    createPostFramebufferBindgroup(postPipeline: GPURenderPipeline): GPUBindGroup {
-        const postFramebufferBindgroup = this.device.createBindGroup({
+    createPostFramebufferBindgroup(pipeline: GPURenderPipeline): GPUBindGroup {
+        const framebufferBindgroup = this.device.createBindGroup({
             label: `post framebuffer bindgroup`,
-            layout: postPipeline.getBindGroupLayout(2),
+            layout: pipeline.getBindGroupLayout(2),
             entries: [
                 { binding: 0, resource: this.colorFramebuffer.createView() },
                 { binding: 1, resource: this.posDepthFramebuffer.createView() },
                 { binding: 2, resource: this.normalMaskFramebuffer.createView() },
             ],
         });
-        return postFramebufferBindgroup;
+        return framebufferBindgroup;
     }
 
     destroyPostBuffers() {
         this.postTextureBuffers.forEach(b => b.destroy());
-        this.postBaseUniformBuffer?.destroy();
-        this.postFragUniformBuffer?.destroy();
+        this.postResources?.baseUniformBuffer.destroy();
+        this.postResources?.postUniformBuffer.destroy();
 
         this.postTextureBuffers = new Map();
-        this.postPipeline = undefined;
-        this.postBaseUniformBuffer = undefined;
-        this.postFragUniformBuffer = undefined;
-        this.postUniformBindgroup = undefined;
-        this.postFramebufferBindgroup = undefined;
+        this.postResources = undefined;
     }
 
 	/** returns size of loaded buffers in megabytes */
@@ -530,8 +532,8 @@ export class Resources {
             ...[...this.objectResources.values()].map(o => o.baseUniformBuffer),
             ...[...this.objectResources.values()].map(o => o.vertUniformBuffer),
             ...[...this.objectResources.values()].map(o => o.fragUniformBuffer),
-            this.postBaseUniformBuffer,
-            this.postFragUniformBuffer,
+            this.postResources?.baseUniformBuffer,
+            this.postResources?.postUniformBuffer,
         ]) {
 			bytes += buffer?.size ?? 0;
 		}

@@ -106,10 +106,9 @@ export class Renderer {
         if (this.resources.objectResources.has(obj.id)) {
             // already loaded, destroy old buffers
             this.resources.destroyObjectBuffers(obj.id);
-            this.resources.objectResources.delete(obj.id);
         }
         obj.reload = false;
-        obj.update = true; // always need to update buffers after this
+        obj.update = true; // always need to update uniform buffers after this
 
         // pipeline, turns out we have to make one per object due to layout auto bindgroup constraints
         const pipeline = this.resources.createObjectPipeline(obj.vert.shader, obj.frag.shader);
@@ -158,13 +157,13 @@ export class Renderer {
         const post = scene.post;
 
         // post pipeline
-        this.resources.postPipeline = this.resources.createPostPipeline(post.shader, this.presentationFormat);
+        const pipeline = this.resources.createPostPipeline(post.shader, this.presentationFormat);
 
         // post uniforms
-        [this.resources.postBaseUniformBuffer, this.resources.postFragUniformBuffer, this.resources.postUniformBindgroup] = this.resources.createPostUniformBuffers(post.uniforms, this.resources.postPipeline);
+        const [baseUniformBuffer, postUniformBuffer, uniformBindgroup] = this.resources.createPostUniformBuffers(post.uniforms, pipeline);
 
         // framebuffer textures
-        this.resources.postFramebufferBindgroup = this.resources.createPostFramebufferBindgroup(this.resources.postPipeline);
+        const framebufferBindgroup = this.resources.createPostFramebufferBindgroup(pipeline);
 
         // post textures
         for (let texture of post.textures) {
@@ -175,9 +174,18 @@ export class Renderer {
                 }
             }
         }
-        const textureBuffers = post.textures.map(texture => this.resources.resolveTextureBuffer(texture));
-        const textureBindgroup = this.resources.createTextureBindgroup(textureBuffers, this.resources.postPipeline, 1);
-        this.resources.postTextureBindgroup = textureBindgroup;
+        const textureBuffers = post.textures.map(texture => this.resources.resolveTextureBuffer(texture, true));
+        const textureBindgroup = this.resources.createTextureBindgroup(textureBuffers, pipeline, 1);
+
+        // store to post resources
+        this.resources.postResources = {
+            pipeline,
+            baseUniformBuffer,
+            postUniformBuffer,
+            uniformBindgroup,
+            textureBindgroup,
+            framebufferBindgroup,
+        };
     }
 
     // ---- drawing ----
@@ -302,26 +310,26 @@ export class Renderer {
     private updatePostBuffers(scene: Scene, camera: Camera, time: number, frame: number) {
         this.profiler.start("    bufferPost");
 
-        let postBaseUniforms = new PostUniforms();
-        postBaseUniforms.time = time;
-        postBaseUniforms.frame = frame;
-        postBaseUniforms.resolution = new Vec2(this.canvas.width, this.canvas.height);
-        postBaseUniforms.post_config = scene.post.config;
-        postBaseUniforms.view = camera.view;
-        postBaseUniforms.projection = camera.projection;
+        let baseUniforms = new PostUniforms();
+        baseUniforms.time = time;
+        baseUniforms.frame = frame;
+        baseUniforms.resolution = new Vec2(this.canvas.width, this.canvas.height);
+        baseUniforms.post_config = scene.post.config;
+        baseUniforms.view = camera.view;
+        baseUniforms.projection = camera.projection;
 
 
-        const postBaseUniformBuffer = this.resources.postBaseUniformBuffer;
-        const postFragUniformBuffer = this.resources.postFragUniformBuffer;
-        if (!postBaseUniformBuffer || !postFragUniformBuffer) {
+        const baseUniformBuffer = this.resources.postResources?.baseUniformBuffer;
+        const fragUniformBuffer = this.resources.postResources?.postUniformBuffer;
+        if (!baseUniformBuffer || !fragUniformBuffer) {
             throw new Error(`missing post uniform buffers`);
         }
 
-        this.device.queue.writeBuffer(postBaseUniformBuffer, 0, postBaseUniforms.update().buffer);
+        this.device.queue.writeBuffer(baseUniformBuffer, 0, baseUniforms.update().buffer);
 
         let postUniforms = scene.post.uniforms;
         if (postUniforms.size() > 0) {
-            this.device.queue.writeBuffer(postFragUniformBuffer, 0, postUniforms.update().buffer);
+            this.device.queue.writeBuffer(fragUniformBuffer, 0, postUniforms.update().buffer);
         }
 
         this.profiler.stop("    bufferPost");
@@ -378,18 +386,18 @@ export class Renderer {
         const postEncoder = this.device.createCommandEncoder({ label: "post render encoder" });
         const postPass = postEncoder.beginRenderPass(this.resources.postRenderPassDescriptor);
 
-        const postPipeline = this.resources.postPipeline;
-        const postUniformBindgroup = this.resources.postUniformBindgroup;
-        const postTextureBindgroup = this.resources.postTextureBindgroup;
-        const postFramebufferBindgroup = this.resources.postFramebufferBindgroup;
-        if (!postPipeline || !postUniformBindgroup || !postTextureBindgroup || !postFramebufferBindgroup) {
+        const pipeline = this.resources.postResources?.pipeline;
+        const uniformBindgroup = this.resources.postResources?.uniformBindgroup;
+        const textureBindgroup = this.resources.postResources?.textureBindgroup;
+        const framebufferBindgroup = this.resources.postResources?.framebufferBindgroup;
+        if (!pipeline || !uniformBindgroup || !textureBindgroup || !framebufferBindgroup) {
             throw new Error(`missing post bindgroups`);
         }
         
-        postPass.setPipeline(postPipeline);
-        postPass.setBindGroup(0, postUniformBindgroup);
-        postPass.setBindGroup(1, postTextureBindgroup);
-        postPass.setBindGroup(2, postFramebufferBindgroup);
+        postPass.setPipeline(pipeline);
+        postPass.setBindGroup(0, uniformBindgroup);
+        postPass.setBindGroup(1, textureBindgroup);
+        postPass.setBindGroup(2, framebufferBindgroup);
         postPass.draw(6);
         postPass.end();
         this.device.queue.submit([postEncoder.finish()]);
