@@ -3,7 +3,7 @@ import type { Profiler } from "../lib/profiler";
 import { MESH_STRIDE } from "../assets/assets";
 import type { Scene } from "../game/scene";
 import type { Object } from "../game/object";
-import { GlobalUniforms, ObjectUniforms, BaseUniforms } from "./uniforms";
+import { GlobalUniforms, ObjectUniforms, PostBaseUniforms } from "./uniforms";
 import { Mat4, Vec2 } from "../lib/vec";
 import { LAYOUT, Resources, type ObjectResources } from "./resources";
 import type { PostShaderStage } from "./shader_stage";
@@ -303,7 +303,7 @@ export class Renderer {
     private updatePostBuffers(scene: Scene, camera: Camera, time: number, frame: number) {
         this.profiler.start("    bufferPost");
 
-        let baseUniforms = new BaseUniforms();
+        let baseUniforms = new PostBaseUniforms();
         baseUniforms.time = time;
         baseUniforms.frame = frame;
         baseUniforms.resolution = new Vec2(this.canvas.width, this.canvas.height);

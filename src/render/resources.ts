@@ -1,7 +1,7 @@
 import { MESH_STRIDE, type Mesh, type MeshLabel, type TextureLabel, type Texture, type VertShaderPath, type Shader } from "../assets/assets";
 import { defaultQuadShader } from "../assets/constants";
 import type { oid } from "../game/object";
-import { GlobalUniforms, ObjectUniforms, BaseUniforms, Uniforms } from "./uniforms";
+import { GlobalUniforms, ObjectUniforms, PostBaseUniforms, Uniforms } from "./uniforms";
 import type { Vec2 } from "../lib/vec";
 import type { ToPrimitive } from "../lib/typing";
 
@@ -535,7 +535,7 @@ export class Resources {
 
     /** create base and post uniforms and bindgroup at group 0 */
     createPostUniformBuffers(postUniforms: Uniforms, pipeline: GPURenderPipeline): [GPUBuffer, GPUBuffer, GPUBindGroup] {
-        const baseUniformLength = new BaseUniforms().size();
+        const baseUniformLength = new PostBaseUniforms().size();
         const baseUniformBuffer = this.device.createBuffer({
             label: `post base uniform buffer`,
             size: baseUniformLength * 4,

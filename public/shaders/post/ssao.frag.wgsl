@@ -8,7 +8,7 @@ struct PostSsaoUniforms {
 	noise: f32,
 };
 
-@group(0) @binding(0) var<uniform> u_post: PostUniforms;
+@group(0) @binding(0) var<uniform> u_base: PostBaseUniforms;
 @group(0) @binding(1) var<storage, read> u_ssao: PostSsaoUniforms;
 
 @group(1) @binding(0) var t_sampler: sampler;
@@ -23,7 +23,7 @@ struct PostSsaoUniforms {
 fn main(in: FragmentIn) -> @location(0) vec4f {
 	_ = t_sampler;
 	_ = t_sampler_direct;
-	_ = u_post.time;
+	_ = u_base.time;
 	_ = t_noise;
 	let pixel = vec2i(in.screen.xy);
 	let data = decodeFbData(pixel, fb_color, fb_pos_depth, fb_normal_mask);
@@ -35,8 +35,8 @@ fn main(in: FragmentIn) -> @location(0) vec4f {
 	}
 
 	// in view space
-	let normal = (u_post.view * vec4f(data.normal, 0.0)).xyz;
-	let pos = (u_post.view * vec4f(data.pos, 1.0)).xyz;
+	let normal = (u_base.view * vec4f(data.normal, 0.0)).xyz;
+	let pos = (u_base.view * vec4f(data.pos, 1.0)).xyz;
 	let tangent = normalize(rvec - normal * dot(rvec, normal));
 	let bitangent = cross(normal, tangent);
 	let tbn = mat3x3f(tangent, bitangent, normal);
@@ -47,11 +47,11 @@ fn main(in: FragmentIn) -> @location(0) vec4f {
 	var occlusion = 0.0;
 	for (var i=0; i<N; i++) {
 		let sample = (tbn * u_ssao.kernel[i]) * RADIUS + pos;
-		let ndc = u_post.projection * vec4f(sample, 1.0);
-		let screen = (ndc.xy * vec2f(1.0, -1.0) / ndc.w * 0.5 + 0.5) * u_post.resolution;
+		let ndc = u_base.projection * vec4f(sample, 1.0);
+		let screen = (ndc.xy * vec2f(1.0, -1.0) / ndc.w * 0.5 + 0.5) * u_base.resolution;
 
 		let data_sample = decodeFbData(vec2i(screen.xy), fb_color, fb_pos_depth, fb_normal_mask);
-		let sample_pos = (u_post.view * vec4f(data_sample.pos, 1.0)).xyz;
+		let sample_pos = (u_base.view * vec4f(data_sample.pos, 1.0)).xyz;
 		let offset = sample_pos - pos;
 
 		const DEPTH_BIAS = 0.005;

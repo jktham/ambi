@@ -271,8 +271,8 @@ export class RayspheresUniforms extends Uniforms {
 // -- POST --
 
 /** one instance of base uniforms that is always bound in post shaders */
-export class BaseUniforms extends Uniforms {
-	name = "BaseUniforms";
+export class PostBaseUniforms extends Uniforms {
+	name = "PostBaseUniforms";
 
 	time = 0;
 	frame = 0;

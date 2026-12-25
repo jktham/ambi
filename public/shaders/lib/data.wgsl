@@ -72,7 +72,7 @@ struct ObjectUniforms {
 };
 
 /// base post pass uniforms
-struct PostUniforms {
+struct PostBaseUniforms {
 	time: f32,
 	frame: f32,
 	resolution: vec2f,

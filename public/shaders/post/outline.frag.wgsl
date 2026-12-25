@@ -6,7 +6,7 @@ struct PostOutlineUniforms {
 	color: array<vec4f, 16>,
 };
 
-@group(0) @binding(0) var<uniform> u_post: PostUniforms;
+@group(0) @binding(0) var<uniform> u_base: PostBaseUniforms;
 @group(0) @binding(1) var<storage, read> u_outline: PostOutlineUniforms;
 
 @group(1) @binding(0) var t_sampler: sampler;
@@ -20,7 +20,7 @@ struct PostOutlineUniforms {
 fn main(in: FragmentIn) -> @location(0) vec4f {
 	_ = t_sampler;
 	_ = t_sampler_direct;
-	_ = u_post.time;
+	_ = u_base.time;
 	let pixel = vec2i(in.screen.xy);
 	let data = decodeFbData(pixel, fb_color, fb_pos_depth, fb_normal_mask);
 
@@ -40,7 +40,7 @@ fn main(in: FragmentIn) -> @location(0) vec4f {
 	
 	for (var i=0; i<N; i++) {
 		for (var j=0; j<N; j++) {
-			let p = clamp(vec2i(pixel) + S*vec2i(i-N/2, j-N/2), vec2i(1), vec2i(u_post.resolution - 1));
+			let p = clamp(vec2i(pixel) + S*vec2i(i-N/2, j-N/2), vec2i(1), vec2i(u_base.resolution - 1));
 			var data_p = decodeFbData(vec2i(p), fb_color, fb_pos_depth, fb_normal_mask);
 			if (data_p.depth == 0.0) {
 				data_p.depth = 9999.0;

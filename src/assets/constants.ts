@@ -221,7 +221,7 @@ export const libDataShader = `
     };
 
     /// base post pass uniforms
-    struct PostUniforms {
+    struct PostBaseUniforms {
         time: f32,
         frame: f32,
         resolution: vec2f,
@@ -336,7 +336,7 @@ export const defaultFragShader: Shader = {
 export const defaultPostShader: Shader = {
 	path: "post/fb_color.frag.wgsl",
 	code: libDataShader + `
-		@group(0) @binding(0) var<uniform> u_post: PostUniforms;
+		@group(0) @binding(0) var<uniform> u_base: PostBaseUniforms;
 
 		@group(1) @binding(0) var t_sampler: sampler;
 		@group(1) @binding(1) var t_sampler_direct: sampler;
@@ -349,7 +349,7 @@ export const defaultPostShader: Shader = {
 		fn main(in: FragmentIn) -> @location(0) vec4f {
 			_ = t_sampler;
 			_ = t_sampler_direct;
-			_ = u_post.time;
+			_ = u_base.time;
 			let pixel = vec2i(in.screen.xy);
 			let data = decodeFbData(pixel, fb_color, fb_pos_depth, fb_normal_mask);
 			return data.color;

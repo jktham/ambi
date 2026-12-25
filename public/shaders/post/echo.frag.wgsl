@@ -6,7 +6,7 @@ struct PostEchoUniforms {
 	pulse_times: array<f32, 16>,
 };
 
-@group(0) @binding(0) var<uniform> u_post: PostUniforms;
+@group(0) @binding(0) var<uniform> u_base: PostBaseUniforms;
 @group(0) @binding(1) var<storage, read> u_echo: PostEchoUniforms;
 
 @group(1) @binding(0) var t_sampler: sampler;
@@ -20,7 +20,7 @@ struct PostEchoUniforms {
 fn main(in: FragmentIn) -> @location(0) vec4f {
 	_ = t_sampler;
 	_ = t_sampler_direct;
-	_ = u_post.time;
+	_ = u_base.time;
 	let pixel = vec2i(in.screen.xy);
 	let data = decodeFbData(pixel, fb_color, fb_pos_depth, fb_normal_mask);
 
@@ -39,7 +39,7 @@ fn main(in: FragmentIn) -> @location(0) vec4f {
 		let time = u_echo.pulse_times[i];
 		let dist = distance(data.pos, origin);
 
-		let t = ((u_post.time - time)*SPEED - dist)*1/WIDTH;
+		let t = ((u_base.time - time)*SPEED - dist)*1/WIDTH;
 		let sawtooth = fract(clamp(1 - t, 0.0, 1.0));
 
 		var p = pow(sawtooth, DECAY)*AMPLITUDE;
