@@ -217,7 +217,7 @@ export class Engine {
 		shaders.add("post/quad.vert.wgsl");
 		shaders.add(scene.post.shader.path);
 
-		let totalAssets = [...shaders, ...meshes, ...textures, ...colliders, ...bboxes, ...materials].length;
+		let assets = [...shaders, ...meshes, ...textures, ...colliders, ...bboxes, ...materials];
 
 		let loaded: string[] = [];
 		let errors: string[] = [];
@@ -225,7 +225,8 @@ export class Engine {
 			try {
 				await loader.call(this.assets, path); // bind assets as this
 				loaded.push(path);
-				this.gui.updateInfoText(`${loaded.length}/${totalAssets} loaded: ${path}`);
+				let remaining = assets.filter(p => !loaded.includes(p));
+				this.gui.updateInfoText(`${loaded.length}/${assets.length} loading: ${remaining.join(", ")}`);
 			} catch (e) {
 				console.error(e);
 				errors.push((e as Error).message);
