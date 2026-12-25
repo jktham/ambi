@@ -4,6 +4,17 @@ import type { oid } from "../game/object";
 import { GlobalUniforms, ObjectUniforms, PostUniforms, Uniforms } from "./uniforms";
 import type { Vec2 } from "../lib/vec";
 
+export type Framebuffers = {
+    depth: GPUTexture;
+    color: GPUTexture;
+    posDepth: GPUTexture;
+    normalMask: GPUTexture;
+
+    shadowmap: GPUTexture;
+    final: GPUTexture;
+    portals: GPUTexture[];
+};
+
 export type ObjectResources = {
     pipeline: GPURenderPipeline;
     baseUniformBuffer: GPUBuffer;
@@ -27,19 +38,12 @@ export type PostResources = {
 export class Resources {
     private device: GPUDevice;
 
-    // resolution dependent textures, initialized in constructor
-    depthFramebuffer!: GPUTexture;
-    colorFramebuffer!: GPUTexture;
-    posDepthFramebuffer!: GPUTexture;
-    normalMaskFramebuffer!: GPUTexture;
+    // resolution dependent textures
+    framebuffers: Framebuffers;
 
-    shadowmapFramebuffer!: GPUTexture;
-    finalFramebuffer!: GPUTexture;
-    portalFramebuffers!: GPUTexture[];
-
-    // render passes, initialized in constructor
-    worldRenderPassDescriptor!: GPURenderPassDescriptor;
-    postRenderPassDescriptor!: GPURenderPassDescriptor;
+    // render pass descriptors
+    worldRenderPassDescriptor: GPURenderPassDescriptor;
+    postRenderPassDescriptor: GPURenderPassDescriptor;
 
     // asset buffers
     vertexBuffers: Map<MeshLabel, GPUBuffer> = new Map(); // mesh asset buffer
@@ -55,106 +59,107 @@ export class Resources {
 
     constructor(device: GPUDevice, resolution: Vec2, n_portals: number, renderTarget: GPUTexture) {
 		this.device = device;
-        this.createFramebufferTextures(resolution, n_portals);
-        this.configureRenderPasses(renderTarget);
+        this.framebuffers = this.createFramebufferTextures(resolution, n_portals);
+        [this.worldRenderPassDescriptor, this.postRenderPassDescriptor] = this.createRenderPasses(renderTarget);
     }
 
     recreateFramebuffers(resolution: Vec2, n_portals: number, renderTarget: GPUTexture) {
         this.destroyFramebufferTextures();
-        this.createFramebufferTextures(resolution, n_portals);
-        this.configureRenderPasses(renderTarget);
+        this.framebuffers = this.createFramebufferTextures(resolution, n_portals);
+        [this.worldRenderPassDescriptor, this.postRenderPassDescriptor] = this.createRenderPasses(renderTarget);
     }
 
     // ---- config render targets ----
 
-    createFramebufferTextures(resolution: Vec2, n_portals: number) {
-        this.depthFramebuffer = this.device.createTexture({
-            label: "depth texture",
-            size: [resolution.x, resolution.y],
-            format: 'depth32float',
-            usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC
-        });
-
-        this.colorFramebuffer = this.device.createTexture({
-            label: "color framebuffer",
-            size: [resolution.x, resolution.y],
-            format: "rgba8unorm",
-            usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
-        });
-        this.posDepthFramebuffer = this.device.createTexture({
-            label: "pos/depth framebuffer",
-            size: [resolution.x, resolution.y],
-            format: "rgba32float",
-            usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT,
-        });
-        this.normalMaskFramebuffer = this.device.createTexture({
-            label: "normal/mask framebuffer",
-            size: [resolution.x, resolution.y],
-            format: "rgba8unorm",
-            usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT,
-        });
-
-        this.shadowmapFramebuffer = this.device.createTexture({
-            label: "shadowmap",
-            size: [resolution.x, resolution.y],
-            format: 'depth32float',
-            usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST
-        });
-        this.finalFramebuffer = this.device.createTexture({
-            label: "prev framebuffer",
-            size: [resolution.x, resolution.y],
-            format: "rgba8unorm",
-            usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST,
-        });
-        this.portalFramebuffers = new Array(n_portals).fill(0).map((_, i) => {
-            return this.device.createTexture({
-                label: `portal ${i} framebuffer`,
+    createFramebufferTextures(resolution: Vec2, n_portals: number): Framebuffers {
+        let framebuffers: Framebuffers = {
+            depth: this.device.createTexture({
+                label: "depth texture",
+                size: [resolution.x, resolution.y],
+                format: 'depth32float',
+                usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC
+            }),
+            color: this.device.createTexture({
+                label: "color framebuffer",
+                size: [resolution.x, resolution.y],
+                format: "rgba8unorm",
+                usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
+            }),
+            posDepth: this.device.createTexture({
+                label: "pos/depth framebuffer",
+                size: [resolution.x, resolution.y],
+                format: "rgba32float",
+                usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT,
+            }),
+            normalMask: this.device.createTexture({
+                label: "normal/mask framebuffer",
+                size: [resolution.x, resolution.y],
+                format: "rgba8unorm",
+                usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT,
+            }),
+            shadowmap: this.device.createTexture({
+                label: "shadowmap",
+                size: [resolution.x, resolution.y],
+                format: 'depth32float',
+                usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST
+            }),
+            final: this.device.createTexture({
+                label: "prev framebuffer",
                 size: [resolution.x, resolution.y],
                 format: "rgba8unorm",
                 usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST,
-            });
-        });
+            }),
+            portals: new Array(n_portals).fill(0).map((_, i) => {
+                return this.device.createTexture({
+                    label: `portal ${i} framebuffer`,
+                    size: [resolution.x, resolution.y],
+                    format: "rgba8unorm",
+                    usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST,
+                });
+            })
+        };
+        return framebuffers;
     }
 
     destroyFramebufferTextures() {
-        this.depthFramebuffer.destroy();
-        this.colorFramebuffer.destroy();
-        this.posDepthFramebuffer.destroy();
-        this.normalMaskFramebuffer.destroy();
+        this.framebuffers.depth.destroy();
+        this.framebuffers.color.destroy();
+        this.framebuffers.posDepth.destroy();
+        this.framebuffers.normalMask.destroy();
 
-        this.shadowmapFramebuffer.destroy();
-        this.finalFramebuffer.destroy();
-        this.portalFramebuffers.map(t => t.destroy());
+        this.framebuffers.shadowmap.destroy();
+        this.framebuffers.final.destroy();
+        this.framebuffers.portals.map(t => t.destroy());
     }
 
-    configureRenderPasses(renderTarget: GPUTexture) {
-        this.worldRenderPassDescriptor = {
+    createRenderPasses(renderTarget: GPUTexture): [GPURenderPassDescriptor, GPURenderPassDescriptor] {
+        let worldRenderPassDescriptor: GPURenderPassDescriptor = {
             label: "render pass descriptor",
             colorAttachments: [{
                 clearValue: [0.0, 0.0, 0.0, 0.0],
                 loadOp: "clear",
                 storeOp: "store",
-                view: this.colorFramebuffer.createView()
+                view: this.framebuffers.color.createView()
             }, {
                 clearValue: [0.0, 0.0, 0.0, 0.0],
                 loadOp: "clear",
                 storeOp: "store",
-                view: this.posDepthFramebuffer.createView()
+                view: this.framebuffers.posDepth.createView()
             }, {
                 clearValue: [0.5, 0.5, 0.5, 0.0],
                 loadOp: "clear",
                 storeOp: "store",
-                view: this.normalMaskFramebuffer.createView()
+                view: this.framebuffers.normalMask.createView()
             }],
             depthStencilAttachment: {
                 depthClearValue: 0,
                 depthLoadOp: 'clear',
                 depthStoreOp: 'store',
-                view: this.depthFramebuffer.createView(),
+                view: this.framebuffers.depth.createView(),
             }
         };
 
-        this.postRenderPassDescriptor = {
+        let postRenderPassDescriptor: GPURenderPassDescriptor = {
             label: "post render pass descriptor",
             colorAttachments: [{
                 clearValue: [0.0, 0.0, 0.0, 0.0],
@@ -163,18 +168,20 @@ export class Resources {
                 view: renderTarget.createView()
             }]
         };
+
+        return [worldRenderPassDescriptor, postRenderPassDescriptor];
     }
 
     // ---- create and destroy asset-dependent resources ---- 
 
-    createGlobalUniformBuffer() {
+    createGlobalUniformBuffer(): GPUBuffer {
         const globalUniformLength = new GlobalUniforms().size();
         const globalUniformBuffer = this.device.createBuffer({
             label: "global uniform buffer",
             size: globalUniformLength * 4,
             usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
         });
-        this.globalUniformBuffer = globalUniformBuffer;
+        return globalUniformBuffer;
     }
 
     createObjectPipeline(vertShader: Shader, fragShader: Shader): GPURenderPipeline {
@@ -318,15 +325,15 @@ export class Resources {
     resolveTextureBuffer(texture: Texture, post: boolean = false): GPUTexture {
         if (texture.builtin) {
             if (texture.path == "$shadowmap") {
-                return this.shadowmapFramebuffer;
+                return this.framebuffers.shadowmap;
             } else if (texture.path == "$framebuffer") {
-                return this.finalFramebuffer;
+                return this.framebuffers.final;
             } else if (texture.path.startsWith("$portal")) {
                 let i = parseFloat(texture.path.split("_")[1]);
-                if (isNaN(i) || i < 0 || i >= this.portalFramebuffers.length) {
+                if (isNaN(i) || i < 0 || i >= this.framebuffers.portals.length) {
                     throw new Error(`invalid portal texture label ${texture.path}`);
                 }
-                return this.portalFramebuffers[i];
+                return this.framebuffers.portals[i];
             } else {
                 throw new Error(`unknown builtin texture label ${texture}`);
             }
@@ -481,9 +488,9 @@ export class Resources {
             label: `post framebuffer bindgroup`,
             layout: pipeline.getBindGroupLayout(2),
             entries: [
-                { binding: 0, resource: this.colorFramebuffer.createView() },
-                { binding: 1, resource: this.posDepthFramebuffer.createView() },
-                { binding: 2, resource: this.normalMaskFramebuffer.createView() },
+                { binding: 0, resource: this.framebuffers.color.createView() },
+                { binding: 1, resource: this.framebuffers.posDepth.createView() },
+                { binding: 2, resource: this.framebuffers.normalMask.createView() },
             ],
         });
         return framebufferBindgroup;
@@ -514,13 +521,13 @@ export class Resources {
         
 		let bytes = 0;
 		for (let texture of [
-            this.depthFramebuffer, 
-            this.colorFramebuffer, 
-            this.posDepthFramebuffer, 
-            this.normalMaskFramebuffer, 
-            this.shadowmapFramebuffer, 
-            this.finalFramebuffer,
-            ...this.portalFramebuffers,
+            this.framebuffers.depth, 
+            this.framebuffers.color, 
+            this.framebuffers.posDepth, 
+            this.framebuffers.normalMask, 
+            this.framebuffers.shadowmap, 
+            this.framebuffers.final,
+            ...this.framebuffers.portals,
             ...this.textureBuffers.values(),
             ...this.postTextureBuffers.values(),
         ]) {

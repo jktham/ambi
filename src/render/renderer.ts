@@ -6,6 +6,7 @@ import type { Object } from "../game/object";
 import { GlobalUniforms, ObjectUniforms, PostUniforms } from "./uniforms";
 import { Mat4, Vec2 } from "../lib/vec";
 import { Resources, type ObjectResources } from "./resources";
+import type { PostShaderStage } from "./shader_stage";
 
 /** renderer, handles drawing and high level scene loading */
 export class Renderer {
@@ -17,13 +18,9 @@ export class Renderer {
     private profiler: Profiler;
     resources!: Resources; // async init
 
-    private scenePortalsCount = 0;;
-
-    resolution: Vec2 = new Vec2(960, 540);
-
     constructor(canvas: HTMLCanvasElement, profiler: Profiler) {
-        canvas.width = this.resolution.x;
-        canvas.height = this.resolution.y;
+        canvas.width = 960;
+        canvas.height = 540;
 
 		this.canvas = canvas;
         this.profiler = profiler;
@@ -33,7 +30,7 @@ export class Renderer {
     async init() {
         this.device = await this.getGPUDevice();
         [this.context, this.presentationFormat] = this.getContext();
-        this.resources = new Resources(this.device, this.resolution, this.scenePortalsCount, this.context.getCurrentTexture());
+        this.resources = new Resources(this.device, new Vec2(960, 540), 0, this.context.getCurrentTexture());
     }
 
     // ---- webgpu housekeeping ----
@@ -75,19 +72,16 @@ export class Renderer {
     // ---- load scene resources ---- 
 
     async loadScene(scene: Scene) {
-        this.scenePortalsCount = scene.portalCameras.length;
-
-        this.setResolution(scene.resolution);
+        this.setResolution(scene.resolution, scene.portalCameras.length);
         await this.loadWorld(scene);
-        await this.loadPost(scene);
+        await this.loadPost(scene.post);
     }
 
-    setResolution(resolution: Vec2) {
-        this.resolution = resolution;
+    setResolution(resolution: Vec2, n_portals: number) {
         this.canvas.width = resolution.x;
         this.canvas.height = resolution.y;
 
-        this.resources.recreateFramebuffers(this.resolution, this.scenePortalsCount, this.context.getCurrentTexture());
+        this.resources.recreateFramebuffers(resolution, n_portals, this.context.getCurrentTexture());
     }
 
     private async loadWorld(scene: Scene) {
@@ -95,7 +89,7 @@ export class Renderer {
         this.resources.destroyWorldBuffers();
         this.resources.objectResources.clear();
 
-        this.resources.createGlobalUniformBuffer();
+        this.resources.globalUniformBuffer = this.resources.createGlobalUniformBuffer();
 
         for (let obj of scene.objects) {
             await this.loadObject(obj);
@@ -152,9 +146,8 @@ export class Renderer {
         this.resources.objectResources.set(obj.id, objectResources);
     }
 
-    async loadPost(scene: Scene) {
+    async loadPost(post: PostShaderStage) {
         this.resources.destroyPostBuffers();
-        const post = scene.post;
 
         // post pipeline
         const pipeline = this.resources.createPostPipeline(post.shader, this.presentationFormat);
@@ -216,7 +209,7 @@ export class Renderer {
 
             // copy color buffer to portal framebuffer texture
             const encoder = this.device.createCommandEncoder({ label: `copy portal ${i}` });
-            encoder.copyTextureToTexture({texture: this.context.getCurrentTexture()}, {texture: this.resources.portalFramebuffers[i]}, [this.context.getCurrentTexture().width, this.context.getCurrentTexture().height])
+            encoder.copyTextureToTexture({texture: this.context.getCurrentTexture()}, {texture: this.resources.framebuffers.portals[i]}, [this.context.getCurrentTexture().width, this.context.getCurrentTexture().height])
             this.device.queue.submit([encoder.finish()]);
         }
 
@@ -227,7 +220,7 @@ export class Renderer {
 
             // copy depth buffer to shadow map texture
             const encoder = this.device.createCommandEncoder({ label: "copy depth" });
-            encoder.copyTextureToTexture({texture: this.resources.depthFramebuffer}, {texture: this.resources.shadowmapFramebuffer}, [this.resources.depthFramebuffer.width, this.resources.depthFramebuffer.height])
+            encoder.copyTextureToTexture({texture: this.resources.framebuffers.depth}, {texture: this.resources.framebuffers.shadowmap}, [this.resources.framebuffers.depth.width, this.resources.framebuffers.depth.height])
             this.device.queue.submit([encoder.finish()]);
         }
 
@@ -239,7 +232,7 @@ export class Renderer {
         if (scene.objects.flatMap(obj => obj.frag.textures.map(t => t.path)).includes("$framebuffer")) { // only copy if we intend to use it
             // copy color buffer to final framebuffer texture
             const encoder = this.device.createCommandEncoder({ label: "copy framebuffer" });
-            encoder.copyTextureToTexture({texture: this.context.getCurrentTexture()}, {texture: this.resources.finalFramebuffer}, [this.context.getCurrentTexture().width, this.context.getCurrentTexture().height])
+            encoder.copyTextureToTexture({texture: this.context.getCurrentTexture()}, {texture: this.resources.framebuffers.final}, [this.context.getCurrentTexture().width, this.context.getCurrentTexture().height])
             this.device.queue.submit([encoder.finish()]);
         }
     }

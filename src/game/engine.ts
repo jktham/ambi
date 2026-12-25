@@ -55,7 +55,7 @@ export class Engine {
 
 		this.scene = scene;
 
-		this.renderer.setResolution(this.scene.resolution); // just for black screen during load
+		this.renderer.setResolution(this.scene.resolution, this.scene.portalCameras.length); // just for black screen during load
 
 		resetIdCounter();
 
@@ -91,7 +91,7 @@ export class Engine {
 		console.log(`loading post: ${post.shader.path}`);
 		this.gui.updateInfoText(`loading post: ${post.shader.path}`);
 
-		await this.renderer.loadPost(this.scene);
+		await this.renderer.loadPost(post);
 
         console.log(`done`);
 		this.loop();
@@ -103,8 +103,8 @@ export class Engine {
 	}
 
 	async setResolution(resolution: Vec2) {
-		this.renderer.setResolution(resolution);
-		await this.renderer.loadPost(this.scene);
+		this.renderer.setResolution(resolution, this.scene.portalCameras.length);
+		await this.renderer.loadPost(this.scene.post);
 		this.gui.updateResolutionInput(resolution);
 	}
 
