@@ -69,7 +69,6 @@ export class Engine {
 		this.player.mode = this.scene.cameraMode;
 		this.player.position = this.scene.spawnPos;
 		this.player.rotation = this.scene.spawnRot;
-		this.player.loadObjects(this.scene.objects);
 
 		this.gui.updateSceneSelect(this.scene.name);
 		this.gui.updateCameraModeSelect(this.scene.cameraMode);
@@ -113,7 +112,7 @@ export class Engine {
 
 		// ---- player ----
 		this.profiler.start("    updatePlayer");
-        this.player.move(this.input.activeActions, deltaTime);
+        this.player.move(this.input.activeActions, deltaTime, this.scene.objects);
         this.player.rotate(this.input.cursorChange);
         this.input.resetChange();
 		this.player.updateCamera();

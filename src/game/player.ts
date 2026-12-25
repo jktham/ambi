@@ -30,8 +30,6 @@ export class Player {
 	right: Vec3 = new Vec3();
 	up: Vec3 = new Vec3();
 
-	private objects: Object[] = [];
-
 	updateBasis() {
 		let rot = Mat4.rotateHeading(this.rotation);
 		this.front = rot.mulVec(new Vec3(0, 0, -1)).normalize();
@@ -40,7 +38,7 @@ export class Player {
 	}
 
 	/** update position based on action input */
-	move(actions: Set<Action>, deltaTime: number) {
+	move(actions: Set<Action>, deltaTime: number, objects: Object[]) {
 		if (this.mode == "static") {
 			return;
 		}
@@ -86,7 +84,7 @@ export class Player {
 		if (velocity.length() > 0) {
 			this.velocity = velocity.normalize().mul(speed);
 			if (this.mode == "walk") {
-				this.position = this.applyCollisions(this.position, this.velocity.mul(deltaTime), 10);
+				this.position = this.applyCollisions(this.position, this.velocity.mul(deltaTime), 10, objects);
 			} else {
 				this.position = this.position.add(this.velocity.mul(deltaTime));
 			}
@@ -111,15 +109,10 @@ export class Player {
 		this.camera.model = Mat4.translate(this.position.add(new Vec3(0.0, this.height, 0.0))).mul(Mat4.rotateHeading(this.rotation));
 		this.camera.updateMatrices();
 	}
-	
-	/** load objects from scene */
-	loadObjects(objects: Object[]) {
-		this.objects = objects;
-	}
 
 	/** apply collisions to desired player velocity and deflect accordingly */
-	private applyCollisions(position: Vec3, velocity: Vec3, iterations: number): Vec3 {
-		let collisions = this.getCollisions(position, velocity);
+	private applyCollisions(position: Vec3, velocity: Vec3, iterations: number, objects: Object[]): Vec3 {
+		let collisions = this.getCollisions(position, velocity, objects);
 		collisions.sort((a, b) => a.dist - b.dist);
 
 		for (let c of collisions) {
@@ -132,7 +125,7 @@ export class Player {
 			let reflected = remainder.sub(c.normal.mul(remainder.dot(c.normal)));
 
 			if (reflected.length() > 0.0 && iterations > 0) {
-				return this.applyCollisions(position, reflected, iterations-1);
+				return this.applyCollisions(position, reflected, iterations-1, objects);
 			}
 
 			return position;
@@ -142,10 +135,10 @@ export class Player {
 	}
 
 	/** get collisions at new desired position */
-	private getCollisions(position: Vec3, velocity: Vec3): Collision[] {
+	private getCollisions(position: Vec3, velocity: Vec3, objects: Object[]): Collision[] {
 		let collisions: Collision[] = [];
 
-		for (let obj of this.objects) {
+		for (let obj of objects) {
 			if (obj.collider && obj.collidable) {
 				// increase margins to make sure we hit bbox before collider
 				let widened_bbox = obj.collider.bbox.widen(0.5 + velocity.length()*2);
