@@ -3,9 +3,9 @@ import type { Profiler } from "../lib/profiler";
 import { MESH_STRIDE } from "../assets/assets";
 import type { Scene } from "../game/scene";
 import type { Object } from "../game/object";
-import { GlobalUniforms, ObjectUniforms, PostUniforms } from "./uniforms";
+import { GlobalUniforms, ObjectUniforms, BaseUniforms } from "./uniforms";
 import { Mat4, Vec2 } from "../lib/vec";
-import { Resources, type ObjectResources } from "./resources";
+import { LAYOUT, Resources, type ObjectResources } from "./resources";
 import type { PostShaderStage } from "./shader_stage";
 
 /** renderer, handles drawing and high level scene loading */
@@ -128,10 +128,10 @@ export class Renderer {
 
         // texture bindgroups
         const vertTextureBuffers = obj.vert.textures.map(texture => this.resources.resolveTextureBuffer(texture));
-        const vertTextureBindgroup = this.resources.createTextureBindgroup(vertTextureBuffers, pipeline, 1);
+        const vertTextureBindgroup = this.resources.createTextureBindgroup(vertTextureBuffers, pipeline, LAYOUT.world.vertTextures);
 
         const fragTextureBuffers = obj.frag.textures.map(texture => this.resources.resolveTextureBuffer(texture));
-        const fragTextureBindgroup = this.resources.createTextureBindgroup(fragTextureBuffers, pipeline, 2);
+        const fragTextureBindgroup = this.resources.createTextureBindgroup(fragTextureBuffers, pipeline, LAYOUT.world.fragTextures);
 
         // store to object resources
         let objectResources: ObjectResources = {
@@ -168,7 +168,7 @@ export class Renderer {
             }
         }
         const textureBuffers = post.textures.map(texture => this.resources.resolveTextureBuffer(texture));
-        const textureBindgroup = this.resources.createTextureBindgroup(textureBuffers, pipeline, 1);
+        const textureBindgroup = this.resources.createTextureBindgroup(textureBuffers, pipeline, LAYOUT.post.textures);
 
         // store to post resources
         this.resources.postResources = {
@@ -303,7 +303,7 @@ export class Renderer {
     private updatePostBuffers(scene: Scene, camera: Camera, time: number, frame: number) {
         this.profiler.start("    bufferPost");
 
-        let baseUniforms = new PostUniforms();
+        let baseUniforms = new BaseUniforms();
         baseUniforms.time = time;
         baseUniforms.frame = frame;
         baseUniforms.resolution = new Vec2(this.canvas.width, this.canvas.height);
@@ -360,10 +360,10 @@ export class Renderer {
             }
 
             pass.setPipeline(pipeline);
-            pass.setVertexBuffer(0, vertexBuffer);
-            pass.setBindGroup(0, uniformBindgroup);
-            pass.setBindGroup(1, vertTextureBindgroup);
-            pass.setBindGroup(2, fragTextureBindgroup);
+            pass.setVertexBuffer(LAYOUT.world.vertexBuffer.slot, vertexBuffer);
+            pass.setBindGroup(LAYOUT.world.uniforms.group, uniformBindgroup);
+            pass.setBindGroup(LAYOUT.world.vertTextures.group, vertTextureBindgroup);
+            pass.setBindGroup(LAYOUT.world.fragTextures.group, fragTextureBindgroup);
             pass.draw(vertexBuffer.size / 4 / MESH_STRIDE, obj.vert.uniforms.instanceCount || 1);
         }
         pass.end();
@@ -388,10 +388,10 @@ export class Renderer {
         }
         
         postPass.setPipeline(pipeline);
-        postPass.setBindGroup(0, uniformBindgroup);
-        postPass.setBindGroup(1, textureBindgroup);
-        postPass.setBindGroup(2, framebufferBindgroup);
-        postPass.draw(6);
+        postPass.setBindGroup(LAYOUT.post.uniforms.group, uniformBindgroup);
+        postPass.setBindGroup(LAYOUT.post.textures.group, textureBindgroup);
+        postPass.setBindGroup(LAYOUT.post.framebuffers.group, framebufferBindgroup);
+        postPass.draw(6); // screenquad
         postPass.end();
         this.device.queue.submit([postEncoder.finish()]);
 

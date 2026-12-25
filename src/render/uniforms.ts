@@ -26,6 +26,8 @@ export class Uniforms {
 	}
 }
 
+// -- WORLD --
+
 /** one instance of global uniforms that is always bound in world shaders */
 export class GlobalUniforms extends Uniforms {
 	name = "GlobalUniforms";
@@ -266,9 +268,11 @@ export class RayspheresUniforms extends Uniforms {
 	}
 }
 
-/** one instance of global uniforms that is always bound in post shaders */
-export class PostUniforms extends Uniforms {
-	name = "PostUniforms";
+// -- POST --
+
+/** one instance of base uniforms that is always bound in post shaders */
+export class BaseUniforms extends Uniforms {
+	name = "BaseUniforms";
 
 	time = 0;
 	frame = 0;

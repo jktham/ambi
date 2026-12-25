@@ -1,8 +1,92 @@
 import { MESH_STRIDE, type Mesh, type MeshLabel, type TextureLabel, type Texture, type VertShaderPath, type Shader } from "../assets/assets";
 import { defaultQuadShader } from "../assets/constants";
 import type { oid } from "../game/object";
-import { GlobalUniforms, ObjectUniforms, PostUniforms, Uniforms } from "./uniforms";
+import { GlobalUniforms, ObjectUniforms, BaseUniforms, Uniforms } from "./uniforms";
 import type { Vec2 } from "../lib/vec";
+import type { ToPrimitive } from "../lib/typing";
+
+/** layout of bindgroups */
+export const LAYOUT = {
+    world: {
+        vertexBuffer: {
+            slot: 0
+        },
+        uniforms: {
+            group: 0,
+            globalUniforms: {
+                binding: 0
+            },
+            objectUniforms: {
+                binding: 1
+            },
+            vertUniforms: {
+                binding: 2
+            },
+            fragUniforms: {
+                binding: 3
+            },
+        },
+        vertTextures: {
+            group: 1,
+            sampler: {
+                binding: 0
+            },
+            samplerDirect: {
+                binding: 1
+            },
+            textureArray: {
+                binding: 2
+            }
+        },
+        fragTextures: {
+            group: 2,
+            sampler: {
+                binding: 0
+            },
+            samplerDirect: {
+                binding: 1
+            },
+            textureArray: {
+                binding: 2
+            }
+        },
+    },
+    post: {
+        uniforms: {
+            group: 0,
+            baseUniforms: {
+                binding: 0
+            },
+            postUniforms: {
+                binding: 1
+            }
+        },
+        textures: {
+            group: 1,
+            sampler: {
+                binding: 0
+            },
+            samplerDirect: {
+                binding: 1
+            },
+            textureArray: {
+                binding: 2
+            }
+        },
+        framebuffers: {
+            group: 2,
+            color: {
+                binding: 0
+            },
+            posDepth: {
+                binding: 1
+            },
+            normalMask: {
+                binding: 2
+            }
+        }
+    }
+} as const;
 
 export type Framebuffers = {
     // world render targets
@@ -293,18 +377,18 @@ export class Resources {
         }
 
         let uniformBindings: GPUBindGroupEntry[] = [];
-        uniformBindings.push({ binding: 0, resource: { buffer: globalUniformBuffer }});
-        uniformBindings.push({ binding: 1, resource: { buffer: objectUniformBuffer }});
+        uniformBindings.push({ binding: LAYOUT.world.uniforms.globalUniforms.binding, resource: { buffer: globalUniformBuffer }});
+        uniformBindings.push({ binding: LAYOUT.world.uniforms.objectUniforms.binding, resource: { buffer: objectUniformBuffer }});
         if (vertUniformLength > 0) {
-            uniformBindings.push({ binding: 2, resource: { buffer: vertUniformBuffer }});
+            uniformBindings.push({ binding: LAYOUT.world.uniforms.vertUniforms.binding, resource: { buffer: vertUniformBuffer }});
         }
         if (fragUniformLength > 0) {
-            uniformBindings.push({ binding: 3, resource: { buffer: fragUniformBuffer }});
+            uniformBindings.push({ binding: LAYOUT.world.uniforms.fragUniforms.binding, resource: { buffer: fragUniformBuffer }});
         }
 
         const uniformBindgroup = this.device.createBindGroup({
             label: `uniform bindgroup: ${vertUniforms.name}/${fragUniforms.name}`,
-            layout: pipeline.getBindGroupLayout(0),
+            layout: pipeline.getBindGroupLayout(LAYOUT.world.uniforms.group),
             entries: uniformBindings,
         });
 
@@ -364,7 +448,7 @@ export class Resources {
     }
 
     /** create texture bindgroup at group from set of texture buffers */
-    createTextureBindgroup(textures: GPUTexture[], pipeline: GPURenderPipeline, group: number): GPUBindGroup {
+    createTextureBindgroup(textures: GPUTexture[], pipeline: GPURenderPipeline, textureLayout: ToPrimitive<typeof LAYOUT.world.vertTextures>): GPUBindGroup {
         const sampler = this.device.createSampler({
             addressModeU: "repeat", 
             addressModeV: "repeat",
@@ -379,13 +463,13 @@ export class Resources {
             minFilter: "nearest",
             mipmapFilter: "nearest",
         });
-        let textureEntries = textures.map((t, i) => { return { binding: i+2, resource: t.createView() }});
+        let textureEntries = textures.map((t, i) => { return { binding: i + textureLayout.textureArray.binding, resource: t.createView() }});
         const textureBindgroup = this.device.createBindGroup({
             label: `texture bindgroup: ${textures.map(b => b.label).join("/")}`,
-            layout: pipeline.getBindGroupLayout(group),
+            layout: pipeline.getBindGroupLayout(textureLayout.group),
             entries: [
-                { binding: 0, resource: sampler },
-                { binding: 1, resource: sampler_direct },
+                { binding: textureLayout.sampler.binding, resource: sampler },
+                { binding: textureLayout.samplerDirect.binding, resource: sampler_direct },
                 ...textureEntries,
             ],
         });
@@ -451,7 +535,7 @@ export class Resources {
 
     /** create base and post uniforms and bindgroup at group 0 */
     createPostUniformBuffers(postUniforms: Uniforms, pipeline: GPURenderPipeline): [GPUBuffer, GPUBuffer, GPUBindGroup] {
-        const baseUniformLength = new PostUniforms().size();
+        const baseUniformLength = new BaseUniforms().size();
         const baseUniformBuffer = this.device.createBuffer({
             label: `post base uniform buffer`,
             size: baseUniformLength * 4,
@@ -469,14 +553,14 @@ export class Resources {
         }
 
         let uniformBindings: GPUBindGroupEntry[] = [];
-        uniformBindings.push({ binding: 0, resource: { buffer: baseUniformBuffer }});
+        uniformBindings.push({ binding: LAYOUT.post.uniforms.baseUniforms.binding, resource: { buffer: baseUniformBuffer }});
         if (postUniformLength > 0) {
-            uniformBindings.push({ binding: 1, resource: { buffer: postUniformBuffer }});
+            uniformBindings.push({ binding: LAYOUT.post.uniforms.postUniforms.binding, resource: { buffer: postUniformBuffer }});
         }
 
         const uniformBindgroup = this.device.createBindGroup({
             label: `post uniform bindgroup`,
-            layout: pipeline.getBindGroupLayout(0),
+            layout: pipeline.getBindGroupLayout(LAYOUT.post.uniforms.group),
             entries: uniformBindings,
         });
 
@@ -487,11 +571,11 @@ export class Resources {
     createPostFramebufferBindgroup(pipeline: GPURenderPipeline): GPUBindGroup {
         const framebufferBindgroup = this.device.createBindGroup({
             label: `post framebuffer bindgroup`,
-            layout: pipeline.getBindGroupLayout(2),
+            layout: pipeline.getBindGroupLayout(LAYOUT.post.framebuffers.group),
             entries: [
-                { binding: 0, resource: this.framebuffers.color.createView() },
-                { binding: 1, resource: this.framebuffers.posDepth.createView() },
-                { binding: 2, resource: this.framebuffers.normalMask.createView() },
+                { binding: LAYOUT.post.framebuffers.color.binding, resource: this.framebuffers.color.createView() },
+                { binding: LAYOUT.post.framebuffers.posDepth.binding, resource: this.framebuffers.posDepth.createView() },
+                { binding: LAYOUT.post.framebuffers.normalMask.binding, resource: this.framebuffers.normalMask.createView() },
             ],
         });
         return framebufferBindgroup;
