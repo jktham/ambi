@@ -161,13 +161,13 @@ export class Renderer {
         // post textures
         for (let texture of post.textures) {
             if (!texture.builtin) { // concrete data
-                if (!this.resources.postTextureBuffers.has(texture.path)) {
+                if (!this.resources.textureBuffers.has(texture.path)) {
                     const textureBuffer = this.resources.createTextureBuffer(texture);
-                    this.resources.postTextureBuffers.set(texture.path, textureBuffer);
+                    this.resources.textureBuffers.set(texture.path, textureBuffer);
                 }
             }
         }
-        const textureBuffers = post.textures.map(texture => this.resources.resolveTextureBuffer(texture, true));
+        const textureBuffers = post.textures.map(texture => this.resources.resolveTextureBuffer(texture));
         const textureBindgroup = this.resources.createTextureBindgroup(textureBuffers, pipeline, 1);
 
         // store to post resources

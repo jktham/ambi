@@ -5,11 +5,13 @@ import { GlobalUniforms, ObjectUniforms, PostUniforms, Uniforms } from "./unifor
 import type { Vec2 } from "../lib/vec";
 
 export type Framebuffers = {
+    // world render targets
     depth: GPUTexture;
     color: GPUTexture;
     posDepth: GPUTexture;
     normalMask: GPUTexture;
 
+    // builtins
     shadowmap: GPUTexture;
     final: GPUTexture;
     portals: GPUTexture[];
@@ -46,9 +48,8 @@ export class Resources {
     postRenderPassDescriptor: GPURenderPassDescriptor;
 
     // asset buffers
-    vertexBuffers: Map<MeshLabel, GPUBuffer> = new Map(); // mesh asset buffer
-    textureBuffers: Map<TextureLabel, GPUTexture> = new Map(); // texture asset buffer
-    postTextureBuffers: Map<TextureLabel, GPUTexture> = new Map(); // texture asset buffer, for post textures separately clearable
+    vertexBuffers: Map<MeshLabel, GPUBuffer> = new Map(); // shared mesh assets
+    textureBuffers: Map<TextureLabel, GPUTexture> = new Map(); // shared texture assets
 
     // world resources
     globalUniformBuffer?: GPUBuffer;
@@ -322,7 +323,7 @@ export class Resources {
     }
 
     /** resolve a texture to its corresponding GPUTexture */
-    resolveTextureBuffer(texture: Texture, post: boolean = false): GPUTexture {
+    resolveTextureBuffer(texture: Texture): GPUTexture {
         if (texture.builtin) {
             if (texture.path == "$shadowmap") {
                 return this.framebuffers.shadowmap;
@@ -338,10 +339,10 @@ export class Resources {
                 throw new Error(`unknown builtin texture label ${texture}`);
             }
         } else {
-            if (!(post ? this.postTextureBuffers : this.textureBuffers).has(texture.path)) {
+            if (!this.textureBuffers.has(texture.path)) {
                 throw new Error(`texture buffer ${texture.path} not available`);
             }
-            return (post ? this.postTextureBuffers : this.textureBuffers).get(texture.path)!;
+            return this.textureBuffers.get(texture.path)!;
         }
     }
 
@@ -497,11 +498,10 @@ export class Resources {
     }
 
     destroyPostBuffers() {
-        this.postTextureBuffers.forEach(b => b.destroy());
+        // todo: destroy post texture buffers separately from world texture buffers
         this.postResources?.baseUniformBuffer.destroy();
         this.postResources?.postUniformBuffer.destroy();
 
-        this.postTextureBuffers = new Map();
         this.postResources = undefined;
     }
 
@@ -529,7 +529,6 @@ export class Resources {
             this.framebuffers.final,
             ...this.framebuffers.portals,
             ...this.textureBuffers.values(),
-            ...this.postTextureBuffers.values(),
         ]) {
 			bytes += texture_bytes(texture);
 		}
