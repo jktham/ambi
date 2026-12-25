@@ -167,7 +167,7 @@ export async function deserializeParam(str: string, type: ParamType, assets: Ass
                 return await assets.loadCollider(str as MeshLabel);
             } catch(e) {
                 console.error(e);
-                return await assets.loadCollider("error.obj");
+                return await assets.loadCollider("cube.obj");
             }
         }
         default: {

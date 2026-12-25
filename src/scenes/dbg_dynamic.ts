@@ -36,11 +36,15 @@ export class DebugDynamicScene extends Scene {
 		].flat();
 
 		let dynMesh: Mesh = {
-			path: ":dyn.obj",
+			path: ":dynMesh",
 			data: new Float32Array(dynMeshData),
 			size: dynMeshData.length / MESH_STRIDE,
 			stride: MESH_STRIDE,
 		};
+		assets.meshes.set(dynMesh.path, dynMesh);
+
+		let dynCollider = parseCollider(":dynCollider", dynMesh.data);
+		assets.colliders.set(dynCollider.path, dynCollider);
 
 		let dynTextureData = [
 			[1.0, 1.0, 1.0, 1.0], [0.8, 0.8, 0.8, 1.0],
@@ -48,11 +52,12 @@ export class DebugDynamicScene extends Scene {
 		].flat().map(f => Math.floor(f*255));
 
 		let dynTexture: Texture = {
-			path: ":dyn.png",
+			path: ":dynTexture",
 			data: new Uint8ClampedArray(dynTextureData),
 			width: 2,
 			height: 2,
-		}
+		};
+		assets.textures.set(dynTexture.path, dynTexture);
 
 		let obj = new Object();
 		obj.model = Mat4.transform(new Vec3(-3, 0, -5), new Vec3(), 1);
@@ -66,17 +71,17 @@ export class DebugDynamicScene extends Scene {
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(0, 0, -5), new Vec3(), 1);
 		obj.mesh = dynMesh;
-		obj.collider = parseCollider(":dyn.obj", dynMesh.data);
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.collider = dynCollider;
+		obj.frag.textures = [dynTexture];
 		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.model = Mat4.transform(new Vec3(3, 0, -5), new Vec3(), 1);
-		obj.mesh = dynMesh;
-		obj.collider = parseCollider(":dyn.obj", dynMesh.data);
-		obj.frag.textures = [dynTexture];
+		obj.mesh = await assets.loadMesh(":dynMesh");
+		obj.collider = await assets.loadCollider(":dynCollider");
+		obj.frag.textures = [await assets.loadTexture(":dynTexture")];
 		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);

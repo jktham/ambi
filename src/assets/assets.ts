@@ -177,13 +177,13 @@ export class Vertex {
 
 /** loads, processes and caches assets */
 export class Assets {
-	private shaders: Map<ShaderPath, Shader> = new Map();
-	private meshes: Map<MeshLabel, Mesh> = new Map();
-	private textures: Map<TextureLabel, Texture> = new Map();
-	private colliders: Map<MeshLabel, Collider> = new Map();
-	private bboxes: Map<MeshLabel, Bbox> = new Map();
-	private materials: Map<MaterialPath, Material> = new Map();
-	private fonts: Map<FontPath, Font> = new Map();
+	shaders: Map<ShaderPath, Shader> = new Map();
+	meshes: Map<MeshLabel, Mesh> = new Map();
+	textures: Map<TextureLabel, Texture> = new Map();
+	colliders: Map<MeshLabel, Collider> = new Map();
+	bboxes: Map<MeshLabel, Bbox> = new Map();
+	materials: Map<MaterialPath, Material> = new Map();
+	fonts: Map<FontPath, Font> = new Map();
 
 
 	/** load .wgsl shader from public/shaders/ */
@@ -300,6 +300,8 @@ export class Assets {
 		if (this.colliders.has(path)) {
 			return this.colliders.get(path)!;
 		}
+
+		// dynamic colliders can be generated from existing dynamic mesh
 		
 		let mesh = await this.loadMesh(path);
 		let collider = parseCollider(path, mesh.data);
@@ -420,17 +422,19 @@ export class Assets {
 		this.meshes.clear();
 		this.textures.clear();
 		this.colliders.clear();
+		this.bboxes.clear();
 		this.materials.clear();
+		this.fonts.clear();
 	}
 
 	/** returns number of assets in cache */
 	size(): number {
-		return [
-			...this.shaders.values(),
-			...this.meshes.values(),
-			...this.textures.values(),
-			...this.colliders.values(),
-			...this.materials.values()
-		].length;
+		return this.shaders.size
+			+ this.meshes.size
+			+ this.textures.size
+			+ this.colliders.size
+			+ this.bboxes.size
+			+ this.materials.size
+			+ this.fonts.size;
 	}
 }
