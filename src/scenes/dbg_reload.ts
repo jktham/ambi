@@ -4,7 +4,7 @@ import { PhongUniforms } from "../render/uniforms";
 import { Mat4, Vec3, Vec4 } from "../lib/vec";
 import type { Player } from "../game/player";
 import type { Assets, MeshPath, ShaderPath, TexturePath } from "../assets/assets";
-import { generateTextMesh } from "../assets/parse";
+import { generateTextMesh } from "../assets/generate";
 
 export class DebugReloadScene extends Scene {
 	phong = new PhongUniforms();

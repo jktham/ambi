@@ -4,7 +4,7 @@ import { InstancedUniforms, PhongUniforms, PostEchoUniforms } from "../render/un
 import { Mat4, Vec3, Vec4 } from "../lib/vec";
 import type { Player } from "../game/player";
 import type { Assets } from "../assets/assets";
-import { generateTextMesh } from "../assets/parse";
+import { generateTextMesh } from "../assets/generate";
 
 export class EchoScene extends Scene {
 	phong = new PhongUniforms();

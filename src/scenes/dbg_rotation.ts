@@ -5,7 +5,7 @@ import { Mat4, Vec3, Vec4 } from "../lib/vec";
 import type { Player } from "../game/player";
 import type { Assets } from "../assets/assets";
 import { clamp, rad } from "../lib/math";
-import { generateTextMesh } from "../assets/parse";
+import { generateTextMesh } from "../assets/generate";
 
 export class DebugRotationScene extends Scene {
 	phong = new PhongUniforms();

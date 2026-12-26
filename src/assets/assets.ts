@@ -1,5 +1,6 @@
 import { Bbox } from "../game/bbox";
-import { parseMeshOBJ, parseCollider, parseBbox, parseMaterialMTL, parseFontFNT, parseMeshJSON, parseTextureJSON, parseTexturePNGJPG, parseShader } from "./parse";
+import { parseMeshOBJ, parseMaterialMTL, parseFontFNT, parseMeshJSON, parseTextureJSON, parseTexturePNGJPG, parseShader } from "./parse";
+import { generateCollider, generateBbox } from "./generate";
 import { Vec2, Vec3, Vec4 } from "../lib/vec";
 import { DEV } from "../main";
 
@@ -304,7 +305,7 @@ export class Assets {
 		// dynamic colliders can be generated from existing dynamic mesh
 		
 		let mesh = await this.loadMesh(path);
-		let collider = parseCollider(path, mesh.data);
+		let collider = generateCollider(path, mesh.data);
 
 		this.colliders.set(path, collider);
 		return collider;
@@ -317,7 +318,7 @@ export class Assets {
 		}
 
 		let mesh = await this.loadMesh(path);
-		let bbox = parseBbox(mesh.data);
+		let bbox = generateBbox(mesh.data);
 		this.bboxes.set(path, bbox);
 		return bbox;
 	}

@@ -4,7 +4,7 @@ import { PhongUniforms } from "../render/uniforms";
 import { Mat4, Vec3, Vec4 } from "../lib/vec";
 import type { Player } from "../game/player";
 import { MESH_STRIDE, type Assets, type Mesh, type Texture } from "../assets/assets";
-import { parseCollider } from "../assets/parse";
+import { generateCollider } from "../assets/generate";
 
 export class DebugDynamicScene extends Scene {
 	phong = new PhongUniforms();
@@ -43,7 +43,7 @@ export class DebugDynamicScene extends Scene {
 		};
 		assets.meshes.set(dynMesh.path, dynMesh);
 
-		let dynCollider = parseCollider(":dynCollider", dynMesh.data);
+		let dynCollider = generateCollider(":dynCollider", dynMesh.data);
 		assets.colliders.set(dynCollider.path, dynCollider);
 
 		let dynTextureData = [

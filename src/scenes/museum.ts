@@ -7,7 +7,7 @@ import { clamp, rad, rnd, rndarr, rndint, rndseed, rndvec3, rndvec4 } from "../l
 import { Mat4, Vec2, Vec3, Vec4 } from "../lib/vec";
 import { engine } from "../main";
 import type { Assets, TexturePath } from "../assets/assets";
-import { generateTextMesh } from "../assets/parse";
+import { generateTextMesh } from "../assets/generate";
 import { Camera } from "../game/camera";
 import { instantiateScene } from "../gui/constants";
 
