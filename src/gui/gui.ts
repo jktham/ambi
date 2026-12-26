@@ -253,7 +253,7 @@ export class Gui {
 	updateParamsTargetSelect(scene: Scene) {
 		this.paramsTargetSelect.textContent = "";
 
-		this.paramsTargetSelect.options.add(new Option(`scene ${scene.name}`));
+		this.paramsTargetSelect.options.add(new Option(`scene`));
 		for (let obj of scene.objects) {
 			this.paramsTargetSelect.options.add(new Option(`object ${obj.id}`));
 		}
