@@ -278,8 +278,9 @@ export class Renderer {
             objectUniforms.color = obj.color;
             objectUniforms.vert_config = obj.vert.config;
             objectUniforms.frag_config = obj.frag.config;
-            objectUniforms.model = obj.model;
-            objectUniforms.normal = obj.model.inverse().transpose();
+            const model = obj.computeWorldModel();
+            objectUniforms.model = model;
+            objectUniforms.normal = model.inverse().transpose();
 
             const baseUniformBuffer = this.resources.objectResources.get(obj.id)?.baseUniformBuffer;
             const vertUniformBuffer = this.resources.objectResources.get(obj.id)?.vertUniformBuffer;

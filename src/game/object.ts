@@ -47,8 +47,10 @@ export class Object {
     z_sort: boolean = false;
     /** remaining lifetime in seconds, if defined object is deleted from scene when lifetime reaches 0 */
     lifetime?: number = undefined;
+    /** optional parent for relative model transform */
+    parent?: Object = undefined;
     
-    /** collider mesh, used for fine collision detection */
+    /** optional collider, bbox for rough, mesh for fine collision detection */
     collider?: Collider = undefined;
 
     /** shader stages, contain shader, non-base uniforms, textures */
@@ -76,5 +78,13 @@ export class Object {
     constructor() {
         this.id = id_counter;
         id_counter++;
+    }
+
+    computeWorldModel(): Mat4 {
+        let model = this.model;
+        if (this.parent) {
+            model = this.parent.computeWorldModel().mul(model);
+        }
+        return model;
     }
 }
