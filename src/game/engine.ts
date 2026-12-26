@@ -226,7 +226,7 @@ export class Engine {
 				await loader.call(this.assets, path); // bind assets as this
 				loaded.push(path);
 				let remaining = assets.filter(p => !loaded.includes(p));
-				this.gui.updateInfoText(`${loaded.length}/${assets.length} loading: ${remaining.join(", ")}`);
+				this.gui.updateInfoText(`${loaded.length}/${assets.length} loading: ${remaining.length > 0 ? remaining.join(", ") : "done"}`);
 			} catch (e) {
 				console.error(e);
 				errors.push((e as Error).message);
