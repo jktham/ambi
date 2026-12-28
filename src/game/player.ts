@@ -50,7 +50,7 @@ export class Player {
 		let right = this.right;
 		let up = this.up;
 
-		if (mode == "walk") {
+		if (mode == "walk" && !this.noclip) {
 			let normal = new Vec3(0, 1, 0);
 			front = front.add(normal.mul(-front.dot(normal))).normalize();
 			right = right.add(normal.mul(-right.dot(normal))).normalize();
@@ -83,7 +83,7 @@ export class Player {
 		const speed = actions.has("sprint") ? this.speed * 4 : this.speed;
 		if (velocity.length() > 0) {
 			this.velocity = velocity.normalize().mul(speed);
-			if (mode == "walk") {
+			if (!this.noclip) {
 				this.position = this.applyCollisions(this.position, this.velocity.mul(deltaTime), 10, objects);
 			} else {
 				this.position = this.position.add(this.velocity.mul(deltaTime));

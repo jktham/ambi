@@ -65,8 +65,9 @@ export class Engine {
 		this.scene.reset();
 		await this.scene.init(this.assets);
 
-		this.player.position = this.scene.spawnPos;
-		this.player.rotation = this.scene.spawnRot;
+		this.player.position = this.scene.spawnPos.copy();
+		this.player.rotation = this.scene.spawnRot.copy();
+		this.player.noclip = false;
 
 		this.gui.updateSceneSelect(this.scene.name);
 		this.gui.updateNoclipSelect(this.player.noclip);

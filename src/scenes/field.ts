@@ -24,6 +24,7 @@ export class FieldScene extends Scene {
 		this.spawnPos = new Vec3(0, 1.8, 0);
 		this.spawnRot = new Vec3(0, rad(90), 0);
 
+		this.params.set("CHUNK_SIZE", ["number", "reload"]);
 		this.params.set("GRASS_COUNT", ["number", "reload"]);
 
 		// always initialize postuniforms in constructor, important for override reset
