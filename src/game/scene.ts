@@ -23,6 +23,7 @@ export class Scene {
 
 	/** user editable params */
 	params: Params = new Map([
+		["cameraMode", "string"],
 		["spawnPos", "vec3"],
 		["spawnRot", "vec3"],
 	]);

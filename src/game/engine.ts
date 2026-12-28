@@ -1,5 +1,4 @@
 import { Renderer } from "../render/renderer";
-import { type CameraMode } from "./player";
 import { Input } from "./input";
 import { Scene } from "./scene";
 import { Gui } from "../gui/gui";
@@ -66,12 +65,11 @@ export class Engine {
 		this.scene.reset();
 		await this.scene.init(this.assets);
 
-		this.player.mode = this.scene.cameraMode;
 		this.player.position = this.scene.spawnPos;
 		this.player.rotation = this.scene.spawnRot;
 
 		this.gui.updateSceneSelect(this.scene.name);
-		this.gui.updateCameraModeSelect(this.scene.cameraMode);
+		this.gui.updateNoclipSelect(this.player.noclip);
 		this.gui.updateResolutionInput(this.scene.resolution);
 		this.gui.updateParamsTargetSelect(this.scene);
 
@@ -96,11 +94,6 @@ export class Engine {
 		this.loop();
 	}
 
-	setCameraMode(cameraMode: CameraMode) {
-		this.player.mode = cameraMode;
-		this.gui.updateCameraModeSelect(cameraMode);
-	}
-
 	async setResolution(resolution: Vec2) {
 		this.renderer.setResolution(resolution, this.scene.portalCameras.length);
 		await this.renderer.loadPost(this.scene.post);
@@ -112,8 +105,8 @@ export class Engine {
 
 		// ---- player ----
 		this.profiler.start("    updatePlayer");
-        this.player.move(this.input.activeActions, deltaTime, this.scene.objects);
-        this.player.rotate(this.input.cursorChange);
+        this.player.move(this.input.activeActions, deltaTime, this.scene.objects, this.scene.cameraMode);
+        this.player.rotate(this.input.cursorChange, this.scene.cameraMode);
         this.input.resetChange();
 		this.player.updateCamera();
 		this.profiler.stop("    updatePlayer");

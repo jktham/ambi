@@ -1,4 +1,3 @@
-import { cameraModes, type CameraMode } from "../game/player";
 import { instantiateScene, meshes, resolutionPresets, scenes, shaderAssets, shaders, textures } from "./constants";
 import type { Engine } from "../game/engine";
 import { Vec2 } from "../lib/vec";
@@ -12,7 +11,7 @@ export class Gui {
 	private engine!: Engine;
 	private info: HTMLSpanElement = document.getElementById("gui-info")! as HTMLSpanElement;
 	private sceneSelect: HTMLSelectElement = document.getElementById("gui-scene-select")! as HTMLSelectElement;
-	private cameraModeSelect: HTMLSelectElement = document.getElementById("gui-camera-mode-select")! as HTMLSelectElement;
+	private noclipSelect: HTMLSelectElement = document.getElementById("gui-noclip-select")! as HTMLSelectElement;
 	private resolutionInputX: HTMLInputElement = document.getElementById("gui-resolution-input-x")! as HTMLInputElement;
 	private resolutionInputY: HTMLInputElement = document.getElementById("gui-resolution-input-y")! as HTMLInputElement;
 	private resolutionSelect: HTMLSelectElement = document.getElementById("gui-resolution-select")! as HTMLSelectElement;
@@ -40,14 +39,14 @@ export class Gui {
 			}
 		});
 
-		for (let mode of cameraModes) {
-			this.cameraModeSelect.options.add(new Option(mode));
+		for (let mode of [false, true]) {
+			this.noclipSelect.options.add(new Option(mode.toString()));
 		}
-		this.cameraModeSelect.addEventListener("change", async (e) => {
-			let mode = (e.target as HTMLSelectElement).value as CameraMode;
-			engine.setCameraMode(mode);
+		this.noclipSelect.addEventListener("change", async (e) => {
+			let mode = (e.target as HTMLSelectElement).value;
+			engine.player.noclip = mode == "true" ? true : false;
 		});
-		this.cameraModeSelect.addEventListener("keydown", (e) => {
+		this.noclipSelect.addEventListener("keydown", (e) => {
 			if (e.key.length == 1 && !e.ctrlKey) {
 				e.preventDefault();
 			}
@@ -122,10 +121,10 @@ export class Gui {
 			if (!isNaN(Number(e.key)) && Number(e.key) < this.sceneSelect.options.length && e.key != " ") {
 				this.sceneSelect.value = this.sceneSelect.options[Number(e.key)].value;
 				this.sceneSelect.dispatchEvent(new Event("change"));
-			} else if (e.key.toLowerCase() == "m") {
-				this.cameraModeSelect.value = this.cameraModeSelect.options[(this.cameraModeSelect.selectedIndex + 1) % this.cameraModeSelect.options.length].value;
-				this.cameraModeSelect.dispatchEvent(new Event("change"));
 			} else if (e.key.toLowerCase() == "n") {
+				this.noclipSelect.value = this.noclipSelect.options[(this.noclipSelect.selectedIndex + 1) % this.noclipSelect.options.length].value;
+				this.noclipSelect.dispatchEvent(new Event("change"));
+			} else if (e.key.toLowerCase() == "m") {
 				this.sceneSelect.value = this.sceneSelect.options[(this.sceneSelect.selectedIndex + 1) % this.sceneSelect.options.length].value;
 				this.sceneSelect.dispatchEvent(new Event("change"));
 			}
@@ -140,8 +139,8 @@ export class Gui {
 		this.sceneSelect.value = name;
 	}
 
-	updateCameraModeSelect(cameraMode: CameraMode) {
-		this.cameraModeSelect.value = cameraMode;
+	updateNoclipSelect(noclip: boolean) {
+		this.noclipSelect.value = noclip.toString();
 	}
 
 	updateResolutionInput(resolution: Vec2) {

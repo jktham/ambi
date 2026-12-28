@@ -20,7 +20,7 @@ export class Player {
 
 	speed: number = 4.0;
 	sensitivity: number = 1.0 / 400.0 * Math.PI;
-	mode: CameraMode = "fly";
+	noclip: boolean = false;
 	height: number = 0.0; // camera to floor distance, TODO: player collider
 
 	velocity: Vec3 = new Vec3();
@@ -38,8 +38,8 @@ export class Player {
 	}
 
 	/** update position based on action input */
-	move(actions: Set<Action>, deltaTime: number, objects: Object[]) {
-		if (this.mode == "static") {
+	move(actions: Set<Action>, deltaTime: number, objects: Object[], mode: CameraMode) {
+		if (mode == "static") {
 			return;
 		}
 
@@ -50,7 +50,7 @@ export class Player {
 		let right = this.right;
 		let up = this.up;
 
-		if (this.mode == "walk") {
+		if (mode == "walk") {
 			let normal = new Vec3(0, 1, 0);
 			front = front.add(normal.mul(-front.dot(normal))).normalize();
 			right = right.add(normal.mul(-right.dot(normal))).normalize();
@@ -83,7 +83,7 @@ export class Player {
 		const speed = actions.has("sprint") ? this.speed * 4 : this.speed;
 		if (velocity.length() > 0) {
 			this.velocity = velocity.normalize().mul(speed);
-			if (this.mode == "walk") {
+			if (mode == "walk") {
 				this.position = this.applyCollisions(this.position, this.velocity.mul(deltaTime), 10, objects);
 			} else {
 				this.position = this.position.add(this.velocity.mul(deltaTime));
@@ -92,8 +92,8 @@ export class Player {
 	}
 
 	/** update rotation based on cursor input */
-	rotate(cursorChange: Vec2) {
-		if (this.mode == "static") {
+	rotate(cursorChange: Vec2, mode: CameraMode) {
+		if (mode == "static") {
 			return;
 		}
 
