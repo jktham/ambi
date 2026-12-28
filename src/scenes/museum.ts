@@ -57,6 +57,10 @@ export class MuseumScene extends Scene {
 		this.phong.material.diffuse = Vec3.splat(0.2);
 		this.phong.material.specular = Vec3.splat(0.0);
 
+		for (let [field, [type, _action]] of this.phong.params) {
+			this.params.set("phong." + field, [type, "update"]); // update all object buffers
+		}
+
 		// initial room shuffle
 		let rooms = Array(N_ROOMS).fill(0).map((_, i) => i).filter(v => v != FIRST_ROOM);
 		this.roomSlots[0] = FIRST_ROOM;

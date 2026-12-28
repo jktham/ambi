@@ -10,7 +10,10 @@ export type ParamValue = ParamValuePrimitive | ParamValuePrimitive[];
 
 export type ParamTypePrimitive = "string" | "number" | "boolean" | "vec2" | "vec3" | "vec4" | "mat4" | "texture" | "mesh" | "shader" | "collider";
 export type ParamType = ParamTypePrimitive | `${ParamTypePrimitive}[]` | `${ParamTypePrimitive}?`;
-export type Params = Map<string, ParamType>;
+
+/** do nothing, update buffers, or reload assets/scene from scratch */
+export type ParamUpdateAction = "none" | "update" | "reload";
+export type Params = Map<string, [ParamType, ParamUpdateAction]>;
 
 export type ParamTarget = Object | Scene | VertShaderStage | FragShaderStage | PostShaderStage | Uniforms;
 export type ParamTargetType = "object" | "scene" | "vert" | "frag" | "post" | "vert_uniforms" | "frag_uniforms" | "post_uniforms";

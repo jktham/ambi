@@ -129,16 +129,16 @@ export class PhongUniforms extends Uniforms {
 
 	/** user editable params */
 	params: Params = new Map([
-		["material.ambient", "vec3"],
-		["material.diffuse", "vec3"],
-		["material.specular", "vec3"],
-		["material.shininess", "number"],
-		["light.pos", "vec3"],
-		["light.diffuse", "vec3"],
-		["light.specular", "vec3"],
-		["light.falloff_constant", "number"],
-		["light.falloff_linear", "number"],
-		["light.falloff_exponential", "number"],
+		["material.ambient", ["vec3", "update"]],
+		["material.diffuse", ["vec3", "update"]],
+		["material.specular", ["vec3", "update"]],
+		["material.shininess", ["number", "update"]],
+		["light.pos", ["vec3", "update"]],
+		["light.diffuse", ["vec3", "update"]],
+		["light.specular", ["vec3", "update"]],
+		["light.falloff_constant", ["number", "update"]],
+		["light.falloff_linear", ["number", "update"]],
+		["light.falloff_exponential", ["number", "update"]],
 	]);
 
 	size(): number {
@@ -170,9 +170,9 @@ export class InstancedUniforms extends Uniforms {
 
 	/** user editable params */
 	params: Params = new Map([
-		["instanceCount", "number"],
-		["models", "mat4[]"],
-		["normals", "mat4[]"],
+		["instanceCount", ["number", "update"]],
+		["models", ["mat4[]", "update"]],
+		["normals", ["mat4[]", "update"]],
 	]);
 
 	size(): number {
@@ -225,18 +225,18 @@ export class RayspheresUniforms extends Uniforms {
 
 	/** user editable params */
 	params: Params = new Map([
-		["material.ambient", "vec3"],
-		["material.diffuse", "vec3"],
-		["material.specular", "vec3"],
-		["material.shininess", "number"],
-		["light.pos", "vec3"],
-		["light.diffuse", "vec3"],
-		["light.specular", "vec3"],
-		["light.falloff_constant", "number"],
-		["light.falloff_linear", "number"],
-		["light.falloff_exponential", "number"],
-		["relative_pos", "number"],
-		["background_color", "vec4"],
+		["material.ambient", ["vec3", "update"]],
+		["material.diffuse", ["vec3", "update"]],
+		["material.specular", ["vec3", "update"]],
+		["material.shininess", ["number", "update"]],
+		["light.pos", ["vec3", "update"]],
+		["light.diffuse", ["vec3", "update"]],
+		["light.specular", ["vec3", "update"]],
+		["light.falloff_constant", ["number", "update"]],
+		["light.falloff_linear", ["number", "update"]],
+		["light.falloff_exponential", ["number", "update"]],
+		["relative_pos", ["number", "update"]],
+		["background_color", ["vec4", "update"]],
 	]);
 
 	size(): number {
@@ -309,13 +309,13 @@ export class PostPsxFogUniforms extends Uniforms {
 
 	/** user editable params */
 	params: Params = new Map([
-		["fog_start", "number"],
-		["fog_end", "number"],
-		["fog_color", "vec4"],
-		["glow_samples", "number"],
-		["glow_step", "number"],
-		["glow_radius", "number"],
-		["glow_strength", "number"],
+		["fog_start", ["number", "update"]],
+		["fog_end", ["number", "update"]],
+		["fog_color", ["vec4", "update"]],
+		["glow_samples", ["number", "update"]],
+		["glow_step", ["number", "update"]],
+		["glow_radius", ["number", "update"]],
+		["glow_strength", ["number", "update"]],
 	]);
 
 	size(): number {
@@ -345,9 +345,9 @@ export class PostOutlineUniforms extends Uniforms {
 
 	/** user editable params */
 	params: Params = new Map([
-		["scale", "number[]"],
-		["mode", "number[]"],
-		["color", "vec4[]"],
+		["scale", ["number[]", "update"]],
+		["mode", ["number[]", "update"]],
+		["color", ["vec4[]", "update"]],
 	]);
 
 	size(): number {
@@ -372,9 +372,9 @@ export class PostEchoUniforms extends Uniforms {
 
 	/** user editable params */
 	params: Params = new Map([
-		["pulse_origins", "vec3[]"],
-		["pulse_colors", "vec4[]"],
-		["pulse_times", "number[]"],
+		["pulse_origins", ["vec3[]", "update"]],
+		["pulse_colors", ["vec4[]", "update"]],
+		["pulse_times", ["number[]", "update"]],
 	]);
 
 	size(): number {
@@ -411,9 +411,9 @@ export class PostSsaoUniforms extends Uniforms {
 
 	/** user editable params */
 	params: Params = new Map([
-		["samples", "number"],
-		["radius", "number"],
-		["noise", "boolean"],
+		["samples", ["number", "update"]],
+		["radius", ["number", "update"]],
+		["noise", ["boolean", "update"]],
 	]);
 
 	size(): number {
@@ -441,12 +441,12 @@ export class PostDitherUniforms extends Uniforms {
 
 	/** user editable params */
 	params: Params = new Map([
-		["res", "number"],
-		["scale", "number"],
-		["strength", "number"],
-		["threshold", "number"],
-		["frames", "number"],
-		["speed", "number"],
+		["res", ["number", "update"]],
+		["scale", ["number", "update"]],
+		["strength", ["number", "update"]],
+		["threshold", ["number", "update"]],
+		["frames", ["number", "update"]],
+		["speed", ["number", "update"]],
 	]);
 
 	size(): number {
@@ -474,10 +474,10 @@ export class PostAsciiUniforms extends Uniforms {
 
 	/** user editable params */
 	params: Params = new Map([
-		["char_size", "number"],
-		["pixel_scale", "number"],
-		["samples", "number"],
-		["stages", "number"],
+		["char_size", ["number", "update"]],
+		["pixel_scale", ["number", "update"]],
+		["samples", ["number", "update"]],
+		["stages", ["number", "update"]],
 	]);
 
 	size(): number {
@@ -508,15 +508,15 @@ export class PostCrtUniforms extends Uniforms {
 
 	/** user editable params */
 	params: Params = new Map([
-		["n_scanlines", "number"],
-		["scroll_speed", "number"],
-		["scanline_strength_multiplicative", "number"],
-		["scanline_strength_additive", "number"],
-		["vignette_strength", "number"],
-		["vignette_radius_start", "number"],
-		["vignette_radius_end", "number"],
-		["noise_strength_multiplicative", "number"],
-		["noise_strength_additive", "number"],
+		["n_scanlines", ["number", "update"]],
+		["scroll_speed", ["number", "update"]],
+		["scanline_strength_multiplicative", ["number", "update"]],
+		["scanline_strength_additive", ["number", "update"]],
+		["vignette_strength", ["number", "update"]],
+		["vignette_radius_start", ["number", "update"]],
+		["vignette_radius_end", ["number", "update"]],
+		["noise_strength_multiplicative", ["number", "update"]],
+		["noise_strength_additive", ["number", "update"]],
 	]);
 
 	size(): number {

@@ -23,9 +23,9 @@ export class Scene {
 
 	/** user editable params */
 	params: Params = new Map([
-		["cameraMode", "string"],
-		["spawnPos", "vec3"],
-		["spawnRot", "vec3"],
+		["cameraMode", ["string", "none"]],
+		["spawnPos", ["vec3", "reload"]],
+		["spawnRot", ["vec3", "reload"]],
 	]);
 
 	/** renders depth to $shadowmap builtin texture */

@@ -269,18 +269,22 @@ export class Gui {
 		if (this.paramsTargetSelect.value.startsWith("scene")) {
 			if (scene.params.size > 0) {
 				this.paramsList.appendChild(this.makeParamRowHeader("--scene params"));
-				for (let [field, type] of scene.params.entries()) {
+				for (let [field, [type, action]] of scene.params.entries()) {
 					this.paramsList.appendChild(this.makeParamRow(scene, "scene", field, type, 
 						async () => {
-							// reload scene from scratch, todo: in-scene updates
-							await engine.setScene(scene);
+							if (action == "update") {
+								for (let o of scene.objects) o.update = true;
+							}
+							if (action == "reload") {
+								await engine.setScene(scene);
+							}
 						}
 					));
 				}
 			}
 			if (scene.post.params.size > 0) {
 				this.paramsList.appendChild(this.makeParamRowHeader("--post params"));
-				for (let [field, type] of scene.post.params.entries()) {
+				for (let [field, [type, action]] of scene.post.params.entries()) {
 					this.paramsList.appendChild(this.makeParamRow(scene.post, "post", field, type, 
 						async () => {
 							if (type == "shader") {
@@ -289,14 +293,16 @@ export class Gui {
 								let newTextures = await Promise.all((shaderAssets.get(scene.post.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t)));
 								if (scene.post.textures.length != newTextures.length) scene.post.textures = newTextures;
 							}
-            				await engine.setPost(scene.post);
+							if (action == "reload") {
+            					await engine.setPost(scene.post);
+							}
 						}
 					));
 				}
 			}
 			if (scene.post.uniforms.params.size > 0) {
 				this.paramsList.appendChild(this.makeParamRowHeader("--post uniforms"));
-				for (let [field, type] of scene.post.uniforms.params.entries()) {
+				for (let [field, [type, _action]] of scene.post.uniforms.params.entries()) {
 					this.paramsList.appendChild(this.makeParamRow(scene.post.uniforms, "post_uniforms", field, type, 
 						() => {
 							// post uniforms always update on next frame
@@ -316,18 +322,24 @@ export class Gui {
 
 			if (object.params.size > 0) {
 				this.paramsList.appendChild(this.makeParamRowHeader("--object params"));
-				for (let [field, type] of object.params.entries()) {
+				for (let [field, [type, action]] of object.params.entries()) {
 					this.paramsList.appendChild(this.makeParamRow(object, "object", field, type, 
 						() => {
 							// reload assets
-							object.reload = true;
+							if (action == "update") {
+								object.update = true;
+							}
+							if (action == "reload") {
+								object.reload = true;
+								object.update = true;
+							}
 						}
 					));
 				}
 			}
 			if (object.vert.params.size > 0) {
 				this.paramsList.appendChild(this.makeParamRowHeader("--vert params"));
-				for (let [field, type] of object.vert.params.entries()) {
+				for (let [field, [type, action]] of object.vert.params.entries()) {
 					this.paramsList.appendChild(this.makeParamRow(object.vert, "vert", field, type, 
 						async () => {
 							if (type == "shader") {
@@ -336,25 +348,37 @@ export class Gui {
 								let newTextures = await Promise.all((shaderAssets.get(object.vert.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t)));
 								if (object.vert.textures.length != newTextures.length) object.vert.textures = newTextures;
 							}
-							object.reload = true;
+							if (action == "update") {
+								object.update = true;
+							}
+							if (action == "reload") {
+								object.reload = true;
+								object.update = true;
+							}
 						}
 					));
 				}
 			}
 			if (object.vert.uniforms.params.size > 0) {
 				this.paramsList.appendChild(this.makeParamRowHeader("--vert uniforms"));
-				for (let [field, type] of object.vert.uniforms.params.entries()) {
+				for (let [field, [type, action]] of object.vert.uniforms.params.entries()) {
 					this.paramsList.appendChild(this.makeParamRow(object.vert.uniforms, "vert_uniforms", field, type, 
 						() => {
 							// update uniforms
-							object.update = true;
+							if (action == "update") {
+								object.update = true;
+							}
+							if (action == "reload") {
+								object.reload = true;
+								object.update = true;
+							}
 						}
 					));
 				}
 			}
 			if (object.frag.params.size > 0) {
 				this.paramsList.appendChild(this.makeParamRowHeader("--frag params"));
-				for (let [field, type] of object.frag.params.entries()) {
+				for (let [field, [type, action]] of object.frag.params.entries()) {
 					this.paramsList.appendChild(this.makeParamRow(object.frag, "frag", field, type, 
 						async () => {
 							if (type == "shader") {
@@ -363,18 +387,30 @@ export class Gui {
 								let newTextures = await Promise.all((shaderAssets.get(object.frag.shader.path)?.[1] ?? []).map(t => engine.assets.loadTexture(t)));
 								if (object.frag.textures.length != newTextures.length) object.frag.textures = newTextures;
 							}
-							object.reload = true;
+							if (action == "update") {
+								object.update = true;
+							}
+							if (action == "reload") {
+								object.reload = true;
+								object.update = true;
+							}
 						}
 					));
 				}
 			}
 			if (object.frag.uniforms.params.size > 0) {
 				this.paramsList.appendChild(this.makeParamRowHeader("--frag uniforms"));
-				for (let [field, type] of object.frag.uniforms.params.entries()) {
+				for (let [field, [type, action]] of object.frag.uniforms.params.entries()) {
 					this.paramsList.appendChild(this.makeParamRow(object.frag.uniforms, "frag_uniforms", field, type, 
 						() => {
 							// update uniforms
-							object.update = true;
+							if (action == "update") {
+								object.update = true;
+							}
+							if (action == "reload") {
+								object.reload = true;
+								object.update = true;
+							}
 						}
 					));
 				}

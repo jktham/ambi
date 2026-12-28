@@ -13,9 +13,9 @@ export class VertShaderStage {
     config: Vec4 = new Vec4();
     textures: Texture[] = [];
     params: Params= new Map([
-        ["shader", "shader"],
-        ["config", "vec4"],
-        ["textures", "texture[]"],
+        ["shader", ["shader", "reload"]],
+        ["config", ["vec4", "update"]],
+        ["textures", ["texture[]", "reload"]],
     ]);
 };
 
@@ -26,9 +26,9 @@ export class FragShaderStage {
     config: Vec4 = new Vec4();
     textures: Texture[] = [defaultTexture];
     params: Params = new Map([
-        ["shader", "shader"],
-        ["config", "vec4"],
-        ["textures", "texture[]"],
+        ["shader", ["shader", "reload"]],
+        ["config", ["vec4", "update"]],
+        ["textures", ["texture[]", "reload"]],
     ]);
 };
 
@@ -39,8 +39,8 @@ export class PostShaderStage {
     config: Vec4 = new Vec4();
     textures: Texture[] = [];
     params: Params = new Map([
-        ["shader", "shader"],
-        ["config", "vec4"],
-        ["textures", "texture[]"],
+        ["shader", ["shader", "reload"]],
+        ["config", ["vec4", "update"]],
+        ["textures", ["texture[]", "reload"]],
     ]);
 };

@@ -59,20 +59,20 @@ export class Object {
 
     /** user editable params */
     params: Params = new Map([
-        ["tags", "string[]"],
-        ["visible", "boolean"],
-        ["collidable", "boolean"],
-        ["shadows", "boolean"],
-        ["color", "vec4"],
-        ["mesh", "mesh"],
-        ["model", "mat4"],
-        ["mask", "number"],
-        ["cull", "number"],
-        ["uv_scale", "vec2"],
-        ["z", "number"],
-        ["z_sort", "boolean"],
-        ["lifetime", "number?"],
-        ["collider", "collider?"],
+        ["tags", ["string[]", "none"]],
+        ["visible", ["boolean", "none"]],
+        ["collidable", ["boolean", "none"]],
+        ["shadows", ["boolean", "none"]],
+        ["color", ["vec4", "update"]],
+        ["mesh", ["mesh", "reload"]],
+        ["model", ["mat4", "update"]],
+        ["mask", ["number", "none"]],
+        ["cull", ["number", "update"]],
+        ["uv_scale", ["vec2", "update"]],
+        ["z", ["number", "none"]],
+        ["z_sort", ["boolean", "none"]],
+        ["lifetime", ["number?", "none"]],
+        ["collider", ["collider?", "none"]],
     ]);
 
     constructor() {
