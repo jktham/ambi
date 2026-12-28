@@ -80,6 +80,14 @@ export class MuseumScene extends Scene {
 		};
 	}
 
+	reset() {
+		this.objects = [];
+		this.triggers = [];
+		this.roomObjects = Array(N_ROOMS).fill(0).map(_ => []);
+		this.roomTriggers = Array(N_ROOMS).fill(0).map(_ => []);
+		this.playerPosSmooth = new Vec3();
+	}
+
 	async init(assets: Assets) {
 		this.post.shader = await assets.loadShader("post/outline.frag.wgsl");
 

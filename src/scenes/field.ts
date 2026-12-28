@@ -24,6 +24,8 @@ export class FieldScene extends Scene {
 		this.spawnPos = new Vec3(0, 1.8, 0);
 		this.spawnRot = new Vec3(0, rad(90), 0);
 
+		this.params.set("GRASS_COUNT", ["number", "reload"]);
+
 		// always initialize postuniforms in constructor, important for override reset
 		let postUniforms = new PostPsxFogUniforms();
 		postUniforms.fog_start = -5.0;
@@ -39,8 +41,21 @@ export class FieldScene extends Scene {
 		};
 	}
 
+	reset() {
+		this.objects = [];
+		this.triggers = [];
+		this.grassOrigins = [];
+		this.grassModels = [];
+		this.grassSwayOffsets = [];
+		this.grassSwaySpeeds = [];
+		this.grassSwayScales = [];
+	}
+
 	async init(assets: Assets) {
-		this.post.shader = await assets.loadShader("post/psx_fog.frag.wgsl");
+		if (this.firstLoad) {
+			this.firstLoad = false;
+			this.post.shader = await assets.loadShader("post/psx_fog.frag.wgsl");
+		}
 
 		for (let chunkOffset of [new Vec2(-1, -1), new Vec2(-1, 1), new Vec2(1, -1), new Vec2(1, 1)]) {
 			let ground = new Object();;

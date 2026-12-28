@@ -17,6 +17,7 @@ export class Scene {
 	spawnPos: Vec3 = new Vec3();
 	/** pitch, yaw, roll */
 	spawnRot: Vec3 = new Vec3();
+	firstLoad: boolean = true;
 
 	/** post fragment shader */
 	post: PostShaderStage = new PostShaderStage();
@@ -61,7 +62,7 @@ export class Scene {
 		this.triggers = [];
 	}
 
-	/** called before scene load */
+	/** called before first update, use to spawn objects and such */
 	async init(assets: Assets) {
 
 	}

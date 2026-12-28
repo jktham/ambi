@@ -26,6 +26,12 @@ export class DebugReloadScene extends Scene {
 			fonts: ["noto_outline.fnt"]
 		};
 	}
+
+	reset() {
+		this.objects = [];
+		this.triggers = [];
+		this.index = 0;
+	}
 	
 	async init(assets: Assets) {
 		let obj = new Object();
