@@ -17,4 +17,7 @@ export default defineConfig({
       skipIfLargerOrEqual: false, // alweays create .gz file for uniform requests
     }),
   ],
+  build: {
+    target: 'es2026',
+  },
 })
