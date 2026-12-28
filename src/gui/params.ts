@@ -32,7 +32,7 @@ export function serializeParam(val: ParamValue, type: ParamType): string {
     }
 
     if (val == undefined) {
-        throw new Error(`unexpected undefined ${type}`);
+        throw new Error(`params: unexpected undefined ${type}`);
     }
     
     switch (type) {
@@ -81,7 +81,7 @@ export function serializeParam(val: ParamValue, type: ParamType): string {
             return v.path;
         }
         default: {
-            throw new Error(`unknown type ${type}`);
+            throw new Error(`params: unknown type ${type}`);
         }
     }
 }
@@ -100,7 +100,7 @@ export async function deserializeParam(str: string, type: ParamType, assets: Ass
     }
 
     if (str == "undefined") {
-        throw new Error(`unexpected undefined ${type}`);
+        throw new Error(`params: unexpected undefined ${type}`);
     }
 
     switch (type) {
@@ -146,6 +146,7 @@ export async function deserializeParam(str: string, type: ParamType, assets: Ass
                 return await assets.loadTexture(str as TextureLabel);
             } catch(e) {
                 console.error(e);
+                console.warn("params: falling back to texture error.png");
                 return await assets.loadTexture("error.png");
             }
         }
@@ -154,6 +155,7 @@ export async function deserializeParam(str: string, type: ParamType, assets: Ass
                 return await assets.loadMesh(str as MeshLabel);
             } catch(e) {
                 console.error(e);
+                console.warn("params: falling back to mesh error.obj");
                 return await assets.loadMesh("error.obj");
             }
         }
@@ -170,11 +172,12 @@ export async function deserializeParam(str: string, type: ParamType, assets: Ass
                 return await assets.loadCollider(str as MeshLabel);
             } catch(e) {
                 console.error(e);
+                console.warn("params: falling back to collider cube.obj");
                 return await assets.loadCollider("cube.obj");
             }
         }
         default: {
-            throw new Error(`unknown type ${type}`);
+            throw new Error(`params: unknown type ${type}`);
         }
     }
 }
@@ -184,7 +187,7 @@ export function getField(obj: ParamTarget, field: string): ParamValue {
     try {
         return field.split(".").reduce((o: any, k) => o[k], obj);
     } catch(e) {
-        throw new Error(`no field ${field} in ${obj}`);
+        throw new Error(`params: no field ${field} in ${obj}`);
     }
 }
 
@@ -196,6 +199,6 @@ export function setField(obj: ParamTarget, field: string, val: ParamValue) {
         let target = keys.reduce((o: any, k) => o[k], obj);
         target[last] = val;
     } catch(e) {
-        throw new Error(`no field ${field} in ${obj}`);
+        throw new Error(`params: no field ${field} in ${obj}`);
     }
 }

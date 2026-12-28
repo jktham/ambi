@@ -19,6 +19,7 @@ export class Gui {
 	private fovInput: HTMLInputElement = document.getElementById("gui-fov-input")! as HTMLInputElement;
 	private keyboardInput: HTMLInputElement = document.getElementById("gui-keyboard-input")! as HTMLInputElement;
 	private paramsTargetSelect: HTMLSelectElement = document.getElementById("gui-params-target")! as HTMLSelectElement;
+	private paramsResetButton: HTMLButtonElement = document.getElementById("gui-params-reset")! as HTMLButtonElement;
 	private paramsList: HTMLDivElement = document.getElementById("gui-params-list")! as HTMLDivElement;
 
 	private inputKeyUpHandles: Map<string, number> = new Map();
@@ -84,6 +85,15 @@ export class Gui {
 			let value = Number((e.target as HTMLInputElement).value);
 			this.fovRange.value = value.toString();
 			engine.player.camera.fov = value;
+		});
+
+		this.paramsTargetSelect.addEventListener("change", async (e) => {
+			this.reloadParamsList(engine.scene);
+		});
+
+		this.paramsResetButton.addEventListener("click", async (e) => {
+			let scene = await instantiateScene(this.engine.scene.name, this.engine.assets);
+			await this.engine.setScene(scene);
 		});
 
 		this.keyboardInput.addEventListener("input", (e) => {
@@ -257,10 +267,6 @@ export class Gui {
 			this.paramsTargetSelect.options.add(new Option(`object ${obj.id}`));
 		}
 		this.reloadParamsList(scene);
-
-		this.paramsTargetSelect.addEventListener("change", async (e) => {
-			this.reloadParamsList(scene);
-		});
 	}
 
 	reloadParamsList(scene: Scene) {

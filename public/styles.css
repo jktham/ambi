@@ -48,7 +48,11 @@ body {
 }
 
 #gui-params select {
-	width: 10rem;
+	width: 7rem;
+}
+
+#gui-params button {
+	width: 3rem;
 }
 
 #gui-params-list {
