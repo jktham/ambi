@@ -12,7 +12,7 @@ import { DebugPixelScene } from "../scenes/dbg_pixel";
 import { DebugTriggersScene } from "../scenes/dbg_triggers";
 import { DebugShadowsScene } from "../scenes/dbg_shadows";
 import { DebugMaterialScene } from "../scenes/dbg_material";
-import type { MeshLabel, ShaderPath, TextureLabel } from "../assets/assets";
+import type { Assets, MeshLabel, ShaderPath, TextureLabel } from "../assets/assets";
 import { DebugRotationScene } from "../scenes/dbg_rotation";
 import { DebugErrorScene } from "../scenes/dbg_error";
 import { DebugLightingScene } from "../scenes/dbg_lighting";
@@ -49,13 +49,17 @@ export const scenes: Map<string, new () => Scene> = new Map([
 	["dbg_displacement", DebugDisplacementScene],
 ]);
 
-export function instantiateScene(name: string): Scene {
+export async function instantiateScene(name: string, assets: Assets): Promise<Scene> {
 	let scene = scenes.get(name);
 	if (scene == undefined) {
 		console.error("no scene called " + name);
-		return new Scene();
+		let s = new Scene();
+		await s.constructorAsync(assets);
+		return s;
 	}
-	return new scene();
+    let s = new scene();
+    await s.constructorAsync(assets);
+    return s;
 }
 
 export const resolutionPresets: Map<string, string> = new Map([

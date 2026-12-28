@@ -80,6 +80,10 @@ export class MuseumScene extends Scene {
 		};
 	}
 
+	async constructorAsync(assets: Assets) {
+		this.post.shader = await assets.loadShader("post/outline.frag.wgsl");
+	}
+
 	reset() {
 		this.objects = [];
 		this.triggers = [];
@@ -89,8 +93,6 @@ export class MuseumScene extends Scene {
 	}
 
 	async init(assets: Assets) {
-		this.post.shader = await assets.loadShader("post/outline.frag.wgsl");
-
 		// room 0: doors
 		let r = 0;
 		let o = await this.createRoomBase(assets);
@@ -942,7 +944,7 @@ export class MuseumScene extends Scene {
 				let t = new AreaTrigger();
 				t.bbox = await assets.loadBbox(`museum/portal_${["h", "v", "h", "v"][i]}.obj`);
 				t.model = Mat4.translate(positions[i][j]);
-				t.onEnter = async () => await engine.setScene(instantiateScene(scenes[i][j]));
+				t.onEnter = async () => await engine.setScene(await instantiateScene(scenes[i][j], assets));
 				triggers.push(t);
 			}
 		}

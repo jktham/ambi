@@ -23,11 +23,13 @@ export class DebugDitherScene extends Scene {
 			meshes: ["monke.obj", "cube.obj", "quad.obj"],
 		};
 	}
-	
-	async init(assets: Assets) {
+
+	async constructorAsync(assets: Assets) {
 		this.post.shader = await assets.loadShader("post/dither.frag.wgsl");
 		this.post.textures = [await assets.loadTexture("noise/blue_0.png")];
-
+	}
+	
+	async init(assets: Assets) {
 		let obj = new Object();
 		obj.model = Mat4.transform(new Vec3(-3, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("monke.obj");

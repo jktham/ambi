@@ -31,7 +31,7 @@ export class Gui {
 		}
 		this.sceneSelect.addEventListener("change", async (e) => {
 			let name = (e.target as HTMLSelectElement).value;
-			await engine.setScene(instantiateScene(name));
+			await engine.setScene(await instantiateScene(name, engine.assets));
 		});
 		this.sceneSelect.addEventListener("keydown", (e) => {
 			if (e.key.length == 1 && !e.ctrlKey) {

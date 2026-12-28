@@ -28,9 +28,11 @@ export class BrutalScene extends Scene {
 		};
 	}
 
-	async init(assets: Assets) {
+	async constructorAsync(assets: Assets) {
 		this.post.shader = await assets.loadShader("post/crt.frag.wgsl");
+	}
 
+	async init(assets: Assets) {
 		const size = 21;
 		const scale = 20.0;
 		let tiles = getTiles();

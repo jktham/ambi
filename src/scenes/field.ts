@@ -41,6 +41,10 @@ export class FieldScene extends Scene {
 		};
 	}
 
+	async constructorAsync(assets: Assets) {
+		this.post.shader = await assets.loadShader("post/psx_fog.frag.wgsl");
+	}
+
 	reset() {
 		this.objects = [];
 		this.triggers = [];
@@ -52,11 +56,6 @@ export class FieldScene extends Scene {
 	}
 
 	async init(assets: Assets) {
-		if (this.firstLoad) {
-			this.firstLoad = false;
-			this.post.shader = await assets.loadShader("post/psx_fog.frag.wgsl");
-		}
-
 		for (let chunkOffset of [new Vec2(-1, -1), new Vec2(-1, 1), new Vec2(1, -1), new Vec2(1, 1)]) {
 			let ground = new Object();;
 			ground.mesh = await assets.loadMesh("field/ground.obj");

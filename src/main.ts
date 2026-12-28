@@ -8,4 +8,4 @@ const canvas = document.getElementById("canvas") as HTMLCanvasElement;
 const params = new URLSearchParams(window.location.search);
 
 export const engine = new Engine(canvas);
-engine.run(instantiateScene(params.get("scene") || "pier"));
+await engine.run(await instantiateScene(params.get("scene") || "pier", engine.assets));

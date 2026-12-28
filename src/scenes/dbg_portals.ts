@@ -37,9 +37,11 @@ export class DebugPortalsScene extends Scene {
 		};
 	}
 
-	async init(assets: Assets) {
+	async constructorAsync(assets: Assets) {
 		this.post.shader = await assets.loadShader("post/outline.frag.wgsl");
+	}
 
+	async init(assets: Assets) {
 		let obj = new Object();
 		obj.model = Mat4.transform(new Vec3(-10, 2, 0), new Vec3(), new Vec3(3, 2, 1));
 		obj.mesh = await assets.loadMesh("quad_v.obj");

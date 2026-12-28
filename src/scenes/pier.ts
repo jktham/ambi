@@ -30,9 +30,11 @@ export class PierScene extends Scene {
 		};
 	}
 
-	async init(assets: Assets) {
+	async constructorAsync(assets: Assets) {
 		this.post.shader = await assets.loadShader("post/psx_fog.frag.wgsl");
+	}
 
+	async init(assets: Assets) {
 		let pier = new Object();
 		pier.mesh = await assets.loadMesh("pier/pier.obj");
 		pier.collider = await assets.loadCollider("pier/collider.obj");

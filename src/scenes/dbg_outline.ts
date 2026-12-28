@@ -33,10 +33,12 @@ export class DebugOutlineScene extends Scene {
 			meshes: ["monke.obj", "cube.obj", "quad.obj"],
 		};
 	}
+
+	async constructorAsync(assets: Assets) {
+		this.post.shader = await assets.loadShader("post/outline.frag.wgsl");
+	}
 	
 	async init(assets: Assets) {
-		this.post.shader = await assets.loadShader("post/outline.frag.wgsl");
-
 		let obj = new Object();
 		obj.model = Mat4.transform(new Vec3(-3, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("monke.obj");

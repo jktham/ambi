@@ -26,9 +26,11 @@ export class EchoScene extends Scene {
 		};
 	}
 
-	async init(assets: Assets) {
+	async constructorAsync(assets: Assets) {
 		this.post.shader = await assets.loadShader("post/echo.frag.wgsl");
+	}
 
+	async init(assets: Assets) {
 		let obj = new Object();
 		obj.model = Mat4.transform(new Vec3(0, 2, -2), new Vec3(), 1.0);
 		obj.mesh = generateTextMesh(":text1.obj", await assets.loadFont("noto_outline.fnt"), "[E] to fire pulse", 0.5, "center");

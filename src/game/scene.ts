@@ -17,7 +17,6 @@ export class Scene {
 	spawnPos: Vec3 = new Vec3();
 	/** pitch, yaw, roll */
 	spawnRot: Vec3 = new Vec3();
-	firstLoad: boolean = true;
 
 	/** post fragment shader */
 	post: PostShaderStage = new PostShaderStage();
@@ -54,6 +53,11 @@ export class Scene {
 		bboxes: [],
 		materials: [],
 		fonts: [],
+	}
+
+	/** called after constructor, doesnt rerun on scene reload */
+	async constructorAsync(assets: Assets) {
+		
 	}
 
 	/** undoes previous init */
