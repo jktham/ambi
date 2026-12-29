@@ -87,6 +87,7 @@ silly engine for cool scenes and per object shader stages c:
     - [ ] lake, screenspace reflections
     - [ ] tree, multiple shaders overlaid using portals
     - [ ] something with high effort assets
+    - [ ] dreams, connected small scenes via portals
 - shaders
     - vert
         - [x] base
