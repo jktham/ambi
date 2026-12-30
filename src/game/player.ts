@@ -1,11 +1,7 @@
 import { Camera } from "./camera";
 import type { Object } from "./object";
-import type { Action } from "./input";
 import { clamp, deg } from "../lib/math";
 import { Vec2, Vec3, Mat4 } from "../lib/vec";
-
-export const cameraModes = ["walk", "fly", "static"] as const;
-export type CameraMode = typeof cameraModes[number];
 
 type Collision = {
     position: Vec3,
@@ -45,45 +41,56 @@ export class Player {
 		this.up = rot.mulVec(new Vec3(0, 1, 0)).normalize();
 	}
 
-	/** update position based on action input */
-	move(actions: Set<Action>, deltaTime: number, objects: Object[], mode: CameraMode, gravity: number) {
-		if (mode == "static") {
-			return;
+	/** update position based on key input, no gravity or collisions */
+	moveFly(keys: Set<string>, deltaTime: number) {
+		this.updateBasis();
+
+		this.velocity = new Vec3();
+
+		let dir = this.getInputDir(keys, false);
+		const speed = keys.has("shift") ? this.movementAccel * this.sprintMult : this.movementAccel;
+		let acceleration = dir.mul(speed);
+
+		this.velocity = this.velocity.add(acceleration.mul(deltaTime));
+		this.position = this.applyCollisions(this.position, this.velocity.mul(deltaTime), 10, []);
+		this.headPos = this.position;
+	}
+
+	/** update position based on key input */
+	moveWalk(keys: Set<string>, deltaTime: number, objects: Object[], gravity: number) {
+		if (this.noclip) {
+			return this.moveFly(keys, deltaTime);
 		}
 		this.updateBasis();
 
-		this.velocity = (this.noclip || mode != "walk") ? new Vec3() : this.velocity.mul(new Vec3(this.friction, 1, this.friction));
+		this.velocity = this.velocity.mul(new Vec3(this.friction, 1, this.friction));
 
-		let dir = this.getInputDir(actions, mode);
-		const speed = actions.has("sprint") ? this.movementAccel * this.sprintMult : this.movementAccel;
+		let dir = this.getInputDir(keys, true);
+		const speed = keys.has("shift") ? this.movementAccel * this.sprintMult : this.movementAccel;
 		let acceleration = dir.mul(speed);
 
-		this.grounded = !this.noclip && mode == "walk" && this.checkGrounded(objects);
+		this.grounded = this.checkGrounded(objects);
 		if (this.grounded) { // clamp vertical speed
 			this.velocity.y = Math.max(this.velocity.y, 0);
 		}
 
-		if (this.grounded && actions.has("jump")) { // apply jump accel only once
+		if (this.grounded && keys.has(" ")) { // apply jump accel only once
 			acceleration = acceleration.add(this.global_up.mul(this.jumpAccel));
-			actions.delete("jump");
+			keys.delete(" ");
 			this.grounded = false;
 		}
 
-		if (!this.grounded && !this.noclip && mode == "walk") { // falling
+		if (!this.grounded) { // falling
 			acceleration = acceleration.sub(this.global_up.mul(gravity));
 		}
 
 		this.velocity = this.velocity.add(acceleration.mul(deltaTime));
-		this.position = this.applyCollisions(this.position, this.velocity.mul(deltaTime), 10, this.noclip ? [] : objects);
-		this.headPos = mode == "fly" ? this.position : this.position.add(new Vec3(0.0, this.height, 0.0));
+		this.position = this.applyCollisions(this.position, this.velocity.mul(deltaTime), 10, objects);
+		this.headPos = this.position.add(new Vec3(0.0, this.height, 0.0));
 	}
 
 	/** update rotation based on cursor input */
-	rotate(cursorChange: Vec2, mode: CameraMode) {
-		if (mode == "static") {
-			return;
-		}
-
+	rotate(cursorChange: Vec2) {
 		this.rotation.x += -cursorChange.y * this.sensitivity;
 		this.rotation.y += -cursorChange.x * this.sensitivity;
 		this.rotation.x = clamp(this.rotation.x, -Math.PI/2 + 0.01, Math.PI/2 - 0.01);
@@ -97,12 +104,13 @@ export class Player {
 		this.camera.updateMatrices();
 	}
 
-	private getInputDir(actions: Set<Action>, mode: CameraMode): Vec3 {
+	/** return normalized vector of movement key direction, optionally flatten to in-plane movement */
+	getInputDir(actions: Set<string>, flatten: boolean): Vec3 {
 		let front = this.front;
 		let right = this.right;
 		let up = this.up;
 
-		if (mode == "walk" && !this.noclip) { // flatten to plane
+		if (flatten) { // in plane
 			let normal = new Vec3(0, 1, 0);
 			front = front.add(normal.mul(-front.dot(normal))).normalize();
 			right = right.add(normal.mul(-right.dot(normal))).normalize();
@@ -112,22 +120,22 @@ export class Player {
 		let dir = new Vec3();
         for (let action of actions) {
 			switch (action) {
-				case "left":
+				case "a":
 					dir = dir.add(right.negate());
 					break;
-				case "right":
+				case "d":
 					dir = dir.add(right);
 					break;
-				case "up":
+				case "r":
 					dir = dir.add(up);
 					break;
-				case "down":
+				case "f":
 					dir = dir.add(up.negate());
 					break;
-				case "forward":
+				case "w":
 					dir = dir.add(front);
 					break;
-				case "backward":
+				case "s":
 					dir = dir.add(front.negate());
 					break;
 			}
@@ -136,14 +144,14 @@ export class Player {
 		return dir.normalize();
 	}
 
-	private checkGrounded(objects: Object[]): boolean {
+	checkGrounded(objects: Object[]): boolean {
 		let collisionsBelow = this.getCollisions(this.position, this.global_up.mul(-0.1), objects);
 		let collisionsGround = collisionsBelow.find(c => deg(Math.acos(c.normal.dot(this.global_up))) < this.maxGroundAngle)
 		return collisionsGround != undefined;
 	}
 
 	/** apply collisions to desired player velocity and deflect accordingly */
-	private applyCollisions(position: Vec3, movement: Vec3, iterations: number, objects: Object[]): Vec3 {
+	applyCollisions(position: Vec3, movement: Vec3, iterations: number, objects: Object[]): Vec3 {
 		let collisions = this.getCollisions(position, movement, objects);
 		collisions.sort((a, b) => a.dist - b.dist);
 
@@ -167,7 +175,7 @@ export class Player {
 	}
 
 	/** get collisions at new desired position */
-	private getCollisions(position: Vec3, movement: Vec3, objects: Object[]): Collision[] {
+	getCollisions(position: Vec3, movement: Vec3, objects: Object[]): Collision[] {
 		let collisions: Collision[] = [];
 
 		for (let obj of objects) {

@@ -1,6 +1,6 @@
 import { Scene } from "../game/scene";
 import { Object } from "../game/object";
-import { Mat4, Vec3 } from "../lib/vec";
+import { Mat4, Vec2, Vec3 } from "../lib/vec";
 import type { Player } from "../game/player";
 import { PhongUniforms } from "../render/uniforms";
 import type { Assets } from "../assets/assets";
@@ -13,7 +13,6 @@ export class DebugGravityScene extends Scene {
 		super();
 
 		this.name = "dbg_gravity";
-		this.cameraMode = "walk";
 		this.spawnPos = new Vec3(0, 2.0, 6);
 	
 		this.phong.light.pos = new Vec3(600, 1000, 400);
@@ -131,5 +130,10 @@ export class DebugGravityScene extends Scene {
 		if (player.position.y < -100) {
 			player.position = player.position.add(new Vec3(0, 200, 0));
 		}
+	}
+
+	async handleInput(keys: Set<string>, cursor: Vec2, cursorChange: Vec2, time: number, deltaTime: number, player: Player, assets: Assets) {
+        player.moveWalk(keys, deltaTime, this.objects, this.gravity);
+        player.rotate(cursorChange);
 	}
 }

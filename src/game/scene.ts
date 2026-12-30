@@ -1,4 +1,4 @@
-import type { Player, CameraMode } from "./player";
+import type { Player } from "./player";
 import type { Object } from "./object";
 import type { Trigger } from "./trigger";
 import { Vec2, Vec3 } from "../lib/vec";
@@ -10,10 +10,6 @@ import type { Params } from "../gui/params";
 export class Scene {
 	name: string = "none";
 	resolution: Vec2 = new Vec2(960, 540);
-	/** "fly" is 6dof and ignores colliders, \
-	 *  "walk" is locked in plane, \
-	 *  "static" ignores movement input */
-	cameraMode: CameraMode = "fly";
 	gravity: number = 9.81;
 	spawnPos: Vec3 = new Vec3();
 	/** pitch, yaw, roll */
@@ -24,7 +20,7 @@ export class Scene {
 
 	/** user editable params */
 	params: Params = new Map([
-		["cameraMode", ["string", "none"]],
+		["gravity", ["number", "none"]],
 		["spawnPos", ["vec3", "reload"]],
 		["spawnRot", ["vec3", "reload"]],
 	]);
@@ -77,9 +73,10 @@ export class Scene {
 		
 	}
 
-	/** called once when player hits interact button */
-	async interact(time: number, player: Player, assets: Assets) {
-
+	/** called before update each frame, defaults to flying camera */
+	async handleInput(keys: Set<string>, cursor: Vec2, cursorChange: Vec2, time: number, deltaTime: number, player: Player, assets: Assets) {
+        player.moveFly(keys, deltaTime);
+        player.rotate(cursorChange);
 	}
 
 	/** get first object with tag */

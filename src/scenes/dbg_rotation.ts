@@ -1,7 +1,7 @@
 import { Scene } from "../game/scene";
 import { Object } from "../game/object";
 import { PhongUniforms } from "../render/uniforms";
-import { Mat4, Vec3, Vec4 } from "../lib/vec";
+import { Mat4, Vec2, Vec3, Vec4 } from "../lib/vec";
 import type { Player } from "../game/player";
 import type { Assets } from "../assets/assets";
 import { clamp, rad } from "../lib/math";
@@ -153,14 +153,21 @@ export class DebugRotationScene extends Scene {
 
 	}
 
-	async interact(time: number, player: Player, assets: Assets) {
-		let obj = new Object();
-		obj.tags = ["projectile"];
-		obj.lifetime = 3.0;
-		obj.model = player.camera.model.mul(Mat4.transform(new Vec3(0, 0, -2), new Vec3(), 0.5));
-		obj.mesh = await assets.loadMesh("gimbal.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
-		this.objects.push(obj);
+	async handleInput(keys: Set<string>, cursor: Vec2, cursorChange: Vec2, time: number, deltaTime: number, player: Player, assets: Assets) {
+        player.moveFly(keys, deltaTime);
+        player.rotate(cursorChange);
+		
+		if (keys.has("e")) {
+			let obj = new Object();
+			obj.tags = ["projectile"];
+			obj.lifetime = 3.0;
+			obj.model = player.camera.model.mul(Mat4.transform(new Vec3(0, 0, -2), new Vec3(), 0.5));
+			obj.mesh = await assets.loadMesh("gimbal.obj");
+			obj.frag.textures = [await assets.loadTexture("default.png")];
+			this.objects.push(obj);
+
+			// activeKeys.delete("e");
+		}
 		
 	}
 }

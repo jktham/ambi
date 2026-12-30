@@ -20,8 +20,7 @@ export class FieldScene extends Scene {
 
 		this.name = "field";
 		this.resolution = new Vec2(320, 180);
-		this.cameraMode = "walk";
-		this.spawnPos = new Vec3(0, 1.8, 0);
+		this.spawnPos = new Vec3(0, 2, 1);
 		this.spawnRot = new Vec3(0, rad(90), 0);
 
 		this.params.set("CHUNK_SIZE", ["number", "reload"]);
@@ -60,6 +59,7 @@ export class FieldScene extends Scene {
 		for (let chunkOffset of [new Vec2(-1, -1), new Vec2(-1, 1), new Vec2(1, -1), new Vec2(1, 1)]) {
 			let ground = new Object();;
 			ground.mesh = await assets.loadMesh("field/ground.obj");
+			ground.collider = await assets.loadCollider("quad.obj");
 			ground.frag.textures = [await assets.loadTexture("materials/ground.jpg")];
 			ground.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
 			ground.vert.shader = await assets.loadShader("world/psx.vert.wgsl");
@@ -134,5 +134,10 @@ export class FieldScene extends Scene {
 		if (player.position.x < -this.CHUNK_SIZE/2) player.position.x += this.CHUNK_SIZE;
 		if (player.position.z > this.CHUNK_SIZE/2) player.position.z -= this.CHUNK_SIZE;
 		if (player.position.z < -this.CHUNK_SIZE/2) player.position.z += this.CHUNK_SIZE;
+	}
+
+	async handleInput(keys: Set<string>, cursor: Vec2, cursorChange: Vec2, time: number, deltaTime: number, player: Player, assets: Assets) {
+        player.moveWalk(keys, deltaTime, this.objects, this.gravity);
+        player.rotate(cursorChange);
 	}
 }

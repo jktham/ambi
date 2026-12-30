@@ -3,7 +3,7 @@ import { Input } from "./input";
 import { Scene } from "./scene";
 import { Gui } from "../gui/gui";
 import { Assets, type MaterialPath, type MeshPath, type ShaderPath, type TexturePath } from "../assets/assets";
-import type { Vec2 } from "../lib/vec";
+import { Vec3, type Vec2 } from "../lib/vec";
 import { Profiler } from "../lib/profiler";
 import { Player } from "./player";
 import { resetIdCounter, type Object } from "./object";
@@ -68,6 +68,7 @@ export class Engine {
 		this.player.position = this.scene.spawnPos.copy();
 		this.player.rotation = this.scene.spawnRot.copy();
 		this.player.noclip = false;
+		this.player.velocity = new Vec3();
 
 		this.gui.updateSceneSelect(this.scene.name);
 		this.gui.updateNoclipSelect(this.player.noclip);
@@ -106,23 +107,16 @@ export class Engine {
 
 		// ---- player ----
 		this.profiler.start("    updatePlayer");
-        this.player.move(this.input.activeActions, deltaTime, this.scene.objects, this.scene.cameraMode, this.scene.gravity);
-        this.player.rotate(this.input.cursorChange, this.scene.cameraMode);
-        this.input.resetChange();
+		await this.scene.handleInput(this.input.keys, this.input.cursor, this.input.cursorChange, time, deltaTime, this.player, this.assets);
+        this.input.resetCursorChange();
 		this.player.updateCamera();
 		this.profiler.stop("    updatePlayer");
-
 
 		// ---- scene ----
 		this.profiler.start("    updateScene");
 
 		for (let trigger of this.scene.triggers) {
 			if (trigger.enabled) await trigger.test(this.player.position);
-		}
-
-		if (this.input.activeActions.has("interact")) {
-			await this.scene.interact(time, this.player, this.assets);
-			this.input.activeActions.delete("interact"); // only trigger once per press
 		}
 
 		await this.scene.update(time, deltaTime, this.player, this.assets);

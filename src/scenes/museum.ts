@@ -38,7 +38,6 @@ export class MuseumScene extends Scene {
 		super();
 
 		this.name = "museum";
-		this.cameraMode = "walk";
 		this.resolution = new Vec2(1920, 1080);
 		this.spawnPos = new Vec3(0.001, 2, 0.001);
 		this.portalCameras = [new Camera()];
@@ -765,8 +764,9 @@ export class MuseumScene extends Scene {
 		this.portalCameras[0].updateMatrices();
 	}
 
-	async interact(time: number, player: Player, assets: Assets) {
-		
+	async handleInput(keys: Set<string>, cursor: Vec2, cursorChange: Vec2, time: number, deltaTime: number, player: Player, assets: Assets) {
+        player.moveWalk(keys, deltaTime, this.objects, this.gravity);
+        player.rotate(cursorChange);
 	}
 
 	applyRoomOffsets(factor: number = 1) {

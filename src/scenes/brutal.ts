@@ -1,8 +1,9 @@
 import { Scene } from "../game/scene";
 import { Object } from "../game/object";
 import { InstancedUniforms, PhongUniforms, PostCrtUniforms } from "../render/uniforms";
-import { Mat4, Vec3, Vec4 } from "../lib/vec";
+import { Mat4, Vec2, Vec3, Vec4 } from "../lib/vec";
 import type { Assets, MeshPath } from "../assets/assets";
+import type { Player } from "../game/player";
 
 export class BrutalScene extends Scene {
 	phong = new PhongUniforms();
@@ -11,8 +12,7 @@ export class BrutalScene extends Scene {
 		super();
 
 		this.name = "brutal";
-		this.cameraMode = "walk";
-		this.spawnPos = new Vec3(0, 2, 0);
+		this.spawnPos = new Vec3(0, 2, 1);
 		
 		this.phong.light.pos = new Vec3(100, 300, 200);
 		this.phong.light.diffuse = new Vec3(1.0, 0.2, 0.2);
@@ -81,6 +81,11 @@ export class BrutalScene extends Scene {
 		sun.color = new Vec4(0.8, 0.1, 0.1, 1.0);
 		sun.mask = 1;
 		this.objects.push(sun);
+	}
+
+	async handleInput(keys: Set<string>, cursor: Vec2, cursorChange: Vec2, time: number, deltaTime: number, player: Player, assets: Assets) {
+        player.moveWalk(keys, deltaTime, this.objects, this.gravity);
+        player.rotate(cursorChange);
 	}
 }
 

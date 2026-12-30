@@ -1,7 +1,7 @@
 import { Scene } from "../game/scene";
 import { Object } from "../game/object";
 import { PhongUniforms } from "../render/uniforms";
-import { Mat4, Vec3, Vec4 } from "../lib/vec";
+import { Mat4, Vec2, Vec3, Vec4 } from "../lib/vec";
 import type { Player } from "../game/player";
 import type { Assets, MeshPath, ShaderPath, TexturePath } from "../assets/assets";
 import { generateTextMesh } from "../assets/generate";
@@ -78,17 +78,24 @@ export class DebugReloadScene extends Scene {
 		}
 	}
 
-	async interact(time: number, player: Player, assets: Assets) {
-		this.index++;
-		let meshes: MeshPath[] = ["cube.obj", "monke.obj", "icosphere.obj"];
-		let textures: TexturePath[] = ["default.png", "house.jpg", "materials/brick.jpg", "error.png"];
-		let shaders: ShaderPath[] = ["world/base.frag.wgsl", "world/rainbow.frag.wgsl"];
+	async handleInput(keys: Set<string>, cursor: Vec2, cursorChange: Vec2, time: number, deltaTime: number, player: Player, assets: Assets) {
+        player.moveFly(keys, deltaTime);
+        player.rotate(cursorChange);
+		
+		if (keys.has("e")) {
+			this.index++;
+			let meshes: MeshPath[] = ["cube.obj", "monke.obj", "icosphere.obj"];
+			let textures: TexturePath[] = ["default.png", "house.jpg", "materials/brick.jpg", "error.png"];
+			let shaders: ShaderPath[] = ["world/base.frag.wgsl", "world/rainbow.frag.wgsl"];
 
-		for (let obj of this.getObjects("reload")) {
-			obj.mesh = await assets.loadMesh(meshes[this.index % meshes.length]);
-			obj.frag.textures[0] = await assets.loadTexture(textures[this.index % textures.length]);
-			obj.frag.shader = await assets.loadShader(shaders[this.index % shaders.length]);
-			obj.reload = true;
+			for (let obj of this.getObjects("reload")) {
+				obj.mesh = await assets.loadMesh(meshes[this.index % meshes.length]);
+				obj.frag.textures[0] = await assets.loadTexture(textures[this.index % textures.length]);
+				obj.frag.shader = await assets.loadShader(shaders[this.index % shaders.length]);
+				obj.reload = true;
+			}
+
+			keys.delete("e");
 		}
 	}
 }

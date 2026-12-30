@@ -1,7 +1,7 @@
 import { Scene } from "../game/scene";
 import { Object } from "../game/object";
 import { InstancedUniforms, PhongUniforms, PostEchoUniforms } from "../render/uniforms";
-import { Mat4, Vec3, Vec4 } from "../lib/vec";
+import { Mat4, Vec2, Vec3, Vec4 } from "../lib/vec";
 import type { Player } from "../game/player";
 import type { Assets } from "../assets/assets";
 import { generateTextMesh } from "../assets/generate";
@@ -81,8 +81,14 @@ export class EchoScene extends Scene {
 		}
 	}
 
-	async interact(time: number, player: Player, assets: Assets) {
-		this.sendPulse(player.position, new Vec4(1, 1, 1, 1), time);
+	async handleInput(keys: Set<string>, cursor: Vec2, cursorChange: Vec2, time: number, deltaTime: number, player: Player, assets: Assets) {
+        player.moveFly(keys, deltaTime);
+        player.rotate(cursorChange);
+		
+		if (keys.has("e")) {
+			this.sendPulse(player.position, new Vec4(1, 1, 1, 1), time);
+			keys.delete("e");
+		}
 	}
 
 	sendPulse(origin: Vec3, color: Vec4, time: number) {

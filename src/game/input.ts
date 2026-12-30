@@ -1,29 +1,16 @@
 import { Vec2 } from "../lib/vec";
 
-export const actions = ["left", "right", "up", "down", "forward", "backward", "sprint", "jump", "interact"] as const;
-export type Action = typeof actions[number];
-
 export class Input {
 	private canvas: HTMLCanvasElement;
 
-	activeActions: Set<Action> = new Set();
-	controls: Map<string, Action> = new Map([
-		["w", "forward"],
-		["s", "backward"],
-		["a", "left"],
-		["d", "right"],
-		["r", "up"],
-		["f", "down"],
-		["shift", "sprint"],
-		[" ", "jump"],
-		["e", "interact"],
-	]);
-
+	keys: Set<string> = new Set();
+	cursor: Vec2 = new Vec2();
 	cursorChange: Vec2 = new Vec2();
 	private previousTouch?: Touch;
 
 	constructor(canvas: HTMLCanvasElement) {
 		this.canvas = canvas;
+
 		addEventListener("keydown", (e) => {
 			if (e.repeat) {
 				return;
@@ -31,16 +18,15 @@ export class Input {
 			if ((e.target as HTMLElement).nodeName == "INPUT") {
 				return;
 			}
-			let action = this.controls.get(e.key.toLowerCase());
-			if (action) this.activeActions.add(action);
+			this.keys.add(e.key.toLowerCase());
 		});
 		addEventListener("keyup", (e) => {
 			if ((e.target as HTMLElement).nodeName == "INPUT") {
 				return;
 			}
-			let action = this.controls.get(e.key.toLowerCase());
-			if (action) this.activeActions.delete(action);
+			this.keys.delete(e.key.toLowerCase());
 		});
+
 		this.canvas.addEventListener("pointerup", (e) => {
 			if (e.pointerType !== "mouse") {
 				return;
@@ -51,6 +37,7 @@ export class Input {
 		});
 		this.canvas.addEventListener("mousemove", (e) => {
 			if (document.pointerLockElement) {
+				this.cursor = new Vec2(e.pageX, e.pageY);
 				this.cursorChange = new Vec2(this.cursorChange.x + e.movementX, this.cursorChange.y + e.movementY);
 			}
 		})
@@ -58,6 +45,7 @@ export class Input {
 			if (document.pointerLockElement) {
 				return;
 			}
+			this.cursor = new Vec2(e.touches[0].pageX, e.touches[0].pageY);
 			if (this.previousTouch) {
 				this.cursorChange = new Vec2(e.touches[0].pageX - this.previousTouch.pageX, e.touches[0].pageY - this.previousTouch.pageY);
 			}
@@ -68,7 +56,7 @@ export class Input {
 		});
 	}
 
-	resetChange() {
+	resetCursorChange() {
 		this.cursorChange = new Vec2();
 	}
 

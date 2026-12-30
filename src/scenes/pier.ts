@@ -12,7 +12,6 @@ export class PierScene extends Scene {
 
 		this.name = "pier";
 		this.resolution = new Vec2(320, 180);
-		this.cameraMode = "walk";
 		this.spawnPos = new Vec3(8, 1.8, -0.5);
 		this.spawnRot = new Vec3(0, rad(90), 0);
 
@@ -45,6 +44,7 @@ export class PierScene extends Scene {
 
 		let water = new Object();
 		water.mesh = await assets.loadMesh("pier/water.obj");
+		water.collider = await assets.loadCollider("pier/water.obj");
 		water.frag.textures = [await assets.loadTexture("materials/snow.jpg")];
 		water.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
 		water.vert.shader = await assets.loadShader("world/psx.vert.wgsl");
@@ -52,6 +52,7 @@ export class PierScene extends Scene {
 
 		let ground = new Object();
 		ground.mesh = await assets.loadMesh("pier/ground.obj");
+		ground.collider = await assets.loadCollider("pier/ground.obj");
 		ground.frag.textures = [await assets.loadTexture("materials/ground.jpg")];
 		ground.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
 		ground.vert.shader = await assets.loadShader("world/psx.vert.wgsl");
@@ -212,5 +213,10 @@ export class PierScene extends Scene {
 			obj.model = Mat4.transform(origin, sway, 1);
 			obj.update = true;
 		}
+	}
+
+	async handleInput(keys: Set<string>, cursor: Vec2, cursorChange: Vec2, time: number, deltaTime: number, player: Player, assets: Assets) {
+        player.moveWalk(keys, deltaTime, this.objects, this.gravity);
+        player.rotate(cursorChange);
 	}
 }
