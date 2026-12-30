@@ -13,11 +13,13 @@ fn main(in: FragmentIn) -> FragmentOut {
 	_ = t_sampler_direct;
 	_ = t_color;
 
+	let offset = vec2(u_object.frag_config.x, u_object.frag_config.y);
+
 	let px = in.screen.xy - 0.5; // [0, resolution)
 	let uv = px / u_global.resolution; // [0, 1)
 
 	var color = vec4(uv.x, 0.0, uv.y, 1.0);
-	if all(px == floor(u_global.resolution / 2.0)) {
+	if all(px == floor(u_global.resolution / 2.0) + offset) {
 		color = vec4(1.0, 1.0, 1.0, 1.0);
 	}
 

@@ -12,6 +12,7 @@ fn main(in: VertexIn, @builtin(vertex_index) vi: u32) -> VertexOut {
 	_ = t_sampler_direct;
 
 	let scale = u_object.vert_config.x;
+	
 	let pos = in.pos + in.normal * scale;
 
 	var out: VertexOut;

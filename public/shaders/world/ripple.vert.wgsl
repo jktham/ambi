@@ -11,9 +11,9 @@ fn main(in: VertexIn, @builtin(vertex_index) vi: u32) -> VertexOut {
 	_ = t_sampler;
 	_ = t_sampler_direct;
 
-	let amplitude = u_object.vert_config.x;
-	let speed = u_object.vert_config.y;
-	let scale = u_object.vert_config.z;
+	let amplitude = select(u_object.vert_config.x, 1.0, u_object.vert_config.x == 0.0);
+	let speed = select(u_object.vert_config.y, 1.0, u_object.vert_config.y == 0.0);
+	let scale = select(u_object.vert_config.z, 1.0, u_object.vert_config.z == 0.0);
 
 	let uv = vec2f(in.uv.x, 1.0 - in.uv.y) * u_object.uv_scale;
 	let pos = in.pos + in.normal * (sin((u_global.time * speed + length(uv) * scale) * 3.1415 * 2) * 0.5 + 0.5) * amplitude;

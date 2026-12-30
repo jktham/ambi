@@ -14,6 +14,7 @@ fn main(in: FragmentIn) -> FragmentOut {
 	let speed = select(u_object.frag_config.x, 1.0, u_object.frag_config.x == 0.0);
 	let min = select(u_object.frag_config.y, 0.0, u_object.frag_config.y == 0.0);
 	let max = select(u_object.frag_config.z, 1.0, u_object.frag_config.z == 0.0);
+	
 	let t = u_global.time * speed;
 	let pulse = vec4f(vec3f((sin(t*2*3.14)*0.5 + 0.5) * (max - min) + min), 1.0);
 

@@ -10,6 +10,8 @@
 @fragment 
 fn main(in: FragmentIn) -> FragmentOut {
 	_ = t_sampler_direct;
+
+	let thickness = select(u_object.frag_config.x, 1.0, u_object.frag_config.x == 0.0);
 	
 	var data: FbData;
 	data.color = in.color * textureSample(t_color, t_sampler, in.uv);
@@ -18,7 +20,6 @@ fn main(in: FragmentIn) -> FragmentOut {
 	data.normal = in.normal;
 	data.mask = u32(u_object.mask);
 
-	let thickness = u_object.frag_config.x;
 	data.color.a = step(0.5, 1 - edgeFactor(in.bary, thickness));
 
 	decideDiscard(data.color, data.pos, data.normal, u_global.view_pos, u_object.cull);

@@ -12,8 +12,10 @@
 fn main(in: VertexIn, @builtin(vertex_index) vi: u32) -> VertexOut {
     _ = t_sampler_direct;
 
+	let scale = u_object.vert_config.x;
+
     let uv = vec2f(in.uv.x, 1.0 - in.uv.y) * u_object.uv_scale;
-    let disp = (textureSampleLevel(t_displacement, t_sampler, uv, 0.0).r - 0.5) * u_object.vert_config.x;
+    let disp = (textureSampleLevel(t_displacement, t_sampler, uv, 0.0).r - 0.5) * scale;
     let pos = in.pos + in.normal * disp;
 
 	var out: VertexOut;

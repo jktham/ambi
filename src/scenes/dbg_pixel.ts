@@ -27,6 +27,19 @@ export class DebugPixelScene extends Scene {
 	}
 
 	async handleInput(keys: Set<string>, cursor: Vec2, cursorChange: Vec2, time: number, deltaTime: number, player: Player, assets: Assets) {
-        // static
+        let obj = this.objects[0];
+		if (keys.has("a")) {
+			obj.frag.config.x -= 1;
+		}
+		if (keys.has("d")) {
+			obj.frag.config.x += 1;
+		}
+		if (keys.has("w")) {
+			obj.frag.config.y -= 1;
+		}
+		if (keys.has("s")) {
+			obj.frag.config.y += 1;
+		}
+		obj.update = true;
 	}
 }
