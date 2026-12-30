@@ -21,18 +21,21 @@ export class Player {
 	friction: number = 0.5;
 	maxGroundAngle: number = 45.0;
 
-	height: number = 1.8; // floor to camera
+	/** floor to eyes */
+	height: number = 1.8;
 	noclip: boolean = false;
 	grounded: boolean = true;
 
 	velocity: Vec3 = new Vec3();
+	/** eyes */
 	position: Vec3 = new Vec3();
-	rotation: Vec3 = new Vec3(); // pitch, yaw, roll
+	/** pitch, yaw, roll */
+	rotation: Vec3 = new Vec3();
 	front: Vec3 = new Vec3();
 	right: Vec3 = new Vec3();
-	up: Vec3 = new Vec3(); // relative to camera pitch
+	/** relative to camera pitch */
+	up: Vec3 = new Vec3();
 	global_up: Vec3 = new Vec3(0, 1, 0);
-	headPos: Vec3 = new Vec3();
 
 	updateBasis() {
 		let rot = Mat4.rotateHeading(this.rotation);
@@ -53,7 +56,6 @@ export class Player {
 
 		this.velocity = this.velocity.add(acceleration.mul(deltaTime));
 		this.position = this.applyCollisions(this.position, this.velocity.mul(deltaTime), 10, []);
-		this.headPos = this.position;
 	}
 
 	/** update position based on key input */
@@ -85,8 +87,7 @@ export class Player {
 		}
 
 		this.velocity = this.velocity.add(acceleration.mul(deltaTime));
-		this.position = this.applyCollisions(this.position, this.velocity.mul(deltaTime), 10, objects);
-		this.headPos = this.position.add(new Vec3(0.0, this.height, 0.0));
+		this.position = this.applyCollisions(this.position.sub(this.global_up.mul(this.height)), this.velocity.mul(deltaTime), 10, objects).add(this.global_up.mul(this.height));
 	}
 
 	/** update rotation based on cursor input */
@@ -100,7 +101,7 @@ export class Player {
 
 	/** update player camera transforms, keep in sync with player pos */
 	updateCamera() {
-		this.camera.model = Mat4.translate(this.headPos).mul(Mat4.rotateHeading(this.rotation));
+		this.camera.model = Mat4.translate(this.position).mul(Mat4.rotateHeading(this.rotation));
 		this.camera.updateMatrices();
 	}
 
@@ -145,7 +146,7 @@ export class Player {
 	}
 
 	checkGrounded(objects: Object[]): boolean {
-		let collisionsBelow = this.getCollisions(this.position, this.global_up.mul(-0.1), objects);
+		let collisionsBelow = this.getCollisions(this.position.sub(this.global_up.mul(this.height)), this.global_up.mul(-0.1), objects);
 		let collisionsGround = collisionsBelow.find(c => deg(Math.acos(c.normal.dot(this.global_up))) < this.maxGroundAngle)
 		return collisionsGround != undefined;
 	}
@@ -182,7 +183,7 @@ export class Player {
 			if (obj.collider && obj.collidable) {
 				// increase margins to make sure we hit bbox before collider
 				let widened_bbox = obj.collider.bbox.widen(0.5 + movement.length()*2);
-				if (!widened_bbox.intersectsPoint(obj.model, this.position)) continue;
+				if (!widened_bbox.intersectsPoint(obj.model, position)) continue;
 
 				// todo: do calculations in inverse player transform, so we dont have to do this expensive map
 				let transformed = obj.collider.triangles.map(face => face.map(vert => obj.model.mulVec(vert)));
