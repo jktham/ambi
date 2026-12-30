@@ -22,6 +22,7 @@ import { DebugTextScene } from "../scenes/dbg_text";
 import { DebugReloadScene } from "../scenes/dbg_reload";
 import { Uniforms, PostAsciiUniforms, PostCrtUniforms, PostDitherUniforms, PostEchoUniforms, PostOutlineUniforms, PostPsxFogUniforms, PostSsaoUniforms, InstancedUniforms, PhongUniforms, RayspheresUniforms } from "../render/uniforms";
 import { DebugDisplacementScene } from "../scenes/dbg_displacement";
+import { DebugGravityScene } from "../scenes/dbg_gravity";
 
 /** <name, Scene> */
 export const scenes: Map<string, new () => Scene> = new Map([
@@ -47,6 +48,7 @@ export const scenes: Map<string, new () => Scene> = new Map([
 	["dbg_portals", DebugPortalsScene],
 	["dbg_reload", DebugReloadScene],
 	["dbg_displacement", DebugDisplacementScene],
+	["dbg_gravity", DebugGravityScene],
 ]);
 
 export async function instantiateScene(name: string, assets: Assets): Promise<Scene> {

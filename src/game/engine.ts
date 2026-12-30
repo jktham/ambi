@@ -106,7 +106,7 @@ export class Engine {
 
 		// ---- player ----
 		this.profiler.start("    updatePlayer");
-        this.player.move(this.input.activeActions, deltaTime, this.scene.objects, this.scene.cameraMode);
+        this.player.move(this.input.activeActions, deltaTime, this.scene.objects, this.scene.cameraMode, this.scene.gravity);
         this.player.rotate(this.input.cursorChange, this.scene.cameraMode);
         this.input.resetChange();
 		this.player.updateCamera();

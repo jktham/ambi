@@ -14,6 +14,7 @@ export class Scene {
 	 *  "walk" is locked in plane, \
 	 *  "static" ignores movement input */
 	cameraMode: CameraMode = "fly";
+	gravity: number = 9.81;
 	spawnPos: Vec3 = new Vec3();
 	/** pitch, yaw, roll */
 	spawnRot: Vec3 = new Vec3();

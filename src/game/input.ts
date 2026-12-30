@@ -1,6 +1,6 @@
 import { Vec2 } from "../lib/vec";
 
-export const actions = ["left", "right", "up", "down", "forward", "backward", "sprint", "interact"] as const;
+export const actions = ["left", "right", "up", "down", "forward", "backward", "sprint", "jump", "interact"] as const;
 export type Action = typeof actions[number];
 
 export class Input {
@@ -15,6 +15,7 @@ export class Input {
 		["r", "up"],
 		["f", "down"],
 		["shift", "sprint"],
+		[" ", "jump"],
 		["e", "interact"],
 	]);
 
