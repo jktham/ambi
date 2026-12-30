@@ -15,10 +15,11 @@ export class Player {
 	camera: Camera = new Camera();
 
 	sensitivity: number = 1.0 / 400.0 * Math.PI;
-	movementAccel: number = 200.0;
+	walkSpeed: number = 4.0;
 	sprintMult: number = 4.0;
-	jumpAccel: number = 400.0;
-	friction: number = 0.5;
+	jumpSpeed: number = 6.0;
+	/** rate that velocity approaches target velocity */
+	damping: number = 40.0;
 	maxGroundAngle: number = 45.0;
 
 	/** floor to eyes */
@@ -48,14 +49,11 @@ export class Player {
 	moveFly(keys: Set<string>, deltaTime: number) {
 		this.updateBasis();
 
-		this.velocity = new Vec3();
-
 		let dir = this.getInputDir(keys, false);
-		const speed = keys.has("shift") ? this.movementAccel * this.sprintMult : this.movementAccel;
-		let acceleration = dir.mul(speed);
+		const speed = keys.has("shift") ? this.walkSpeed * this.sprintMult : this.walkSpeed;
 
-		this.velocity = this.velocity.add(acceleration.mul(deltaTime));
-		this.position = this.applyCollisions(this.position, this.velocity.mul(deltaTime), 10, []);
+		this.velocity = dir.mul(speed);
+		this.position = this.position.add(this.velocity.mul(deltaTime));
 	}
 
 	/** update position based on key input */
@@ -65,29 +63,33 @@ export class Player {
 		}
 		this.updateBasis();
 
-		this.velocity = this.velocity.mul(new Vec3(this.friction, 1, this.friction));
-
-		let dir = this.getInputDir(keys, true);
-		const speed = keys.has("shift") ? this.movementAccel * this.sprintMult : this.movementAccel;
-		let acceleration = dir.mul(speed);
-
 		this.grounded = this.checkGrounded(objects);
 		if (this.grounded) { // clamp vertical speed
 			this.velocity.y = Math.max(this.velocity.y, 0);
 		}
 
-		if (this.grounded && keys.has(" ")) { // apply jump accel only once
-			acceleration = acceleration.add(this.global_up.mul(this.jumpAccel));
+		// approach target velocity
+		let dir = this.getInputDir(keys, true);
+		const speed = keys.has("shift") ? this.walkSpeed * this.sprintMult : this.walkSpeed;
+		const target = dir.mul(speed);
+		const diff = target.sub(this.velocity);
+		const blend = 1 - Math.exp(-this.damping * deltaTime);
+		this.velocity.x += diff.x * blend;
+		this.velocity.z += diff.z * blend;
+
+		if (this.grounded && keys.has(" ")) { // jump impulse
+			this.velocity = this.velocity.add(this.global_up.mul(this.jumpSpeed));
 			keys.delete(" ");
 			this.grounded = false;
 		}
 
+		let movement = this.velocity.mul(deltaTime);
 		if (!this.grounded) { // falling
-			acceleration = acceleration.sub(this.global_up.mul(gravity));
+			movement = movement.sub(this.global_up.mul(0.5 * gravity * deltaTime * deltaTime));
+			this.velocity = this.velocity.sub(this.global_up.mul(gravity * deltaTime));
 		}
 
-		this.velocity = this.velocity.add(acceleration.mul(deltaTime));
-		this.position = this.applyCollisions(this.position.sub(this.global_up.mul(this.height)), this.velocity.mul(deltaTime), 10, objects).add(this.global_up.mul(this.height));
+		this.position = this.applyCollisions(this.position.sub(this.global_up.mul(this.height)), movement, 10, objects).add(this.global_up.mul(this.height));
 	}
 
 	/** update rotation based on cursor input */

@@ -166,7 +166,7 @@ export class Engine {
             if (t0 == 0) {
                 t0 = t;
             }
-            const dt = (t - t0) / 1000;
+            const dt = Math.min((t - t0) / 1000, 0.1);
             if (this.framerate == 0 || dt >= 1 / this.framerate - 0.001) {
             	t0 = t;
 				f++;
