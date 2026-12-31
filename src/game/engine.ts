@@ -145,7 +145,9 @@ export class Engine {
 			${(1/this.deltaAvg).toFixed(2)} fps, ${(this.deltaAvg * 1000.0).toFixed(2)} ms, ${this.mbMem.toFixed(2)} mb,\n\
 			${this.scene.objects.length}t/${this.scene.objects.filter(o => o.visible).length}v/${this.scene.objects.filter(o => o.collider && o.collidable).length}c obj, \
 			${this.scene.triggers.length}t/${this.scene.triggers.filter(t => t.enabled).length}e trg,\
-			${this.assets.size()} ast\
+			${this.assets.size()} ast,\
+			${this.scene.objects.map(o => o.visible ? o.mesh.size : 0).reduce((p, c) => p+c, 0)} vrt,\
+			${this.scene.objects.map(o => o.collidable ? o.collider?.triangles.length ?? 0 : 0).reduce((p, c) => p+c, 0)} ctri
 		`);
 		
 		this.profiler.stop("  update");

@@ -25,7 +25,7 @@ export class PierScene extends Scene {
 			shaders: ["post/psx_fog.frag.wgsl", "world/psx.frag.wgsl", "world/psx.vert.wgsl", "world/skybox.frag.wgsl", "world/psx_instanced.vert.wgsl"],
 			textures: ["materials/wood.jpg", "materials/snow.jpg", "materials/ground.jpg", "default.png", "colors/white.png", "materials/cracked.jpg", "materials/metal.jpg"],
 			meshes: ["pier/pier.obj", "pier/water.obj", "pier/ground.obj", "cube.obj", "pier/snow.obj", "pier/lantern_post.obj", "pier/lantern.obj", "pier/lantern_holder.obj", "pier/lantern_chain.obj", "pier/tree_stem.obj", "pier/tree_top.obj", "pier/tree_stem.obj", "pier/schilf.obj"],
-			colliders: ["pier/collider.obj"],
+			colliders: ["pier/pier_collider.obj", "pier/water_collider.obj", "pier/ground_collider.obj"],
 		};
 	}
 
@@ -37,7 +37,7 @@ export class PierScene extends Scene {
 		let pier = new Object();
 		pier.name = "pier";
 		pier.mesh = await assets.loadMesh("pier/pier.obj");
-		pier.collider = await assets.loadCollider("pier/collider.obj");
+		pier.collider = await assets.loadCollider("pier/pier_collider.obj");
 		pier.frag.textures = [await assets.loadTexture("materials/wood.jpg")];
 		pier.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
 		pier.vert.shader = await assets.loadShader("world/psx.vert.wgsl");
@@ -46,7 +46,7 @@ export class PierScene extends Scene {
 		let water = new Object();
 		water.name = "water";
 		water.mesh = await assets.loadMesh("pier/water.obj");
-		water.collider = await assets.loadCollider("pier/water.obj");
+		water.collider = await assets.loadCollider("pier/water_collider.obj");
 		water.frag.textures = [await assets.loadTexture("materials/snow.jpg")];
 		water.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
 		water.vert.shader = await assets.loadShader("world/psx.vert.wgsl");
@@ -55,7 +55,7 @@ export class PierScene extends Scene {
 		let ground = new Object();
 		ground.name = "ground";
 		ground.mesh = await assets.loadMesh("pier/ground.obj");
-		ground.collider = await assets.loadCollider("pier/ground.obj");
+		ground.collider = await assets.loadCollider("pier/ground_collider.obj");
 		ground.frag.textures = [await assets.loadTexture("materials/ground.jpg")];
 		ground.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
 		ground.vert.shader = await assets.loadShader("world/psx.vert.wgsl");
