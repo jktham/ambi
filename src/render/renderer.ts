@@ -105,10 +105,10 @@ export class Renderer {
         obj.update = true; // always need to update uniform buffers after this
 
         // pipeline, turns out we have to make one per object due to layout auto bindgroup constraints
-        const pipeline = this.resources.createObjectPipeline(obj.vert.shader, obj.frag.shader);
+        const pipeline = this.resources.createObjectPipeline(obj.name, obj.vert.shader, obj.frag.shader);
 
         // uniforms, uniform bindgroup
-        const [baseUniformBuffer, vertUniformBuffer, fragUniformBuffer, uniformBindgroup] = this.resources.createObjectUniformBuffers(obj.vert.uniforms, obj.frag.uniforms, pipeline);
+        const [baseUniformBuffer, vertUniformBuffer, fragUniformBuffer, uniformBindgroup] = this.resources.createObjectUniformBuffers(obj.name, obj.vert.uniforms, obj.frag.uniforms, pipeline);
 
         // vertex asset buffer
         if (!this.resources.vertexBuffers.has(obj.mesh.path)) {
@@ -205,7 +205,7 @@ export class Renderer {
             this.updateGlobalBuffers(scene, portalCamera, time, frame);
             this.drawObjects(scene, `portal_${i}`);
             this.updatePostBuffers(scene, portalCamera, time, frame);
-            this.drawPost();
+            this.drawPost(scene.post);
 
             // copy color buffer to portal framebuffer texture
             const encoder = this.device.createCommandEncoder({ label: `copy portal ${i}` });
@@ -227,7 +227,7 @@ export class Renderer {
         this.updateGlobalBuffers(scene, camera, time, frame);
         this.drawObjects(scene, "world");
         this.updatePostBuffers(scene, camera, time, frame);
-        this.drawPost();
+        this.drawPost(scene.post);
 
         if (scene.objects.flatMap(obj => obj.frag.textures.map(t => t.path)).includes("$framebuffer")) { // only copy if we intend to use it
             // copy color buffer to final framebuffer texture
@@ -282,19 +282,17 @@ export class Renderer {
             objectUniforms.model = model;
             objectUniforms.normal = model.inverse().transpose();
 
-            const baseUniformBuffer = this.resources.objectResources.get(obj.id)?.baseUniformBuffer;
-            const vertUniformBuffer = this.resources.objectResources.get(obj.id)?.vertUniformBuffer;
-            const fragUniformBuffer = this.resources.objectResources.get(obj.id)?.fragUniformBuffer;
-            if (!baseUniformBuffer || !vertUniformBuffer || !fragUniformBuffer) {
-                throw new Error(`missing uniform buffers ${obj.id}`);
+            const objRes = this.resources.objectResources.get(obj.id);
+            if (!objRes) {
+                throw new Error(`missing object resources ${obj.id} ${obj.name}`);
             }
 
-            this.device.queue.writeBuffer(baseUniformBuffer, 0, objectUniforms.update().buffer);
+            this.device.queue.writeBuffer(objRes.baseUniformBuffer, 0, objectUniforms.update().buffer);
             if (obj.vert.uniforms.size() > 0) {
-                this.device.queue.writeBuffer(vertUniformBuffer, 0, obj.vert.uniforms.update().buffer);
+                this.device.queue.writeBuffer(objRes.vertUniformBuffer, 0, obj.vert.uniforms.update().buffer);
             }
             if (obj.frag.uniforms.size() > 0) {
-                this.device.queue.writeBuffer(fragUniformBuffer, 0, obj.frag.uniforms.update().buffer);
+                this.device.queue.writeBuffer(objRes.fragUniformBuffer, 0, obj.frag.uniforms.update().buffer);
             }
         }
 
@@ -312,18 +310,14 @@ export class Renderer {
         baseUniforms.view = camera.view;
         baseUniforms.projection = camera.projection;
 
-
-        const baseUniformBuffer = this.resources.postResources?.baseUniformBuffer;
-        const fragUniformBuffer = this.resources.postResources?.postUniformBuffer;
-        if (!baseUniformBuffer || !fragUniformBuffer) {
-            throw new Error(`missing post uniform buffers`);
+        const postRes = this.resources.postResources;
+        if (!postRes) {
+            throw new Error(`missing post resources ${scene.post.shader.path}`);
         }
 
-        this.device.queue.writeBuffer(baseUniformBuffer, 0, baseUniforms.update().buffer);
-
-        let postUniforms = scene.post.uniforms;
-        if (postUniforms.size() > 0) {
-            this.device.queue.writeBuffer(fragUniformBuffer, 0, postUniforms.update().buffer);
+        this.device.queue.writeBuffer(postRes.baseUniformBuffer, 0, baseUniforms.update().buffer);
+        if (scene.post.uniforms.size() > 0) {
+            this.device.queue.writeBuffer(postRes.postUniformBuffer, 0, scene.post.uniforms.update().buffer);
         }
 
         this.profiler.stop("    bufferPost");
@@ -351,20 +345,21 @@ export class Renderer {
                 }
             }
 
-            const pipeline = this.resources.objectResources.get(obj.id)?.pipeline;
-            const vertexBuffer = this.resources.vertexBuffers.get(obj.mesh.path);
-            const uniformBindgroup = this.resources.objectResources.get(obj.id)?.uniformBindgroup;
-            const vertTextureBindgroup = this.resources.objectResources.get(obj.id)?.vertTextureBindgroup;
-            const fragTextureBindgroup = this.resources.objectResources.get(obj.id)?.fragTextureBindgroup;
-            if (!pipeline || !vertexBuffer || !uniformBindgroup || !vertTextureBindgroup || !fragTextureBindgroup) {
-                throw new Error(`missing object bindgroups ${obj.id}, ${obj.tags}, ${obj.mesh}, ${obj.vert.textures}, ${obj.frag.textures}`);
+            const objRes = this.resources.objectResources.get(obj.id);
+            if (!objRes) {
+                throw new Error(`missing object resources ${obj.id} ${obj.name}`);
             }
 
-            pass.setPipeline(pipeline);
+            const vertexBuffer = this.resources.vertexBuffers.get(obj.mesh.path);
+            if (!vertexBuffer) {
+                throw new Error(`missing vertex buffer ${obj.id} ${obj.name} ${obj.mesh.path}`);
+            }
+
+            pass.setPipeline(objRes.pipeline);
             pass.setVertexBuffer(LAYOUT.world.vertexBuffer.slot, vertexBuffer);
-            pass.setBindGroup(LAYOUT.world.uniforms.group, uniformBindgroup);
-            pass.setBindGroup(LAYOUT.world.vertTextures.group, vertTextureBindgroup);
-            pass.setBindGroup(LAYOUT.world.fragTextures.group, fragTextureBindgroup);
+            pass.setBindGroup(LAYOUT.world.uniforms.group, objRes.uniformBindgroup);
+            pass.setBindGroup(LAYOUT.world.vertTextures.group, objRes.vertTextureBindgroup);
+            pass.setBindGroup(LAYOUT.world.fragTextures.group, objRes.fragTextureBindgroup);
             pass.draw(vertexBuffer.size / 4 / MESH_STRIDE, obj.vert.uniforms.instanceCount || 1);
         }
         pass.end();
@@ -373,25 +368,22 @@ export class Renderer {
         this.profiler.stop("    drawObjects");
     }
 
-    private drawPost() {
+    private drawPost(post: PostShaderStage) {
         this.profiler.start("    drawPost");
 
         (this.resources.postRenderPassDescriptor.colorAttachments as GPURenderPassColorAttachment[])[0].view = this.context.getCurrentTexture().createView();
         const postEncoder = this.device.createCommandEncoder({ label: "post render encoder" });
         const postPass = postEncoder.beginRenderPass(this.resources.postRenderPassDescriptor);
 
-        const pipeline = this.resources.postResources?.pipeline;
-        const uniformBindgroup = this.resources.postResources?.uniformBindgroup;
-        const textureBindgroup = this.resources.postResources?.textureBindgroup;
-        const framebufferBindgroup = this.resources.postResources?.framebufferBindgroup;
-        if (!pipeline || !uniformBindgroup || !textureBindgroup || !framebufferBindgroup) {
-            throw new Error(`missing post bindgroups`);
+        const postRes = this.resources.postResources;
+        if (!postRes) {
+            throw new Error(`missing post resources ${post.shader.path}`);
         }
         
-        postPass.setPipeline(pipeline);
-        postPass.setBindGroup(LAYOUT.post.uniforms.group, uniformBindgroup);
-        postPass.setBindGroup(LAYOUT.post.textures.group, textureBindgroup);
-        postPass.setBindGroup(LAYOUT.post.framebuffers.group, framebufferBindgroup);
+        postPass.setPipeline(postRes.pipeline);
+        postPass.setBindGroup(LAYOUT.post.uniforms.group, postRes.uniformBindgroup);
+        postPass.setBindGroup(LAYOUT.post.textures.group, postRes.textureBindgroup);
+        postPass.setBindGroup(LAYOUT.post.framebuffers.group, postRes.framebufferBindgroup);
         postPass.draw(6); // screenquad
         postPass.end();
         this.device.queue.submit([postEncoder.finish()]);

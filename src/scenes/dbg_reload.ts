@@ -5,6 +5,7 @@ import { Mat4, Vec2, Vec3, Vec4 } from "../lib/vec";
 import type { Player } from "../game/player";
 import type { Assets, MeshPath, ShaderPath, TexturePath } from "../assets/assets";
 import { generateTextMesh } from "../assets/generate";
+import { engine } from "../main";
 
 export class DebugReloadScene extends Scene {
 	phong = new PhongUniforms();
@@ -41,6 +42,8 @@ export class DebugReloadScene extends Scene {
 		obj.mesh = generateTextMesh(":text1.obj", await assets.loadFont("noto_outline.fnt"), "[E] to cycle assets", 0.5, "center");
 		obj.frag.textures = [await assets.loadTexture("fonts/noto_outline.png")];
 		this.objects.push(obj);
+
+		assets.meshes.set(obj.mesh.path, obj.mesh);
 
 		obj = new Object();
 		obj.name = "cube_reload";
@@ -99,6 +102,7 @@ export class DebugReloadScene extends Scene {
 				obj.reload = true;
 			}
 
+			engine.gui.reloadParamsList(this);
 			keys.delete("e");
 		}
 	}

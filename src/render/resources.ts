@@ -269,7 +269,7 @@ export class Resources {
         return globalUniformBuffer;
     }
 
-    createObjectPipeline(vertShader: Shader, fragShader: Shader): GPURenderPipeline {
+    createObjectPipeline(name: string, vertShader: Shader, fragShader: Shader): GPURenderPipeline {
         if (vertShader.stage != "vert") {
             throw new Error(`shader ${vertShader.path} is not a vert shader`);
         }
@@ -287,7 +287,7 @@ export class Resources {
         });
 
         const pipeline = this.device.createRenderPipeline({
-            label: `world render pipeline: ${vertShader}/${fragShader}`,
+            label: `world render pipeline: ${name}, ${vertShader}/${fragShader}`,
             layout: "auto",
             vertex: {
                 module: vertexShader,
@@ -343,7 +343,7 @@ export class Resources {
     }
 
     /** create object uniforms and bindgroup at group 0 */
-    createObjectUniformBuffers(vertUniforms: Uniforms, fragUniforms: Uniforms, pipeline: GPURenderPipeline): [GPUBuffer, GPUBuffer, GPUBuffer, GPUBindGroup] {
+    createObjectUniformBuffers(name: string, vertUniforms: Uniforms, fragUniforms: Uniforms, pipeline: GPURenderPipeline): [GPUBuffer, GPUBuffer, GPUBuffer, GPUBindGroup] {
         const globalUniformBuffer = this.globalUniformBuffer;
         if (!globalUniformBuffer) {
             throw new Error(`missing global uniform buffer`);
@@ -351,14 +351,14 @@ export class Resources {
 
         const objectUniformLength = new ObjectUniforms().size();
         const objectUniformBuffer = this.device.createBuffer({
-            label: `object base uniform buffer: ${vertUniforms.name}/${fragUniforms.name}`,
+            label: `object base uniform buffer: ${name}, ${vertUniforms.name}/${fragUniforms.name}`,
             size: objectUniformLength * 4,
             usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
         });
 
         const vertUniformLength = vertUniforms.size();
         const vertUniformBuffer = this.device.createBuffer({
-            label: `vert uniform buffer: ${vertUniforms.name}`,
+            label: `vert uniform buffer: ${name}, ${vertUniforms.name}`,
             size: vertUniformLength * 4,
             usage: ((vertUniforms.useStorageBuffer === true) ? GPUBufferUsage.STORAGE : GPUBufferUsage.UNIFORM) | GPUBufferUsage.COPY_DST,
         });
@@ -368,7 +368,7 @@ export class Resources {
 
         const fragUniformLength = fragUniforms.size();
         const fragUniformBuffer = this.device.createBuffer({
-            label: `frag uniform buffer: ${fragUniforms.name}`,
+            label: `frag uniform buffer: ${name}, ${fragUniforms.name}`,
             size: fragUniformLength * 4,
             usage: ((fragUniforms.useStorageBuffer === true) ? GPUBufferUsage.STORAGE : GPUBufferUsage.UNIFORM) | GPUBufferUsage.COPY_DST,
         });
@@ -387,7 +387,7 @@ export class Resources {
         }
 
         const uniformBindgroup = this.device.createBindGroup({
-            label: `uniform bindgroup: ${vertUniforms.name}/${fragUniforms.name}`,
+            label: `uniform bindgroup: ${name}, ${vertUniforms.name}/${fragUniforms.name}`,
             layout: pipeline.getBindGroupLayout(LAYOUT.world.uniforms.group),
             entries: uniformBindings,
         });

@@ -264,7 +264,7 @@ export class Gui {
 
 		this.paramsTargetSelect.options.add(new Option(`scene`));
 		for (let obj of scene.objects) {
-			this.paramsTargetSelect.options.add(new Option(`object ${obj.id}`));
+			this.paramsTargetSelect.options.add(new Option(`object ${obj.id} ${obj.name}`));
 		}
 		this.reloadParamsList(scene);
 	}
