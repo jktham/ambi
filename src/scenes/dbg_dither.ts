@@ -31,6 +31,7 @@ export class DebugDitherScene extends Scene {
 	
 	async init(assets: Assets) {
 		let obj = new Object();
+		obj.name = "monke_left";
 		obj.model = Mat4.transform(new Vec3(-3, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("monke.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -41,6 +42,7 @@ export class DebugDitherScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "monke_center";
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("monke.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -51,6 +53,7 @@ export class DebugDitherScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "monke_right";
 		obj.model = Mat4.transform(new Vec3(3, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("monke.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -61,6 +64,7 @@ export class DebugDitherScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "skybox";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 20);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -70,6 +74,7 @@ export class DebugDitherScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "floor";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 10);
 		obj.mesh = await assets.loadMesh("quad.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];

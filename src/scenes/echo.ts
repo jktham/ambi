@@ -32,12 +32,14 @@ export class EchoScene extends Scene {
 
 	async init(assets: Assets) {
 		let obj = new Object();
+		obj.name = "text_hint";
 		obj.model = Mat4.transform(new Vec3(0, 2, -2), new Vec3(), 1.0);
 		obj.mesh = generateTextMesh(":text1.obj", await assets.loadFont("noto_outline.fnt"), "[E] to fire pulse", 0.5, "center");
 		obj.frag.textures = [await assets.loadTexture("fonts/noto_outline.png")];
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "floor";
 		obj.mesh = await assets.loadMesh("quad.obj");
 		obj.model = Mat4.transform(new Vec3(), new Vec3(), 20);
 		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
@@ -45,6 +47,7 @@ export class EchoScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "monke_instanced";
 		obj.mesh = await assets.loadMesh("monke.obj");
 		obj.vert.shader = await assets.loadShader("world/instanced.vert.wgsl");
 		obj.vert.uniforms = new InstancedUniforms();
@@ -63,7 +66,7 @@ export class EchoScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
-		obj.tags = ["pulse_source"];
+		obj.name = "pulse_source";
 		obj.mesh = await assets.loadMesh("uvsphere.obj");
 		obj.frag.textures = [await assets.loadTexture("colors/white.png")];
 		obj.model = Mat4.transform(new Vec3(0, 10, 0), new Vec3(), 1);

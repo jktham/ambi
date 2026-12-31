@@ -19,6 +19,7 @@ export class DebugPixelScene extends Scene {
 	
 	async init(assets: Assets) {
 		let obj = new Object();
+		obj.name = "quad";
 		obj.model = Mat4.transform(new Vec3(0, 0, -1), new Vec3(Math.PI/2.0, 0, 0), 2);
 		obj.mesh = await assets.loadMesh("quad.obj");
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);

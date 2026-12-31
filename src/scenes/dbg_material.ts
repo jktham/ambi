@@ -22,6 +22,7 @@ export class DebugMaterialScene extends Scene {
 	
 	async init(assets: Assets) {
 		let obj = new Object();
+		obj.name = "test_mat_blue_normal";
 		obj.tags = ["circleLight"];
 		obj.model = Mat4.transform(new Vec3(-4.5, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("test_mat.obj");
@@ -37,6 +38,7 @@ export class DebugMaterialScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "test_mat_brick_normal";
 		obj.tags = ["circleLight"];
 		obj.model = Mat4.transform(new Vec3(-1.5, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("test_mat.obj");
@@ -54,6 +56,7 @@ export class DebugMaterialScene extends Scene {
 		let material = await assets.loadMaterial("test_mat.mtl");
 
 		obj = new Object();
+		obj.name = "test_mat_material";
 		obj.tags = ["circleLight"];
 		obj.model = Mat4.transform(new Vec3(1.5, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("test_mat.obj");
@@ -69,6 +72,7 @@ export class DebugMaterialScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "test_mat_house";
 		obj.tags = ["circleLight"];
 		obj.model = Mat4.transform(new Vec3(4.5, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("test_mat.obj");
@@ -85,6 +89,7 @@ export class DebugMaterialScene extends Scene {
 
 
 		obj = new Object();
+		obj.name = "skybox";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 20);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -94,6 +99,7 @@ export class DebugMaterialScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "floor";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 10);
 		obj.mesh = await assets.loadMesh("quad.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];

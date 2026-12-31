@@ -60,6 +60,7 @@ export class DebugDynamicScene extends Scene {
 		assets.textures.set(dynTexture.path, dynTexture);
 
 		let obj = new Object();
+		obj.name = "quad_static";
 		obj.model = Mat4.transform(new Vec3(-3, 0, -5), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("quad_v.obj");
 		obj.collider = await assets.loadCollider("quad_v.obj");
@@ -69,6 +70,7 @@ export class DebugDynamicScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "quad_dynamic";
 		obj.model = Mat4.transform(new Vec3(0, 0, -5), new Vec3(), 1);
 		obj.mesh = dynMesh;
 		obj.collider = dynCollider;
@@ -78,6 +80,7 @@ export class DebugDynamicScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "quad_dynamic_loaded";
 		obj.model = Mat4.transform(new Vec3(3, 0, -5), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh(":dynMesh");
 		obj.collider = await assets.loadCollider(":dynCollider");
@@ -88,6 +91,7 @@ export class DebugDynamicScene extends Scene {
 		
 		
 		obj = new Object();
+		obj.name = "skybox";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 20);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -97,6 +101,7 @@ export class DebugDynamicScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "floor";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 10);
 		obj.mesh = await assets.loadMesh("quad.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];

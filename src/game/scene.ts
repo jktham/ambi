@@ -79,9 +79,9 @@ export class Scene {
         player.rotate(cursorChange);
 	}
 
-	/** get first object with tag */
-	getObject(tag: string): Object | undefined {
-		let found = this.objects.find((obj) => obj.tags.includes(tag));
+	/** get first object with name */
+	getObject(name: string): Object | undefined {
+		let found = this.objects.find((obj) => obj.name == name);
 		return found;
 	}
 

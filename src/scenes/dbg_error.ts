@@ -26,6 +26,7 @@ export class DebugErrorScene extends Scene {
 	
 	async init(assets: Assets) {
 		let obj = new Object();
+		obj.name = "cube_err_intercept";
 		obj.model = Mat4.transform(new Vec3(-9, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("$framebuffer" as any)]; // unintercepted
@@ -34,6 +35,7 @@ export class DebugErrorScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "cube_err_texture";
 		obj.model = Mat4.transform(new Vec3(-6, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("err_texture.png")]; // does not exist
@@ -42,6 +44,7 @@ export class DebugErrorScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "cube_err_mesh";
 		obj.model = Mat4.transform(new Vec3(-3, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("err_mesh.obj"); // does not exist
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -50,6 +53,7 @@ export class DebugErrorScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "cube_err_dynamic";
 		obj.model = Mat4.transform(new Vec3(-3, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh(":err_dynamic" as any); // does not exist
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -58,6 +62,7 @@ export class DebugErrorScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "cube_center";
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -66,6 +71,7 @@ export class DebugErrorScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "cube_right";
 		obj.model = Mat4.transform(new Vec3(3, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -74,6 +80,7 @@ export class DebugErrorScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "cube_err_collider";
 		obj.model = Mat4.transform(new Vec3(6, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.collider = await assets.loadCollider("err_collider.obj"); // does not exist
@@ -83,6 +90,7 @@ export class DebugErrorScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "cube_err_shader";
 		obj.model = Mat4.transform(new Vec3(9, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -92,6 +100,7 @@ export class DebugErrorScene extends Scene {
 
 
 		obj = new Object();
+		obj.name = "skybox";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 20);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -101,6 +110,7 @@ export class DebugErrorScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "floor";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 10);
 		obj.mesh = await assets.loadMesh("quad.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];

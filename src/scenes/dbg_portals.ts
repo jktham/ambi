@@ -43,6 +43,7 @@ export class DebugPortalsScene extends Scene {
 
 	async init(assets: Assets) {
 		let obj = new Object();
+		obj.name = "portal_a";
 		obj.model = Mat4.transform(new Vec3(-10, 2, 0), new Vec3(), new Vec3(3, 2, 1));
 		obj.mesh = await assets.loadMesh("quad_v.obj");
 		obj.frag.textures = [await assets.loadTexture("$portal_0")];
@@ -64,6 +65,7 @@ export class DebugPortalsScene extends Scene {
 		this.triggers.push(trg);
 
 		obj = new Object();
+		obj.name = "portal_b";
 		obj.model = Mat4.transform(new Vec3(10, 2, 0), new Vec3(), new Vec3(3, 2, 1));
 		obj.mesh = await assets.loadMesh("quad_v.obj");
 		obj.frag.textures = [await assets.loadTexture("$portal_1")];
@@ -85,6 +87,7 @@ export class DebugPortalsScene extends Scene {
 		this.triggers.push(trg);
 
 		obj = new Object();
+		obj.name = "quad_rotate";
 		obj.tags = ["rotate"];
 		obj.model = Mat4.transform(new Vec3(0, 1, 0), new Vec3(rad(45), 0, 0), new Vec3(1, 1, 1));
 		obj.mesh = await assets.loadMesh("quad_v.obj");
@@ -108,6 +111,7 @@ export class DebugPortalsScene extends Scene {
 
 
 		obj = new Object();
+		obj.name = "monke_red";
 		obj.tags = ["check_backside"];
 		obj.model = Mat4.transform(new Vec3(-10, 2, -5), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("monke.obj");
@@ -123,6 +127,7 @@ export class DebugPortalsScene extends Scene {
 			if (Math.abs(offset.z) < 2) offset.z = 2 * Math.sign(offset.z); // prevent intersecting portal
 
 			obj = new Object();
+			obj.name = `cube_red_${i}`;
 			obj.tags = ["check_backside"];
 			obj.model = Mat4.transform(offset, new Vec3(), rnd(0.2, 0.6));
 			obj.mesh = await assets.loadMesh("cube.obj");
@@ -135,6 +140,7 @@ export class DebugPortalsScene extends Scene {
 		}
 
 		obj = new Object();
+		obj.name = "monke_blue";
 		obj.tags = ["check_backside"];
 		obj.model = Mat4.transform(new Vec3(10, 2, -5), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("monke.obj");
@@ -150,6 +156,7 @@ export class DebugPortalsScene extends Scene {
 			if (Math.abs(offset.z) < 2) offset.z = 2 * Math.sign(offset.z); // prevent intersecting portal
 
 			obj = new Object();
+			obj.name = `cube_blue_${i}`;
 			obj.tags = ["check_backside"];
 			obj.model = Mat4.transform(offset, new Vec3(), rnd(0.2, 0.6));
 			obj.mesh = await assets.loadMesh("cube.obj");
@@ -163,6 +170,7 @@ export class DebugPortalsScene extends Scene {
 
 
 		obj = new Object();
+		obj.name = "floor_red";
 		obj.model = Mat4.transform(new Vec3(-10, 0, 0), new Vec3(), 10);
 		obj.mesh = await assets.loadMesh("quad.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -174,6 +182,7 @@ export class DebugPortalsScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "floor_blue";
 		obj.model = Mat4.transform(new Vec3(10, 0, 0), new Vec3(), 10);
 		obj.mesh = await assets.loadMesh("quad.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -186,6 +195,7 @@ export class DebugPortalsScene extends Scene {
 
 
 		obj = new Object();
+		obj.name = "skybox";
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(), 200);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];

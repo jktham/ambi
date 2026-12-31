@@ -14,7 +14,9 @@ export function resetIdCounter() {
 export class Object {
     /** unique u32 id */
     id: oid;
-    /** list of non-unique tags, used for querying */
+    /** unique name for debugging */
+    name: string = "";
+    /** list of non-unique tags for querying */
     tags: string[] = [];
     /** set false to skip draw call */
     visible: boolean = true;

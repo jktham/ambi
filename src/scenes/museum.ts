@@ -112,6 +112,7 @@ export class MuseumScene extends Scene {
 
 		for (let i=0; i<7; i++) {
 			let obj = new Object();
+			obj.name = `monke_lod${i}`;
 			obj.tags = [`lod${i}`, "lookatplayersmooth"];
 			obj.model = Mat4.transform(new Vec3(0, 5, 0), new Vec3(0, 0, 0), 3);
 			obj.mesh = await assets.loadMesh(`museum/monke_lod${i}.obj`);
@@ -124,6 +125,7 @@ export class MuseumScene extends Scene {
 
 		for (let i=0; i<12; i++) {
 			let obj = new Object();
+			obj.name = `monke_explode_${i}`;
 			obj.tags = ["rotate", "explode"];
 			obj.model = Mat4.transform(rndvec3(new Vec3(-16, 1, -16), new Vec3(16, 18, 16)), rndvec3().mul(Math.PI), rnd(0.4, 0.8));
 			obj.mesh = await assets.loadMesh(`monke.obj`);
@@ -142,6 +144,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(...o);
 
 		let obj = new Object();
+		obj.name = "tree";
 		obj.model = Mat4.transform(new Vec3(0, 1, 0), new Vec3(0, 0, 0), 0.9);
 		obj.mesh = await assets.loadMesh("museum/tree.obj");
 		obj.z_sort = true;
@@ -153,6 +156,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
+		obj.name = "orbs_center";
 		obj.model = Mat4.transform(new Vec3(0, 4, 0), new Vec3(0, 0, 0), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.z = 0.001;
@@ -176,6 +180,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
+		obj.name = "orbs_west";
 		obj.model = Mat4.transform(new Vec3(-10, 2, 0), new Vec3(0, rad(-90), 0), 1);
 		obj.mesh = await assets.loadMesh("quad_v.obj");
 		obj.z_sort = true;
@@ -199,6 +204,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
+		obj.name = "orbs_east";
 		obj.model = Mat4.transform(new Vec3(10, 2, 0), new Vec3(0, rad(90), 0), 1);
 		obj.mesh = await assets.loadMesh("quad_v.obj");
 		obj.z_sort = true;
@@ -222,6 +228,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
+		obj.name = "orbs_north";
 		obj.model = Mat4.transform(new Vec3(0, 2, -10), new Vec3(0, rad(180), 0), 1);
 		obj.mesh = await assets.loadMesh("quad_v.obj");
 		obj.z_sort = true;
@@ -245,6 +252,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
+		obj.name = "orbs_south";
 		obj.model = Mat4.transform(new Vec3(0, 2, 10), new Vec3(0, rad(0), 0), 1);
 		obj.mesh = await assets.loadMesh("quad_v.obj");
 		obj.z_sort = true;
@@ -274,6 +282,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(...o);
 
 		obj = new Object();
+		obj.name = "trans_cube_center";
 		obj.model = Mat4.transform(new Vec3(0, 2, 0), new Vec3(0, 0, 0), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.color = new Vec4(0, 0.2, 1, 0.4);
@@ -286,6 +295,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 		
 		obj = new Object();
+		obj.name = "trans_cube_east";
 		obj.model = Mat4.transform(new Vec3(10, 2, 0), new Vec3(0, 0, 0), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.color = new Vec4(1, 0, 0.86, 0.0001);
@@ -298,6 +308,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 		
 		obj = new Object();
+		obj.name = "trans_cube_west";
 		obj.model = Mat4.transform(new Vec3(-10, 2, 0), new Vec3(0, 0, 0), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.color = new Vec4(0, 0, 1, 1);
@@ -310,6 +321,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 		
 		obj = new Object();
+		obj.name = "trans_cube_south";
 		obj.model = Mat4.transform(new Vec3(0, 2, 10), new Vec3(0, 0, 0), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.color = new Vec4(0, 0, 0, 0.1);
@@ -322,6 +334,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 		
 		obj = new Object();
+		obj.name = "wireframe_cube_north";
 		obj.model = Mat4.transform(new Vec3(0, 2, -10), new Vec3(0, 0, 0), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.color = new Vec4(0, 0, 0, 1);
@@ -340,6 +353,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(...o);
 
 		obj = new Object();
+		obj.name = "rayspheres_cube";
 		obj.tags = ["spheres"];
 		obj.model = Mat4.transform(new Vec3(0, 5, 0), new Vec3(0, 0, 0), new Vec3(4, 4, 4));
 		obj.mesh = await assets.loadMesh("cube.obj");
@@ -371,6 +385,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(...o);
 
 		obj = new Object();
+		obj.name = "sky_orb";
 		obj.tags = ["pulse"];
 		obj.model = Mat4.transform(new Vec3(0, 10, 0), new Vec3(0, 0, 0), 7);
 		obj.mesh = await assets.loadMesh("uvsphere.obj");
@@ -384,6 +399,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(...o);
 
 		obj = new Object();
+		obj.name = "rainbow_cube_frame";
 		obj.model = Mat4.transform(new Vec3(0, 12, 0), new Vec3(rad(35.26), 0, rad(45)), 4);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.color = new Vec4(0, 0, 0, 1);
@@ -396,6 +412,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
+		obj.name = "rainbow_monke";
 		obj.model = Mat4.transform(new Vec3(0, 12, 0), rndvec3().mul(Math.PI), 2);
 		obj.mesh = await assets.loadMesh("monke.obj");
 		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
@@ -405,6 +422,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
+		obj.name = "pedestal_nw";
 		obj.model = Mat4.transform(new Vec3(-10, 2, -10), new Vec3(0, 0, 0), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.color = new Vec4(0, 0, 0, 1);
@@ -417,6 +435,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
+		obj.name = "rainbow_cube";
 		obj.model = Mat4.transform(new Vec3(-10, 2, -10), rndvec3().mul(Math.PI), 0.3);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
@@ -426,6 +445,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
+		obj.name = "pedestal_ne";
 		obj.model = Mat4.transform(new Vec3(10, 2, -10), new Vec3(0, 0, 0), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.color = new Vec4(0, 0, 0, 1);
@@ -438,6 +458,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
+		obj.name = "rainbow_torus";
 		obj.model = Mat4.transform(new Vec3(10, 2, -10), rndvec3().mul(Math.PI), 0.5);
 		obj.mesh = await assets.loadMesh("torus.obj");
 		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
@@ -447,6 +468,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
+		obj.name = "pedestal_sw";
 		obj.model = Mat4.transform(new Vec3(-10, 2, 10), new Vec3(0, 0, 0), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.color = new Vec4(0, 0, 0, 1);
@@ -459,6 +481,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
+		obj.name = "rainbow_icosphere";
 		obj.model = Mat4.transform(new Vec3(-10, 2, 10), rndvec3().mul(Math.PI), 0.4);
 		obj.mesh = await assets.loadMesh("icosphere.obj");
 		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
@@ -468,6 +491,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
+		obj.name = "pedestal_se";
 		obj.model = Mat4.transform(new Vec3(10, 2, 10), new Vec3(0, 0, 0), 1);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.color = new Vec4(0, 0, 0, 1);
@@ -480,6 +504,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
+		obj.name = "rainbow_quad";
 		obj.model = Mat4.transform(new Vec3(10, 2, 10), rndvec3().mul(Math.PI), 0.5);
 		obj.mesh = await assets.loadMesh("quad.obj");
 		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
@@ -495,6 +520,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(...o);
 
 		obj = new Object();
+		obj.name = "wave_plane";
 		obj.model = Mat4.transform(new Vec3(0, 0.01, 0), new Vec3(), 10.0);
 		obj.mesh = await assets.loadMesh("grid.obj");
 		obj.frag.textures = [await assets.loadTexture("materials/brick.jpg")];
@@ -515,6 +541,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(...o);
 
 		obj = new Object();
+		obj.name = "error";
 		obj.tags = ["lookatplayer", "scalewithplayer"]
 		obj.model = Mat4.transform(new Vec3(0, 1.95, 0), new Vec3(), 1.0);
 		obj.mesh = await assets.loadMesh("error.obj");
@@ -533,6 +560,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(...o);
 
 		obj = new Object();
+		obj.name = "framebuffer_cube";
 		obj.model = Mat4.transform(new Vec3(0, 2, 0), new Vec3(), new Vec3(16/9, 1, 16/9));
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("$framebuffer")];
@@ -545,6 +573,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(...o);
 
 		obj = new Object();
+		obj.name = "floor_blue";
 		obj.model = Mat4.transform(new Vec3(0, 0.01, 4), new Vec3(0, 0, 0), new Vec3(8, 1, 4));
 		obj.mesh = await assets.loadMesh("quad.obj");
 		obj.frag.textures = [await assets.loadTexture("colors/white.png")];
@@ -553,6 +582,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
+		obj.name = "floor_orange";
 		obj.model = Mat4.transform(new Vec3(0, 0.01, -4), new Vec3(0, 0, 0), new Vec3(8, 1, 4));
 		obj.mesh = await assets.loadMesh("quad.obj");
 		obj.frag.textures = [await assets.loadTexture("colors/white.png")];
@@ -561,6 +591,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
+		obj.name = "portal_frame";
 		obj.model = Mat4.transform(new Vec3(0, -0.01, 0), new Vec3(0, rad(0), 0), 1);
 		obj.mesh = await assets.loadMesh("museum/portal_frame.obj");
 		obj.collider = await assets.loadCollider("museum/portal_frame.obj");
@@ -571,6 +602,7 @@ export class MuseumScene extends Scene {
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
+		obj.name = "portal";
 		obj.model = Mat4.transform(new Vec3(0, 2-0.01, 0), new Vec3(0, rad(0), 0), new Vec3(1, 2, 1));
 		obj.mesh = await assets.loadMesh("quad_v.obj");
 		obj.frag.textures = [await assets.loadTexture("$portal_0")];
@@ -599,6 +631,7 @@ export class MuseumScene extends Scene {
 
 		// outer rooms
 		obj = new Object();
+		obj.name = "outer_rooms";
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(0, 0, 0), 1);
 		obj.mesh = await assets.loadMesh("museum/room.obj");
 		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
@@ -619,6 +652,7 @@ export class MuseumScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "outer_room_walls";
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(0, 0, 0), 1);
 		obj.mesh = await assets.loadMesh("quad_v.obj");
 		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
@@ -829,6 +863,7 @@ export class MuseumScene extends Scene {
 		let objects: Object[] = [];
 
 		let obj = new Object();
+		obj.name = "room";
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(0, 0, 0), 1);
 		obj.mesh = await assets.loadMesh("museum/room.obj");
 		obj.collider = await assets.loadCollider("museum/room.obj");
@@ -853,6 +888,7 @@ export class MuseumScene extends Scene {
 		];
 		for (let i=0; i<4; i++) {
 			let obj = new Object();
+			obj.name = `tunnel_${i}`;
 			obj.model = Mat4.transform(positions[i], rotations[i], 1);
 			obj.mesh = await assets.loadMesh("museum/tunnel.obj");
 			obj.collider = await assets.loadCollider("museum/tunnel.obj");
@@ -872,6 +908,7 @@ export class MuseumScene extends Scene {
 		];
 		for (let i=0; i<4; i++) {
 			let obj = new Object();
+			obj.name = `pillar_${i}`;
 			obj.model = Mat4.translate(positions[i]);
 			obj.mesh = await assets.loadMesh("museum/pillar.obj");
 			obj.collider = await assets.loadCollider("museum/pillar.obj");
@@ -909,6 +946,7 @@ export class MuseumScene extends Scene {
 				}
 
 				let obj = new Object();
+				obj.name = `door_${scenes[i][j]}`;
 				obj.model = Mat4.transform(positions[i][j], rotations[i], 1);
 				obj.mesh = await assets.loadMesh("museum/portal_h.obj");
 				obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
@@ -917,6 +955,7 @@ export class MuseumScene extends Scene {
 				objects.push(obj);
 
 				obj = new Object();
+				obj.name = `door_frame_${scenes[i][j]}`;
 				obj.model = Mat4.transform(positions[i][j], rotations[i], 1);
 				obj.mesh = await assets.loadMesh("museum/portal_frame.obj");
 				obj.collider = await assets.loadCollider("museum/portal_frame.obj");
@@ -932,6 +971,7 @@ export class MuseumScene extends Scene {
 				let text = generateTextMesh(`:text_${scenes[i][j]}.obj`, font, `${scenes[i][j]}`, scale, "center");
 
 				obj = new Object();
+				obj.name = `door_text_${scenes[i][j]}`;
 				obj.model = Mat4.transform(positions[i][j], rotations[i], 1).mul(Mat4.translate(new Vec3(0, 3.75, 0.25)));
 				obj.mesh = text;
 				obj.frag.textures[0] = await assets.loadTexture("fonts/noto_outline.png");
@@ -1013,6 +1053,7 @@ export class MuseumScene extends Scene {
 		
 		for (let [texture, models] of instances) {
 			let obj = new Object();
+			obj.name = `windows_${texture}`;
 			obj.mesh = await assets.loadMesh("museum/portal_h.obj");
 			obj.frag.textures[0] = await assets.loadTexture(texture);
 			obj.frag.shader = await assets.loadShader("world/skybox.frag.wgsl");
@@ -1025,6 +1066,7 @@ export class MuseumScene extends Scene {
 			objects.push(obj);
 
 			obj = new Object();
+			obj.name = `window_frames_${texture}`;
 			obj.mesh = await assets.loadMesh("museum/portal_frame.obj");
 			obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
 			obj.mask = 2;

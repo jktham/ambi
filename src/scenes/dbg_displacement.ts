@@ -24,6 +24,7 @@ export class DebugDisplacementScene extends Scene {
         let material = await assets.loadMaterial("test_mat.mtl");
 
         let obj = new Object();
+        obj.name = "grid_flat";
         obj.tags = ["circleLight"];
         obj.model = Mat4.transform(new Vec3(-6, -3, 0), new Vec3(), 2);
         obj.mesh = await assets.loadMesh("grid400.obj");
@@ -44,6 +45,7 @@ export class DebugDisplacementScene extends Scene {
         this.objects.push(obj);
 
         obj = new Object();
+        obj.name = "grid_brick";
         obj.tags = ["circleLight"];
         obj.model = Mat4.transform(new Vec3(0, -3, 0), new Vec3(), 2);
         obj.mesh = await assets.loadMesh("grid400.obj");
@@ -64,6 +66,7 @@ export class DebugDisplacementScene extends Scene {
         this.objects.push(obj);
 
         obj = new Object();
+        obj.name = "sphere_brick";
         obj.tags = ["circleLight"];
         obj.model = Mat4.transform(new Vec3(6, -3, 0), new Vec3(), 1);
         obj.mesh = await assets.loadMesh("uvsphere400.obj");
@@ -86,6 +89,7 @@ export class DebugDisplacementScene extends Scene {
 
 
         obj = new Object();
+        obj.name = "skybox";
         obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 20);
         obj.mesh = await assets.loadMesh("cube.obj");
         obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -95,6 +99,7 @@ export class DebugDisplacementScene extends Scene {
         this.objects.push(obj);
 
         obj = new Object();
+        obj.name = "floor";
         obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 10);
         obj.mesh = await assets.loadMesh("quad.obj");
         obj.frag.textures = [await assets.loadTexture("default.png")];

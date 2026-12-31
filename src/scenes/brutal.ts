@@ -49,6 +49,7 @@ export class BrutalScene extends Scene {
 				if (!tile) continue;
 
 				let colliderObj = new Object();
+				colliderObj.name = `tile_collider_${i}_${j}`;
 				colliderObj.visible = false;
 				colliderObj.model = Mat4.transform(new Vec3(i - Math.floor(size/2), 0.0, j - Math.floor(size/2)).mul(scale), new Vec3(0, tile.rotation*Math.PI/2.0, 0), scale / 10.0);
 				colliderObj.collider = await assets.loadCollider(tile.mesh);
@@ -65,6 +66,7 @@ export class BrutalScene extends Scene {
 			u.instanceCount = models.length;
 
 			let tileObj = new Object();
+			tileObj.name = `tiles_${mesh}`;
 			tileObj.mesh = await assets.loadMesh(mesh);
 			tileObj.frag.textures = [await assets.loadTexture("materials/concrete.jpg")];
 			tileObj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
@@ -75,6 +77,7 @@ export class BrutalScene extends Scene {
 		}
 
 		let sun = new Object();
+		sun.name = "sun";
 		sun.model = Mat4.transform(this.phong.light.pos, new Vec3(), 20.0);
 		sun.mesh = await assets.loadMesh("uvsphere.obj");
 		sun.frag.textures = [await assets.loadTexture("colors/white.png")];

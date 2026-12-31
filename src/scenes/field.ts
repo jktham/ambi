@@ -58,6 +58,7 @@ export class FieldScene extends Scene {
 	async init(assets: Assets) {
 		for (let chunkOffset of [new Vec2(-1, -1), new Vec2(-1, 1), new Vec2(1, -1), new Vec2(1, 1)]) {
 			let ground = new Object();;
+			ground.name = `ground_${chunkOffset.x}_${chunkOffset.y}`;
 			ground.mesh = await assets.loadMesh("field/ground.obj");
 			ground.collider = await assets.loadCollider("quad.obj");
 			ground.frag.textures = [await assets.loadTexture("materials/ground.jpg")];
@@ -72,6 +73,7 @@ export class FieldScene extends Scene {
 		}
 
 		let sky = new Object();
+		sky.name = "sky";
 		sky.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(0, 0, 0), 100);
 		sky.mesh = await assets.loadMesh("cube.obj");
 		sky.frag.textures = [await assets.loadTexture("default.png")];
@@ -94,6 +96,7 @@ export class FieldScene extends Scene {
 
 		for (let chunkOffset of [new Vec2(-1, -1), new Vec2(-1, 1), new Vec2(1, -1), new Vec2(1, 1)]) {
 			let grass = new Object();
+			grass.name = `grass_${chunkOffset.x}_${chunkOffset.y}`;
 			grass.tags = ["grass"];
 			grass.model = Mat4.translate(new Vec3(chunkOffset.x * this.CHUNK_SIZE/2, 0, chunkOffset.y * this.CHUNK_SIZE/2));
 			grass.color = new Vec4(0.6, 0.6, 0.6, 1.0);

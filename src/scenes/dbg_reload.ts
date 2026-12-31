@@ -35,6 +35,7 @@ export class DebugReloadScene extends Scene {
 	
 	async init(assets: Assets) {
 		let obj = new Object();
+		obj.name = "text_hint";
 		obj.tags = ["lookat"];
 		obj.model = Mat4.transform(new Vec3(0, 2, 0), new Vec3(), 1.0);
 		obj.mesh = generateTextMesh(":text1.obj", await assets.loadFont("noto_outline.fnt"), "[E] to cycle assets", 0.5, "center");
@@ -42,6 +43,7 @@ export class DebugReloadScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "cube_reload";
 		obj.tags = ["reload"];
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(), 1.0);
 		obj.mesh = await assets.loadMesh("cube.obj");
@@ -50,6 +52,7 @@ export class DebugReloadScene extends Scene {
 
 		// skybox
 		obj = new Object();
+		obj.name = "skybox";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 100);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -60,6 +63,7 @@ export class DebugReloadScene extends Scene {
 
 		// floor
 		obj = new Object();
+		obj.name = "floor";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 10);
 		obj.mesh = await assets.loadMesh("quad.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];

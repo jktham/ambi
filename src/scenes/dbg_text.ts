@@ -36,6 +36,7 @@ export class DebugTextScene extends Scene {
 		let text3 = generateTextMesh(":text3.obj", noto_outline, "abc\ndef-_ Y,X,\n+!?<>:)\nXYZ", 1, "right");
 
 		let obj = new Object();
+		obj.name = "panel_arial_notex";
 		obj.model = Mat4.transform(new Vec3(-7.5, 0, -5), new Vec3(), 2);
 		obj.mesh = await assets.loadMesh("quad_v.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -45,18 +46,21 @@ export class DebugTextScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "text_arial_notex";
 		obj.model = Mat4.transform(new Vec3(-9.5, 2, -4.99), new Vec3(), 1);
 		obj.mesh = text1;
 		obj.frag.textures = [await assets.loadTexture("default.png")];
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "gimbal_arial_notex";
 		obj.model = Mat4.transform(new Vec3(-9.5, 2, -4.99), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("gimbal.obj");
 		this.objects.push(obj);
 
 
 		obj = new Object();
+		obj.name = "panel_arial";
 		obj.model = Mat4.transform(new Vec3(-2.5, 0, -5), new Vec3(), 2);
 		obj.mesh = await assets.loadMesh("quad_v.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -66,18 +70,21 @@ export class DebugTextScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "text_arial";
 		obj.model = Mat4.transform(new Vec3(-4.5, 2, -4.99), new Vec3(), 1);
 		obj.mesh = text1;
 		obj.frag.textures = [await assets.loadTexture("fonts/arial.png")];
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "gimbal_arial";
 		obj.model = Mat4.transform(new Vec3(-4.5, 2, -4.99), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("gimbal.obj");
 		this.objects.push(obj);
 
 
 		obj = new Object();
+		obj.name = "panel_arial_outline";
 		obj.model = Mat4.transform(new Vec3(2.5, 0, -5), new Vec3(), 2);
 		obj.mesh = await assets.loadMesh("quad_v.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -87,18 +94,21 @@ export class DebugTextScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "text_arial_outline";
 		obj.model = Mat4.transform(new Vec3(2.5, 2, -4.99), new Vec3(), 1);
 		obj.mesh = text2;
 		obj.frag.textures = [await assets.loadTexture("fonts/arial_outline.png")];
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "gimbal_arial_outline";
 		obj.model = Mat4.transform(new Vec3(2.5, 2, -4.99), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("gimbal.obj");
 		this.objects.push(obj);
 
 
 		obj = new Object();
+		obj.name = "panel_noto_outline";
 		obj.model = Mat4.transform(new Vec3(7.5, 0, -5), new Vec3(), 2);
 		obj.mesh = await assets.loadMesh("quad_v.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -108,18 +118,21 @@ export class DebugTextScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "text_noto_outline";
 		obj.model = Mat4.transform(new Vec3(9.5, 2, -4.99), new Vec3(), 1);
 		obj.mesh = text3;
 		obj.frag.textures = [await assets.loadTexture("fonts/noto_outline.png")];
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "gimbal_noto_outline";
 		obj.model = Mat4.transform(new Vec3(9.5, 2, -4.99), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("gimbal.obj");
 		this.objects.push(obj);
 		
 		
 		obj = new Object();
+		obj.name = "skybox";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 20);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -129,6 +142,7 @@ export class DebugTextScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "floor";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 10);
 		obj.mesh = await assets.loadMesh("quad.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];

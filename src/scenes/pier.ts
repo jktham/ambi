@@ -35,6 +35,7 @@ export class PierScene extends Scene {
 
 	async init(assets: Assets) {
 		let pier = new Object();
+		pier.name = "pier";
 		pier.mesh = await assets.loadMesh("pier/pier.obj");
 		pier.collider = await assets.loadCollider("pier/collider.obj");
 		pier.frag.textures = [await assets.loadTexture("materials/wood.jpg")];
@@ -43,6 +44,7 @@ export class PierScene extends Scene {
 		this.objects.push(pier);
 
 		let water = new Object();
+		water.name = "water";
 		water.mesh = await assets.loadMesh("pier/water.obj");
 		water.collider = await assets.loadCollider("pier/water.obj");
 		water.frag.textures = [await assets.loadTexture("materials/snow.jpg")];
@@ -51,6 +53,7 @@ export class PierScene extends Scene {
 		this.objects.push(water);
 
 		let ground = new Object();
+		ground.name = "ground";
 		ground.mesh = await assets.loadMesh("pier/ground.obj");
 		ground.collider = await assets.loadCollider("pier/ground.obj");
 		ground.frag.textures = [await assets.loadTexture("materials/ground.jpg")];
@@ -59,6 +62,7 @@ export class PierScene extends Scene {
 		this.objects.push(ground);
 
 		let sky = new Object();
+		sky.name = "sky";
 		sky.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(0, 0, 0), 100);
 		sky.mesh = await assets.loadMesh("cube.obj");
 		sky.frag.textures = [await assets.loadTexture("default.png")];
@@ -67,7 +71,7 @@ export class PierScene extends Scene {
 		this.objects.push(sky);
 
 		let snow = new Object();
-		snow.tags = ["snow"];
+		snow.name = "snow";
 		snow.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(0, 0, 0), 1);
 		snow.mesh = await assets.loadMesh("pier/snow.obj");
 		snow.frag.textures = [await assets.loadTexture("colors/white.png")];
@@ -90,12 +94,13 @@ export class PierScene extends Scene {
 		snow.vert.uniforms = snowUniforms;
 		this.objects.push(snow);
 
-		for (let [post_pos, lamp_pos] of [
+		for (let [i, [post_pos, lamp_pos]] of [
 			[new Vec3(-5.15233, 1.72745, -1.73468), new Vec3(-4.99565, 2.98092, -1.03047)],
 			[new Vec3(17.801, 2.22152, -6.09387), new Vec3(17.9509, 3.4786, -5.39742)],
 			[new Vec3(34.3454, 2.78749, -5.01153), new Vec3(34.4953, 4.04457, -4.31509)],
-		]) {
+		].entries()) {
 			let lantern_post = new Object();
+			lantern_post.name = `lantern_post_${i}`;
 			lantern_post.model = Mat4.translate(post_pos);
 			lantern_post.mesh = await assets.loadMesh("pier/lantern_post.obj");
 			lantern_post.frag.textures = [await assets.loadTexture("materials/wood.jpg")];
@@ -104,6 +109,7 @@ export class PierScene extends Scene {
 			this.objects.push(lantern_post);
 
 			let lantern = new Object();
+			lantern.name = `lantern_${i}`;
 			lantern.model = Mat4.translate(lamp_pos);
 			lantern.tags = ["sway"];
 			lantern.mesh = await assets.loadMesh("pier/lantern.obj");
@@ -115,6 +121,7 @@ export class PierScene extends Scene {
 			this.objects.push(lantern);
 
 			let lantern_holder = new Object();
+			lantern_holder.name = `lantern_holder_${i}`;
 			lantern_holder.model = Mat4.translate(lamp_pos);
 			lantern_holder.tags = ["sway"];
 			lantern_holder.mesh = await assets.loadMesh("pier/lantern_holder.obj");
@@ -125,6 +132,7 @@ export class PierScene extends Scene {
 			this.objects.push(lantern_holder);
 
 			let lantern_chain = new Object();
+			lantern_chain.name = `lantern_chain_${i}`;
 			lantern_chain.model = Mat4.translate(lamp_pos);
 			lantern_chain.tags = ["sway"];
 			lantern_chain.mesh = await assets.loadMesh("pier/lantern_chain.obj");
@@ -146,6 +154,7 @@ export class PierScene extends Scene {
 		}
 
 		let tree_stem = new Object();
+		tree_stem.name = "tree_stem";
 		tree_stem.mesh = await assets.loadMesh("pier/tree_stem.obj");
 		tree_stem.frag.textures = [await assets.loadTexture("materials/wood.jpg")];
 		tree_stem.color = new Vec4(0.3, 0.3, 0.3, 1.0);
@@ -159,6 +168,7 @@ export class PierScene extends Scene {
 		this.objects.push(tree_stem);
 
 		let tree_top = new Object();
+		tree_top.name = "tree_top";
 		tree_top.mesh = await assets.loadMesh("pier/tree_top.obj");
 		tree_top.frag.textures = [await assets.loadTexture("materials/leaves.jpg")];
 		tree_top.color = new Vec4(0.1, 0.15, 0.1, 1.0);
@@ -172,6 +182,7 @@ export class PierScene extends Scene {
 		this.objects.push(tree_top);
 
 		let schilf = new Object();
+		schilf.name = "schilf";
 		schilf.mesh = await assets.loadMesh("pier/schilf.obj");
 		schilf.frag.textures = [await assets.loadTexture("materials/leaves.jpg")];
 		schilf.color = new Vec4(0.2, 0.15, 0.15, 1.0);

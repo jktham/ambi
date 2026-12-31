@@ -25,16 +25,19 @@ export class DebugObjectScene extends Scene {
 	
 	async init(assets: Assets) {
 		let obj = new Object();
+		obj.name = "rotating_gimbal";
 		obj.model = Mat4.translate(new Vec3(0, 1, -1.5));
 		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "bobbing_gimbal";
 		obj.model = Mat4.translate(new Vec3(-1, 0, -2));
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "monke";
 		obj.model = Mat4.translate(new Vec3(1, 0, -2));
 		obj.mesh = await assets.loadMesh("monke.obj");
 		obj.collider = await assets.loadCollider("monke.obj");
@@ -46,6 +49,7 @@ export class DebugObjectScene extends Scene {
 
 
 		obj = new Object();
+		obj.name = "orbit_monke";
 		obj.parent = this.objects[0];
 		obj.model = Mat4.translate(new Vec3(10, 0, 0));
 		obj.mesh = await assets.loadMesh("monke.obj");
@@ -55,6 +59,7 @@ export class DebugObjectScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "orbit_monke_child";
 		obj.parent = this.objects[3];
 		obj.model = Mat4.translate(new Vec3(0, 0, -4));
 		obj.mesh = await assets.loadMesh("monke.obj");
@@ -65,7 +70,7 @@ export class DebugObjectScene extends Scene {
 
 
 		obj = new Object();
-		obj.tags = ["monke_instanced"];
+		obj.name = "monke_instanced";
 		obj.mesh = await assets.loadMesh("monke.obj");
 		obj.vert.shader = await assets.loadShader("world/instanced.vert.wgsl");
 		obj.vert.uniforms = new InstancedUniforms();
@@ -84,6 +89,7 @@ export class DebugObjectScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "house_quad";
 		obj.model = Mat4.transform(new Vec3(-5, -5, -10), new Vec3(), 10);
 		obj.mesh = await assets.loadMesh("quad.json");
 		obj.frag.textures = [await assets.loadTexture("house.jpg")];
@@ -126,6 +132,7 @@ export class DebugObjectScene extends Scene {
 
 		if (time > 3 && this.getObjects("added_after_init").length == 0) {
 			let obj = new Object();
+			obj.name = "monke_late";
 			obj.tags = ["added_after_init"];
 			obj.model = Mat4.transform(new Vec3(-5, -5, -10), new Vec3(), 1);
 			obj.mesh = await assets.loadMesh("monke.obj");

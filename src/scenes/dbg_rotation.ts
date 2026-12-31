@@ -28,25 +28,28 @@ export class DebugRotationScene extends Scene {
 	
 	async init(assets: Assets) {
 		let obj = new Object();
+		obj.name = "text_hint";
 		obj.model = Mat4.transform(new Vec3(0, -2, 0), new Vec3(), 1.0);
 		obj.mesh = generateTextMesh(":text1.obj", await assets.loadFont("noto_outline.fnt"), "[E] to shoot projectile", 0.5, "center");
 		obj.frag.textures = [await assets.loadTexture("fonts/noto_outline.png")];
 		this.objects.push(obj);
 
 		obj = new Object();
-		obj.tags = ["static"];
+		obj.name = "gimbal_static";
 		obj.model = Mat4.transform(new Vec3(-6, 0, 0), new Vec3(), 1.0);
 		obj.mesh = await assets.loadMesh("gimbal.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "text_static";
 		obj.model = Mat4.transform(new Vec3(-6, 2, 0), new Vec3(), 1.0);
 		obj.mesh = generateTextMesh(":text2.obj", await assets.loadFont("noto_outline.fnt"), "static", 0.5, "center");
 		obj.frag.textures = [await assets.loadTexture("fonts/noto_outline.png")];
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "gimbal_intrinsic";
 		obj.tags = ["intrinsic"];
 		obj.model = Mat4.transform(new Vec3(-3, 0, 0), new Vec3(), 1.0);
 		obj.mesh = await assets.loadMesh("gimbal.obj");
@@ -54,12 +57,14 @@ export class DebugRotationScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "text_intrinsic";
 		obj.model = Mat4.transform(new Vec3(-3, 2, 0), new Vec3(), 1.0);
 		obj.mesh = generateTextMesh(":text3.obj", await assets.loadFont("noto_outline.fnt"), "intrinsic", 0.5, "center");
 		obj.frag.textures = [await assets.loadTexture("fonts/noto_outline.png")];
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "gimbal_extrinsic";
 		obj.tags = ["extrinsic"];
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(), 1.0);
 		obj.mesh = await assets.loadMesh("gimbal.obj");
@@ -67,12 +72,14 @@ export class DebugRotationScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "text_extrinsic";
 		obj.model = Mat4.transform(new Vec3(0, 2, 0), new Vec3(), 1.0);
 		obj.mesh = generateTextMesh(":text4.obj", await assets.loadFont("noto_outline.fnt"), "extrinsic", 0.5, "center");
 		obj.frag.textures = [await assets.loadTexture("fonts/noto_outline.png")];
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "gimbal_heading";
 		obj.tags = ["heading"];
 		obj.model = Mat4.transform(new Vec3(3, 0, 0), new Vec3(), 1.0);
 		obj.mesh = await assets.loadMesh("gimbal.obj");
@@ -80,12 +87,14 @@ export class DebugRotationScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "text_heading";
 		obj.model = Mat4.transform(new Vec3(3, 2, 0), new Vec3(), 1.0);
 		obj.mesh = generateTextMesh(":text5.obj", await assets.loadFont("noto_outline.fnt"), "heading", 0.5, "center");
 		obj.frag.textures = [await assets.loadTexture("fonts/noto_outline.png")];
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "gimbal_lookat";
 		obj.tags = ["lookat"];
 		obj.model = Mat4.transform(new Vec3(6, 0, 0), new Vec3(), 1.0);
 		obj.mesh = await assets.loadMesh("gimbal.obj");
@@ -93,6 +102,7 @@ export class DebugRotationScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "text_lookat";
 		obj.model = Mat4.transform(new Vec3(6, 2, 0), new Vec3(), 1.0);
 		obj.mesh = generateTextMesh(":text6.obj", await assets.loadFont("noto_outline.fnt"), "lookat", 0.5, "center");
 		obj.frag.textures = [await assets.loadTexture("fonts/noto_outline.png")];
@@ -100,6 +110,7 @@ export class DebugRotationScene extends Scene {
 
 		// skybox
 		obj = new Object();
+		obj.name = "skybox";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 100);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -110,6 +121,7 @@ export class DebugRotationScene extends Scene {
 
 		// floor
 		obj = new Object();
+		obj.name = "floor";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 10);
 		obj.mesh = await assets.loadMesh("quad.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -121,30 +133,33 @@ export class DebugRotationScene extends Scene {
 	}
 
 	async update(time: number, deltaTime: number, player: Player, assets: Assets) {
-		let projectiles = this.getObjects("projectile");
-		for (let obj of projectiles) {
+		for (let obj of this.getObjects("projectile")) {
 			obj.model = obj.model.mul(Mat4.translate(new Vec3(0, 0, -1).mul(30.0 * deltaTime)));
 			let d = clamp(obj.lifetime!, 0.0, 1.0);
 			obj.color = Vec4.splat(d);
 			obj.update = true;
 		}
 
-		let intrinsic = this.getObject("intrinsic")!;
-		intrinsic.model = Mat4.translate(intrinsic.model.translation()).mul(Mat4.rotateIntrinsic(new Vec3(rad(45), rad(45*time), rad(Math.sin(time*100)*10))));
-		intrinsic.update = true;
+		for (let obj of this.getObjects("intrinsic")) {
+			obj.model = Mat4.translate(obj.model.translation()).mul(Mat4.rotateIntrinsic(new Vec3(rad(45), rad(45*time), rad(Math.sin(time*100)*10))));
+			obj.update = true;
+		}
 
-		let extrinsic = this.getObject("extrinsic")!;
-		extrinsic.model = Mat4.translate(extrinsic.model.translation()).mul(Mat4.rotateExtrinsic(new Vec3(rad(45), rad(45*time), rad(Math.sin(time*100)*10))));
-		extrinsic.update = true;
+		for (let obj of this.getObjects("extrinsic")) {
+			obj.model = Mat4.translate(obj.model.translation()).mul(Mat4.rotateExtrinsic(new Vec3(rad(45), rad(45*time), rad(Math.sin(time*100)*10))));
+			obj.update = true;
+		}
 
-		let heading = this.getObject("heading")!;
-		heading.model = Mat4.translate(heading.model.translation()).mul(Mat4.rotateHeading(new Vec3(rad(45), rad(45*time), rad(Math.sin(time*100)*10))));
-		heading.update = true;
+		for (let obj of this.getObjects("heading")) {
+			obj.model = Mat4.translate(obj.model.translation()).mul(Mat4.rotateHeading(new Vec3(rad(45), rad(45*time), rad(Math.sin(time*100)*10))));
+			obj.update = true;
+		}
 
-		let lookat = this.getObject("lookat")!;
-		let dir = player.position.sub(lookat.model.translation());
-		lookat.model = Mat4.translate(lookat.model.translation()).mul(Mat4.lookIn(dir));
-		lookat.update = true;
+		for (let obj of this.getObjects("lookat")) {
+			let dir = player.position.sub(obj.model.translation());
+			obj.model = Mat4.translate(obj.model.translation()).mul(Mat4.lookIn(dir));
+			obj.update = true;
+		}
 
 		// test decompose identity
 		for (let obj of this.objects) {
@@ -159,6 +174,7 @@ export class DebugRotationScene extends Scene {
 		
 		if (keys.has("e")) {
 			let obj = new Object();
+			obj.name = "projectile";
 			obj.tags = ["projectile"];
 			obj.lifetime = 3.0;
 			obj.model = player.camera.model.mul(Mat4.transform(new Vec3(0, 0, -2), new Vec3(), 0.5));

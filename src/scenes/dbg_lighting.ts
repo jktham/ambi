@@ -21,6 +21,7 @@ export class DebugLightingScene extends Scene {
 	
 	async init(assets: Assets) {
 		let obj = new Object();
+		obj.name = "cube_ambient";
 		obj.model = Mat4.transform(new Vec3(-12, 0, 0), new Vec3(), 2.5);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -35,6 +36,7 @@ export class DebugLightingScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "cube_diffuse";
 		obj.model = Mat4.transform(new Vec3(-6, 0, 0), new Vec3(), 2.5);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -48,6 +50,7 @@ export class DebugLightingScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "cube_falloff_constant";
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(), 2.5);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -60,6 +63,7 @@ export class DebugLightingScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "cube_falloff_linear";
 		obj.model = Mat4.transform(new Vec3(6, 0, 0), new Vec3(), 2.5);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -72,6 +76,7 @@ export class DebugLightingScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "cube_falloff_exponential";
 		obj.model = Mat4.transform(new Vec3(12, 0, 0), new Vec3(), 2.5);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -85,6 +90,7 @@ export class DebugLightingScene extends Scene {
 
 
 		obj = new Object();
+		obj.name = "skybox";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 20);
 		obj.mesh = await assets.loadMesh("cube.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
@@ -94,6 +100,7 @@ export class DebugLightingScene extends Scene {
 		this.objects.push(obj);
 
 		obj = new Object();
+		obj.name = "floor";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 20);
 		obj.mesh = await assets.loadMesh("quad.obj");
 		obj.frag.textures = [await assets.loadTexture("default.png")];
