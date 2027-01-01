@@ -185,10 +185,10 @@ export class Player {
 			if (obj.collider && obj.collidable) {
 				// increase margins to make sure we hit bbox before collider
 				let widened_bbox = obj.collider.bbox.widen(0.5 + movement.length()*2);
-				if (!widened_bbox.intersectsPoint(obj.model, position)) continue;
+				if (!widened_bbox.intersectsPoint(obj.computeWorldModel(), position)) continue;
 
 				// todo: do calculations in inverse player transform, so we dont have to do this expensive map
-				let transformed = obj.collider.triangles.map(face => face.map(vert => obj.model.mulVec(vert)));
+				let transformed = obj.collider.triangles.map(face => face.map(vert => obj.computeWorldModel().mulVec(vert)));
 				
 				for (let face of transformed) {
 					let [v0, v1, v2] = face;
