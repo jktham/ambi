@@ -61,10 +61,10 @@ export class DebugMaterialScene extends Scene {
 		obj.model = Mat4.transform(new Vec3(1.5, 0, 0), new Vec3(), 1);
 		obj.mesh = await assets.loadMesh("meshes/test_mat.obj");
 		obj.frag.textures = [
-			await assets.loadTexture(material.diffuse_map!), 
-			await assets.loadTexture(material.normal_map!), 
-			await assets.loadTexture(material.roughness_map!), 
-			await assets.loadTexture(material.specular_map!)
+			material.diffuse_map!, 
+			material.normal_map!, 
+			material.roughness_map!, 
+			material.specular_map!
 		];
 		obj.frag.shader = await assets.loadShader("shaders/world/phong_material.frag.wgsl");
 		obj.frag.uniforms = new PhongUniforms();

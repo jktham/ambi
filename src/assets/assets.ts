@@ -8,19 +8,19 @@ import { parseGltfAssets, buildGltfScene, type GltfStruct } from "./parseGltf";
 import type { PointLight } from "../render/uniforms";
 import type { Camera } from "../game/camera";
 
+/** label created in scene */
+export type DynamicLabel = `:${string}`;
+
 /** supported shader filetypes */
 const shaderTypes = ["wgsl"] as const;
 type ShaderTypes = typeof shaderTypes[number];
 
 /** path in public/ */
-export type ShaderPath = `${string}.${ShaderTypes}`;
+export type ShaderPath = `${string}.${ShaderTypes}` | DynamicLabel;
 /** path in public/ */
-export type VertShaderPath = `${string}.vert.${ShaderTypes}`;
+export type VertShaderPath = `${string}.vert.${ShaderTypes}` | DynamicLabel;
 /** path in public/ */
-export type FragShaderPath = `${string}.frag.${ShaderTypes}`;
-
-/** label created in scene */
-export type DynamicLabel = `:${string}`;
+export type FragShaderPath = `${string}.frag.${ShaderTypes}` | DynamicLabel;
 
 /** supported mesh filetypes */
 const meshTypes = ["obj", "json"] as const;
@@ -99,7 +99,7 @@ export type Collider = {
 	size: number;
 };
 
-/** map of mtl map label to concrete texture path */
+/** values and textures defined in a .mtl */
 export type Material = {
 	path: MaterialPath;
 	ambient: Vec3;
@@ -107,10 +107,10 @@ export type Material = {
 	specular: Vec3;
 	specular_exponent: number;
 	alpha: number,
-	diffuse_map?: TexturePath;
-	normal_map?: TexturePath;
-	roughness_map?: TexturePath;
-	specular_map?: TexturePath;
+	diffuse_map?: Texture;
+	normal_map?: Texture;
+	roughness_map?: Texture;
+	specular_map?: Texture;
 };
 
 /** 
@@ -166,7 +166,7 @@ export class Assets {
 	gltfAssets: Map<GltfPath, GltfAssets> = new Map();
 
 
-	/** load .wgsl shader from public/ */
+	/** load .wgsl shader or previously inserted dynamic shader */
 	async loadShader(path: ShaderPath): Promise<Shader> {
 		if (this.shaders.has(path)) {
 			return this.shaders.get(path)!;
@@ -190,7 +190,7 @@ export class Assets {
 		return shader;
 	}
 
-	/** load .obj or .json mesh from public/, or instantly return a dynamic mesh */
+	/** load .obj or .json mesh, or previously inserted dynamic mesh */
 	async loadMesh(path: MeshPath): Promise<Mesh> {
 		if (this.meshes.has(path)) {
 			return this.meshes.get(path)!;
@@ -225,7 +225,7 @@ export class Assets {
 		}
 	}
 
-	/** load .png, .jpg or .json texture from public/, or instantly return a builtin or dynamic texture */
+	/** load .png, .jpg or .json texture, or a builtin or previously inserted dynamic texture */
 	async loadTexture(path: TexturePath): Promise<Texture> {
 		if (this.textures.has(path)) {
 			return this.textures.get(path)!;
@@ -275,7 +275,7 @@ export class Assets {
 		}
 	}
 
-	/** generate collider based on .obj or .json mesh from public/ */
+	/** generate collider based on .obj or .json mesh or previously inserted dynamic mesh */
 	async loadCollider(path: MeshPath): Promise<Collider> {
 		if (this.colliders.has(path)) {
 			return this.colliders.get(path)!;
@@ -290,7 +290,7 @@ export class Assets {
 		return collider;
 	}
 
-	/** returns new bbox based on .obj or .json mesh */
+	/** returns new bbox based on .obj or .json mesh or previously inserted dynamic mesh */
 	async loadBbox(path: MeshPath): Promise<Bbox> {
 		if (this.bboxes.has(path)) {
 			return this.bboxes.get(path)!;
@@ -302,7 +302,7 @@ export class Assets {
 		return bbox;
 	}
 
-	/** returns map of texture labels to texture paths defined in .mtl */
+	/** returns set of textures defined in .mtl  */
 	async loadMaterial(path: MaterialPath): Promise<Material> {
 		if (this.materials.has(path)) {
 			return this.materials.get(path)!;
@@ -318,12 +318,13 @@ export class Assets {
 		}
 
 		let file = await this.fetchFile(`/${path}`);
-		let material = parseMaterialMTL(path, file);
+		let material = await parseMaterialMTL(path, file, this);
+
 		this.materials.set(path, material);
 		return material;
 	}
 
-	/** returns font offsets */
+	/** returns font offsets from .fnt */
 	async loadFont(path: FontPath): Promise<Font> {
 		if (this.fonts.has(path)) {
 			return this.fonts.get(path)!;
@@ -344,7 +345,7 @@ export class Assets {
 		return font;
 	}
 
-	/** returns gltf scene */
+	/** returns gltf scene from .gltf */
 	async loadGltfScene(path: GltfPath): Promise<GltfScene> {
 		if (this.gltfAssets.has(path)) {
 			return buildGltfScene(this.gltfAssets.get(path)!);

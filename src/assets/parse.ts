@@ -1,4 +1,4 @@
-import { type MaterialPath, type Material, type TexturePath, type FontPath, type Font, type Mesh, type Texture, type ShaderPath, type Shader, type MeshPath } from "./assets";
+import { type MaterialPath, type Material, type TexturePath, type FontPath, type Font, type Mesh, type Texture, type ShaderPath, type Shader, type MeshPath, Assets } from "./assets";
 import { Vec3, Vec4, Vec2 } from "../lib/vec";
 import { MESH_STRIDE } from "./constants";
 
@@ -202,8 +202,8 @@ export function parseTextureJSON(path: TexturePath, file: string): Texture {
     return texture;
 }
 
-/** parse .mtl and return map of found texture labels to texture paths */
-export function parseMaterialMTL(path: MaterialPath, file: string): Material {
+/** parse .mtl and return values and textures */
+export async function parseMaterialMTL(path: MaterialPath, file: string, assets: Assets): Promise<Material> {
     let material: Material = {
         path,
         ambient: new Vec3(1, 1, 1),
@@ -246,42 +246,42 @@ export function parseMaterialMTL(path: MaterialPath, file: string): Material {
             }
             case "map_kd": {
                 let abs = words[1];
-                if (!abs.includes("textures/")) {
-                    console.warn(`diffuse map texture path in mtl does not include "textures/": ${path}, ${abs}`);
+                if (!abs.includes("public/")) {
+                    console.warn(`diffuse map texture path in mtl does not include "public/": ${path}, ${abs}`);
                     continue;
                 }
-                let rel = "textures/" + abs.split("textures/").slice(1).join("");
-                material.diffuse_map = rel as TexturePath;
+                let rel = abs.split("public/").slice(1).join("") as TexturePath;
+                material.diffuse_map = await assets.loadTexture(rel);
                 break;
             }
             case "map_bump": {
                 let abs = words[3];
-                if (!abs.includes("textures/")) {
-                    console.warn(`normal map texture path in mtl does not include "textures/": ${path}, ${abs}`);
+                if (!abs.includes("public/")) {
+                    console.warn(`normal map texture path in mtl does not include "public/": ${path}, ${abs}`);
                     continue;
                 }
-                let rel = "textures/" + abs.split("textures/").slice(1).join("");
-                material.normal_map = rel as TexturePath;
+                let rel = abs.split("public/").slice(1).join("") as TexturePath;
+                material.normal_map = await assets.loadTexture(rel);
                 break;
             }
             case "map_ns": {
                 let abs = words[1];
-                if (!abs.includes("textures/")) {
-                    console.warn(`roughness map texture path in mtl does not include "textures/": ${path}, ${abs}`);
+                if (!abs.includes("public/")) {
+                    console.warn(`roughness map texture path in mtl does not include "public/": ${path}, ${abs}`);
                     continue;
                 }
-                let rel = "textures/" + abs.split("textures/").slice(1).join("");
-                material.roughness_map = rel as TexturePath;
+                let rel = abs.split("public/").slice(1).join("") as TexturePath;
+                material.roughness_map = await assets.loadTexture(rel);
                 break;
             }
             case "map_ks": {
                 let abs = words[1];
-                if (!abs.includes("textures/")) {
-                    console.warn(`specular map texture path in mtl does not include "textures/": ${path}, ${abs}`);
+                if (!abs.includes("public/")) {
+                    console.warn(`specular map texture path in mtl does not include "public/": ${path}, ${abs}`);
                     continue;
                 }
-                let rel = "textures/" + abs.split("textures/").slice(1).join("");
-                material.specular_map = rel as TexturePath;
+                let rel = abs.split("public/").slice(1).join("") as TexturePath;
+                material.specular_map = await assets.loadTexture(rel);
                 break;
             }
         }

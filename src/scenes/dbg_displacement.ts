@@ -34,10 +34,10 @@ export class DebugDisplacementScene extends Scene {
         ];
         obj.vert.config.x = 1; // displacement scale
         obj.frag.textures = [
-            await assets.loadTexture(material.diffuse_map!), 
-            await assets.loadTexture(material.normal_map!), 
-            await assets.loadTexture(material.roughness_map!), 
-            await assets.loadTexture(material.specular_map!)
+            material.diffuse_map!, 
+            material.normal_map!, 
+            material.roughness_map!, 
+            material.specular_map!
         ];
         obj.frag.shader = await assets.loadShader("shaders/world/phong_material.frag.wgsl");
         obj.frag.uniforms = new PhongUniforms();
@@ -55,10 +55,10 @@ export class DebugDisplacementScene extends Scene {
         ];
         obj.vert.config.x = 0.05; // displacement scale
         obj.frag.textures = [
-            await assets.loadTexture(material.diffuse_map!), 
-            await assets.loadTexture(material.normal_map!), 
-            await assets.loadTexture(material.roughness_map!), 
-            await assets.loadTexture(material.specular_map!)
+            material.diffuse_map!, 
+            material.normal_map!, 
+            material.roughness_map!, 
+            material.specular_map!
         ];
         obj.frag.shader = await assets.loadShader("shaders/world/phong_material.frag.wgsl");
         obj.frag.uniforms = new PhongUniforms();
@@ -77,10 +77,10 @@ export class DebugDisplacementScene extends Scene {
         obj.vert.config.x = 0.1; // displacement scale
         obj.uv_scale = new Vec2(4, 2);
         obj.frag.textures = [
-            await assets.loadTexture(material.diffuse_map!), 
-            await assets.loadTexture(material.normal_map!), 
-            await assets.loadTexture(material.roughness_map!), 
-            await assets.loadTexture(material.specular_map!)
+            material.diffuse_map!, 
+            material.normal_map!, 
+            material.roughness_map!, 
+            material.specular_map!
         ];
         obj.frag.shader = await assets.loadShader("shaders/world/phong_material.frag.wgsl");
         obj.frag.uniforms = new PhongUniforms();
