@@ -117,6 +117,10 @@ export const shaders: ShaderPath[] = [
     "world/test.frag.wgsl",
     "world/wireframe.frag.wgsl",
     "world/displacement.vert.wgsl",
+    "world/tangent.frag.wgsl",
+    "world/normal.frag.wgsl",
+    "world/pos.frag.wgsl",
+    "world/uv.frag.wgsl",
 ];
 
 export const meshes: MeshLabel[] = [
@@ -275,4 +279,8 @@ export const shaderAssets: Map<ShaderPath, [new () => Uniforms, TextureLabel[]]>
     ["world/skybox.frag.wgsl", [Uniforms, ["default.png"]]],
     ["world/test.frag.wgsl", [Uniforms, ["default.png", "default.png"]]],
     ["world/wireframe.frag.wgsl", [Uniforms, ["default.png"]]],
+    ["world/tangent.frag.wgsl", [Uniforms, ["default.png"]]],
+    ["world/normal.frag.wgsl", [Uniforms, ["default.png"]]],
+    ["world/pos.frag.wgsl", [Uniforms, ["default.png"]]],
+    ["world/uv.frag.wgsl", [Uniforms, ["default.png"]]],
 ]);

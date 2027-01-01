@@ -378,7 +378,7 @@ export class Assets {
 		}
 
 		let imageData: string[] = [];
-		for (let i of struct.images) {
+		for (let i of struct.images ?? []) {
 			let file = await this.fetchFileBase64(`/${dir}/${i.uri}`);
 			imageData.push(file);
 		}

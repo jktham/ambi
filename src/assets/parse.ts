@@ -53,6 +53,22 @@ export function parseShader(path: ShaderPath, file: string): Shader {
     return shader;
 }
 
+export function computeTangent(v0: Vertex, v1: Vertex, v2: Vertex): Vec3 {
+        let edge1 = v1.pos.sub(v0.pos);
+        let edge2 = v2.pos.sub(v0.pos);
+        let duv1 = v1.uv.sub(v0.uv);
+        let duv2 = v2.uv.sub(v0.uv);
+
+        let tangent = new Vec3();
+        let fract = 1.0 / (duv1.x * duv2.y - duv2.x * duv1.y);
+
+        tangent.x = fract * (duv2.y * edge1.x - duv1.y * edge2.x);
+        tangent.y = fract * (duv2.y * edge1.y - duv1.y * edge2.y);
+        tangent.z = fract * (duv2.y * edge1.z - duv1.y * edge2.z);
+        
+        return tangent.normalize();
+}
+
 /** parses .obj file as string, returns flat f32 array of triangulates vertices (pos xyz, normal xyz, color rgba, texcoord uv, tangent xyz) */
 export function parseMeshOBJ(path: MeshLabel, file: string): Mesh {
     let v: number[][] = []; // vertex pos xyz
@@ -112,18 +128,7 @@ export function parseMeshOBJ(path: MeshLabel, file: string): Mesh {
         let v1 = new Vertex(faces[i][1]);
         let v2 = new Vertex(faces[i][2]);
 
-        let edge1 = v1.pos.sub(v0.pos);
-        let edge2 = v2.pos.sub(v0.pos);
-        let duv1 = v1.uv.sub(v0.uv);
-        let duv2 = v2.uv.sub(v0.uv);
-
-        let tangent = new Vec3();
-        let fract = 1.0 / (duv1.x * duv2.y - duv2.x * duv1.y);
-
-        tangent.x = fract * (duv2.y * edge1.x - duv1.y * edge2.x);
-        tangent.y = fract * (duv2.y * edge1.y - duv1.y * edge2.y);
-        tangent.z = fract * (duv2.y * edge1.z - duv1.y * edge2.z);
-        tangent = tangent.normalize();
+        let tangent = computeTangent(v0, v1, v2);
 
         v0.tangent = tangent;
         v1.tangent = tangent;

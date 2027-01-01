@@ -2,7 +2,7 @@ import { Mat4, Quat, Vec2, Vec3, Vec4 } from "../lib/vec";
 import type { Collider, Gltf, GltfPath, Mesh, Texture } from "./assets";
 import { MESH_STRIDE } from "./constants";
 import { generateCollider } from "./generate";
-import { Vertex, parseTexturePNGJPG } from "./parse";
+import { Vertex, computeTangent, parseTexturePNGJPG } from "./parse";
 import { Object } from "../game/object";
 import type { PointLight } from "../render/uniforms";
 import { Camera } from "../game/camera";
@@ -61,7 +61,7 @@ export type GltfStruct = {
             }[];
 		};
 	};
-	images: {
+	images?: {
 		mimeType: string;
 		name: string;
 		uri: string;
@@ -246,7 +246,7 @@ function buildVertexBuffer(indices: number[], pos: Vec3[], uv: Vec2[], normal: V
     for (let i=0; i<pos.length; i++) {
         let vertex = new Vertex();
         vertex.pos = pos[i];
-        vertex.uv = uv[i];
+        vertex.uv = new Vec2(uv[i].x, 1 - uv[i].y);
         vertex.normal = normal[i];
         if (color != undefined) {
             let col = color[i];
@@ -256,10 +256,9 @@ function buildVertexBuffer(indices: number[], pos: Vec3[], uv: Vec2[], normal: V
             vertex.color = new Vec4(...[...col.data, 1.0]) // alpha 1 if vec3
         }
         if (tangent != undefined) {
-            console.log(tangent[i])
             vertex.tangent = new Vec3(...tangent[i].data.slice(0, 3));
-            if (tangent[i].w > 0) { // w indicates handedness
-                vertex.tangent.z *= -1;
+            if (tangent[i].w < 0) { // w indicates handedness
+                tangent[i].z *= -1;
             }
         }
 
@@ -267,8 +266,15 @@ function buildVertexBuffer(indices: number[], pos: Vec3[], uv: Vec2[], normal: V
     }
 
     let data: number[] = [];
-    for (let i of indices) {
-        data.push(...verts[i].flatten());
+    for (let i=0; i<indices.length; i+=3) {
+        let face = [verts[indices[i]], verts[indices[i+1]], verts[indices[i+2]]]
+
+        let tangent = computeTangent(face[0], face[1], face[2]);
+        face[0].tangent = tangent;
+        face[1].tangent = tangent;
+        face[2].tangent = tangent;
+
+        data.push(...face.flatMap(v => v.flatten()));
     }
     return new Float32Array(data);
 }
@@ -318,7 +324,7 @@ export async function parseGltf(path: GltfPath, struct: GltfStruct, buffers: Arr
     }
 
     let textures: Texture[] = [];
-    for (let [i, image] of struct.images.entries()) {
+    for (let [i, image] of (struct.images ?? []).entries()) {
         let texture = await parseTexturePNGJPG(`:${path}/${image.name}`, imageData[i]);
         textures.push(texture);
     }
