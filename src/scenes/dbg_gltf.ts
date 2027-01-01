@@ -19,7 +19,7 @@ export class DebugGltfScene extends Scene {
 	}
 	
 	async init(assets: Assets) {
-		let gltf = await assets.loadGltf("gltfs/test/dbg_gltf.gltf");
+		let gltf = await assets.loadGltfScene("gltfs/test/dbg_gltf.gltf");
 		console.log(gltf);
 
 		for (let obj of gltf.objects) {
@@ -34,10 +34,10 @@ export class DebugGltfScene extends Scene {
 		let pbrCube = this.getObject("PbrCube")!;
 		pbrCube.frag.shader = await assets.loadShader("shaders/world/phong_material.frag.wgsl");
 		pbrCube.frag.textures = [
-			gltf.textures.find(t => t.path.endsWith("brick"))!,
-			gltf.textures.find(t => t.path.includes("brick_normal"))!,
-			gltf.textures.find(t => t.path.includes("brick_roughness"))!,
-			gltf.textures.find(t => t.path.includes("brick_specular"))!,
+			gltf.assets.textures.find(t => t.path.endsWith("brick"))!,
+			gltf.assets.textures.find(t => t.path.includes("brick_normal"))!,
+			gltf.assets.textures.find(t => t.path.includes("brick_roughness"))!,
+			gltf.assets.textures.find(t => t.path.includes("brick_specular"))!,
 		];
 
 		for (let [i, mode] of ["base", "uv", "tangent"].entries()) {
@@ -64,7 +64,7 @@ export class DebugGltfScene extends Scene {
 			offset.x += 4;
 			let tangentCubeLocalDefaultGltf = new Object();
 			tangentCubeLocalDefaultGltf.name = "TangentCubeLocalDefaultGltf" + mode;
-			tangentCubeLocalDefaultGltf.mesh = (await assets.loadGltf("gltfs/test/default_cube.gltf")).objects[0].mesh;
+			tangentCubeLocalDefaultGltf.mesh = (await assets.loadGltfScene("gltfs/test/default_cube.gltf")).objects[0].mesh;
 			tangentCubeLocalDefaultGltf.model = Mat4.translate(offset)
 			tangentCubeLocalDefaultGltf.frag.shader = await assets.loadShader(`shaders/world/${mode}.frag.wgsl`);
 			tangentCubeLocalDefaultGltf.frag.textures = [await assets.loadTexture("textures/house.jpg")];

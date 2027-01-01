@@ -4,7 +4,7 @@ import { generateCollider, generateBbox } from "./generate";
 import { Vec2, Vec3 } from "../lib/vec";
 import { DEV } from "../main";
 import { Object } from "../game/object";
-import { parseGltf, type GltfStruct } from "./parseGltf";
+import { parseGltfAssets, buildGltfScene, type GltfStruct } from "./parseGltf";
 import type { PointLight } from "../render/uniforms";
 import type { Camera } from "../game/camera";
 
@@ -137,14 +137,19 @@ export type Font = {
 	}[];
 };
 
-/** supports .gltf/.bin split files, .jpg textures */
-export type Gltf = {
+/** holds assets that should be cached */
+export type GltfAssets = {
 	path: GltfPath;
 	struct: GltfStruct;
-	objects: Object[];
 	meshes: Mesh[];
 	colliders: Collider[];
 	textures: Texture[];
+};
+
+/** holds processed scene that shouldn't be cached */
+export type GltfScene = {
+	assets: GltfAssets;
+	objects: Object[];
 	lights: PointLight[];
 	cameras: Camera[];
 };
@@ -158,7 +163,7 @@ export class Assets {
 	bboxes: Map<MeshPath, Bbox> = new Map();
 	materials: Map<MaterialPath, Material> = new Map();
 	fonts: Map<FontPath, Font> = new Map();
-	gltfs: Map<GltfPath, Gltf> = new Map();
+	gltfAssets: Map<GltfPath, GltfAssets> = new Map();
 
 
 	/** load .wgsl shader from public/ */
@@ -339,10 +344,10 @@ export class Assets {
 		return font;
 	}
 
-	/** returns gltf struct */
-	async loadGltf(path: GltfPath): Promise<Gltf> {
-		if (this.gltfs.has(path)) {
-			return this.gltfs.get(path)!;
+	/** returns gltf scene */
+	async loadGltfScene(path: GltfPath): Promise<GltfScene> {
+		if (this.gltfAssets.has(path)) {
+			return buildGltfScene(this.gltfAssets.get(path)!);
 		}
 
 		const type = path.split(".").pop() || "";
@@ -373,10 +378,16 @@ export class Assets {
 			imageData.push(file);
 		}
 
-		let gltf = await parseGltf(path, struct, buffers, imageData);
+		let gltfAssets = await parseGltfAssets(path, struct, buffers, imageData);
+		this.gltfAssets.set(path, gltfAssets);
 
-		this.gltfs.set(path, gltf);
-		return gltf;
+		// make dynamic assets available to scene
+		gltfAssets.meshes.map(m => this.meshes.set(m.path, m));
+		gltfAssets.colliders.map(c => this.colliders.set(c.path, c));
+		gltfAssets.textures.map(t => this.textures.set(t.path, t));
+
+		let gltfScene = await buildGltfScene(gltfAssets);
+		return gltfScene;
 	}
 
 	private async fileExists(path: string): Promise<boolean> {
