@@ -1,5 +1,5 @@
 import { Mat4, Quat, Vec2, Vec3, Vec4 } from "../lib/vec";
-import type { Collider, GltfScene, GltfAssets, GltfPath, Mesh, Texture } from "./assets";
+import type { Collider, GltfScene, GltfAssets, GltfPath, Mesh, Texture, Assets } from "./assets";
 import { MESH_STRIDE } from "./constants";
 import { generateCollider } from "./generate";
 import { Vertex, computeTangent, parseTexturePNGJPG } from "./parse";
@@ -298,7 +298,23 @@ function getTransform(translation?: [number, number, number], rotation?: [number
     );
 }
 
-export async function parseGltfAssets(path: GltfPath, struct: GltfStruct, buffers: ArrayBuffer[], imageData: string[]): Promise<GltfAssets> {
+export async function parseGltfAssets(path: GltfPath, struct: GltfStruct, assets: Assets): Promise<GltfAssets> {
+    let split = path.split("/");
+    split.pop();
+    let dir = split.join("/");
+
+    let buffers: ArrayBuffer[] = [];
+    for (let b of struct.buffers) {
+        let buffer = await assets.fetchFileBinary(`/${dir}/${b.uri}`);
+        buffers.push(buffer);
+    }
+
+    let imageData: string[] = [];
+    for (let i of struct.images ?? []) {
+        let file = await assets.fetchFileBase64(`/${dir}/${i.uri}`);
+        imageData.push(file);
+    }
+
     let meshes: Mesh[] = [];
     for (let m of struct.meshes) {
         let indices = getElementList(struct, buffers, m.primitives[0].indices) as number[];
@@ -339,13 +355,13 @@ export async function parseGltfAssets(path: GltfPath, struct: GltfStruct, buffer
     return gltfAssets;
 }
 
-export async function buildGltfScene(assets: GltfAssets): Promise<GltfScene> {
+export function buildGltfScene(gltfAssets: GltfAssets): GltfScene {
     let objects: Object[] = [];
     let lights: PointLight[] = [];
     let cameras: Camera[] = [];
-    for (let node of assets.struct.nodes) {
+    for (let node of gltfAssets.struct.nodes) {
         if (node.extensions?.KHR_lights_punctual?.light != undefined) {
-            if (assets.struct.extensions?.KHR_lights_punctual?.lights?.[node.extensions?.KHR_lights_punctual.light].type != "point") {
+            if (gltfAssets.struct.extensions?.KHR_lights_punctual?.lights?.[node.extensions?.KHR_lights_punctual.light].type != "point") {
                 continue;
             }
             let light: PointLight = {
@@ -357,7 +373,7 @@ export async function buildGltfScene(assets: GltfAssets): Promise<GltfScene> {
                 falloff_exponential: 0.0,
             };
 
-            let l = assets.struct.extensions?.KHR_lights_punctual?.lights?.[node.extensions?.KHR_lights_punctual.light];
+            let l = gltfAssets.struct.extensions?.KHR_lights_punctual?.lights?.[node.extensions?.KHR_lights_punctual.light];
             if (node.translation) light.pos = new Vec3(...node.translation);
             if (l.color) {
                 light.diffuse = new Vec3(...l.color);
@@ -372,14 +388,14 @@ export async function buildGltfScene(assets: GltfAssets): Promise<GltfScene> {
             objects.push(dummy);
 
         } else if (node.camera != undefined) {
-            if (assets.struct.cameras?.[node.camera].type != "perspective") {
+            if (gltfAssets.struct.cameras?.[node.camera].type != "perspective") {
                 continue;
             }
 
             let camera = new Camera();
             camera.model = getTransform(node.translation, node.rotation, node.scale);
 
-            let c = assets.struct.cameras?.[node.camera];
+            let c = gltfAssets.struct.cameras?.[node.camera];
             if (c?.perspective?.aspectRatio) camera.aspect = c?.perspective?.aspectRatio;
             if (c?.perspective?.yfov) camera.fov = c?.perspective?.yfov * camera.aspect;
             if (c?.perspective?.znear) camera.near = c?.perspective?.znear;
@@ -398,28 +414,28 @@ export async function buildGltfScene(assets: GltfAssets): Promise<GltfScene> {
             obj.model = getTransform(node.translation, node.rotation, node.scale);
 
             if (node.mesh != undefined) {
-                obj.mesh = assets.meshes[node.mesh];
-                obj.collider = assets.colliders[node.mesh];
+                obj.mesh = gltfAssets.meshes[node.mesh];
+                obj.collider = gltfAssets.colliders[node.mesh];
             }
 
-            const textureIndex = getBaseTextureIndex(assets.struct, node);
+            const textureIndex = getBaseTextureIndex(gltfAssets.struct, node);
             if (textureIndex != undefined) {
-                obj.frag.textures = [assets.textures[textureIndex]];
+                obj.frag.textures = [gltfAssets.textures[textureIndex]];
             }
 
             objects.push(obj);
         }
     }
 
-    for (let i=0; i<assets.struct.nodes.length; i++) {
-        for (let j of assets.struct.nodes[i].children ?? []) {
+    for (let i=0; i<gltfAssets.struct.nodes.length; i++) {
+        for (let j of gltfAssets.struct.nodes[i].children ?? []) {
             objects[j].parent = objects[i];
         }
     }
     objects = objects.filter(o => o.name != "dummy");
 
     let gltfScene: GltfScene = {
-        assets: assets,
+        assets: gltfAssets,
         objects,
         lights,
         cameras,

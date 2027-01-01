@@ -363,23 +363,7 @@ export class Assets {
 		let file = await this.fetchFile(`/${path}`);
 		let struct = JSON.parse(file) as GltfStruct;
 
-		let split = path.split("/");
-		split.pop();
-		let dir = split.join("/");
-
-		let buffers: ArrayBuffer[] = [];
-		for (let b of struct.buffers) {
-			let buffer = await this.fetchFileBinary(`/${dir}/${b.uri}`);
-			buffers.push(buffer);
-		}
-
-		let imageData: string[] = [];
-		for (let i of struct.images ?? []) {
-			let file = await this.fetchFileBase64(`/${dir}/${i.uri}`);
-			imageData.push(file);
-		}
-
-		let gltfAssets = await parseGltfAssets(path, struct, buffers, imageData);
+		let gltfAssets = await parseGltfAssets(path, struct, this);
 		this.gltfAssets.set(path, gltfAssets);
 
 		// make dynamic assets available to scene
@@ -387,11 +371,11 @@ export class Assets {
 		gltfAssets.colliders.map(c => this.colliders.set(c.path, c));
 		gltfAssets.textures.map(t => this.textures.set(t.path, t));
 
-		let gltfScene = await buildGltfScene(gltfAssets);
+		let gltfScene = buildGltfScene(gltfAssets);
 		return gltfScene;
 	}
 
-	private async fileExists(path: string): Promise<boolean> {
+	async fileExists(path: string): Promise<boolean> {
 		try {
 			const gzip = !DEV;
 			let res = await fetch(path + (gzip ? ".gz" : ""), { method: "HEAD" });
@@ -401,7 +385,7 @@ export class Assets {
 		}
 	}
 
-	private async fetchFile(path: string): Promise<string> {
+	async fetchFile(path: string): Promise<string> {
 		try {
 			const gzip = !DEV;
 			let res = await fetch(path + (gzip ? ".gz" : "")).then(res => res.text());
@@ -412,7 +396,7 @@ export class Assets {
 		}
 	}
 
-	private async fetchFileBase64(path: string): Promise<string> {
+	async fetchFileBase64(path: string): Promise<string> {
 		try {
 			const gzip = !DEV;
 			let blob = await fetch(path + (gzip ? ".gz" : "")).then(res => res.blob());
@@ -428,7 +412,7 @@ export class Assets {
 		}
 	}
 
-	private async fetchFileBinary(path: string): Promise<ArrayBuffer> {
+	async fetchFileBinary(path: string): Promise<ArrayBuffer> {
 		try {
 			const gzip = !DEV;
 			let bytes = await fetch(path + (gzip ? ".gz" : "")).then(res => res.bytes());
