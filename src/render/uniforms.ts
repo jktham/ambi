@@ -92,14 +92,14 @@ export class ObjectUniforms extends Uniforms {
 	}
 }
 
-type PhongMaterial = {
+export type PhongMaterial = {
 	ambient: Vec3,
 	diffuse: Vec3,
 	specular: Vec3,
 	shininess: number,
 };
 
-type PointLight = {
+export type PointLight = {
 	pos: Vec3,
 	diffuse: Vec3,
 	specular: Vec3,

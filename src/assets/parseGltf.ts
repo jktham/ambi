@@ -4,6 +4,8 @@ import { MESH_STRIDE } from "./constants";
 import { generateCollider } from "./generate";
 import { Vertex, parseTexturePNGJPG } from "./parse";
 import { Object } from "../game/object";
+import type { PointLight } from "../render/uniforms";
+import { Camera } from "../game/camera";
 
 export type ElementType = "SCALAR" | "VEC2" | "VEC3" | "VEC4" | "MAT2" | "MAT3" | "MAT4";
 export type ComponentType = 5120 | 5121 | 5122 | 5123 | 5125 | 5126;
@@ -39,6 +41,26 @@ export type GltfStruct = {
 		byteLength: number;
 		uri: string;
 	}[];
+    cameras?: {
+        name: string;
+        perspective?: {
+            aspectRatio?: number;
+            yfov?: number;
+            zfar?: number;
+            znear?: number;
+        };
+        type: string;
+    }[];
+    extensions?: {
+	    KHR_lights_punctual?: {
+			lights?: {
+                color?: [number, number, number];
+                intensity?: number;
+                type: string;
+                name: string;
+            }[];
+		};
+	};
 	images: {
 		mimeType: string;
 		name: string;
@@ -52,9 +74,22 @@ export type GltfStruct = {
 			baseColorTexture?: {
 				index: number;
 			};
+            metallicRoughnessTexture?: {
+                index: number;
+            };
 			metallicFactor?: number;
 			roughnessFactor?: number;
 		};
+        extensions?: {
+            KHR_materials_specular?: {
+                specularTexture?: {
+                    index: number;
+                };
+            };
+        };
+        normalTexture?: {
+            index: number;
+        };
 	}[];
 	meshes: {
 		name: string;
@@ -79,6 +114,12 @@ export type GltfStruct = {
 		translation?: [number, number, number];
 		rotation?: [number, number, number, number]; // Quat
 		scale?: [number, number, number];
+		camera?: number;
+		extensions?: {
+            KHR_lights_punctual?: {
+                light?: number;
+            };
+        };
 	}[];
 	samplers: {
 		magFilter: number;
@@ -215,7 +256,11 @@ function buildVertexBuffer(indices: number[], pos: Vec3[], uv: Vec2[], normal: V
             vertex.color = new Vec4(...[...col.data, 1.0]) // alpha 1 if vec3
         }
         if (tangent != undefined) {
+            console.log(tangent[i])
             vertex.tangent = new Vec3(...tangent[i].data.slice(0, 3));
+            if (tangent[i].w > 0) { // w indicates handedness
+                vertex.tangent.z *= -1;
+            }
         }
 
         verts.push(vertex);
@@ -233,10 +278,18 @@ function getBaseTextureIndex(struct: GltfStruct, node: GltfStruct['nodes'][0]): 
         return undefined;
     }
     let mesh = struct.meshes[node.mesh];
-    let primitive = mesh.primitives[0]; // we only use the first one
+    let primitive = mesh.primitives[0]; // we only use the first primitive
     let material = struct.materials[primitive.material];
     let textureIndex = material?.pbrMetallicRoughness?.baseColorTexture?.index;
     return textureIndex;
+}
+
+function getTransform(translation?: [number, number, number], rotation?: [number, number, number, number], scale?: [number, number, number]): Mat4 {
+    return Mat4.transform(
+        new Vec3(...(translation ?? [0, 0, 0])),
+        new Quat(...(rotation ?? [0, 0, 0, 1])).toIntrinsic(),
+        new Vec3(...(scale ?? [1, 1, 1])),
+    );
 }
 
 export async function parseGltf(path: GltfPath, struct: GltfStruct, buffers: ArrayBuffer[], imageData: string[]): Promise<Gltf> {
@@ -271,26 +324,74 @@ export async function parseGltf(path: GltfPath, struct: GltfStruct, buffers: Arr
     }
 
     let objects: Object[] = [];
+    let lights: PointLight[] = [];
+    let cameras: Camera[] = [];
     for (let node of struct.nodes) {
-        let obj = new Object();
-        obj.name = node.name;
-        obj.model = Mat4.transform(
-            new Vec3(...(node.translation ?? [0, 0, 0])),
-            new Quat(...(node.rotation ?? [0, 0, 0, 1])).toIntrinsic(),
-            new Vec3(...(node.scale ?? [1, 1, 1]))
-        );
+        if (node.extensions?.KHR_lights_punctual?.light != undefined) {
+            if (struct.extensions?.KHR_lights_punctual?.lights?.[node.extensions?.KHR_lights_punctual.light].type != "point") {
+                continue;
+            }
+            let light: PointLight = {
+                pos: new Vec3(),
+                diffuse: Vec3.splat(1.0),
+                specular: Vec3.splat(1.0),
+                falloff_constant: 1.0,
+                falloff_linear: 0.0,
+                falloff_exponential: 0.0,
+            };
 
-        if (node.mesh != undefined) {
-            obj.mesh = meshes[node.mesh];
-            obj.collider = colliders[node.mesh];
+            let l = struct.extensions?.KHR_lights_punctual?.lights?.[node.extensions?.KHR_lights_punctual.light];
+            if (node.translation) light.pos = new Vec3(...node.translation);
+            if (l.color) {
+                light.diffuse = new Vec3(...l.color);
+                light.specular = new Vec3(...l.color);
+            }
+            // todo: intensity
+            lights.push(light);
+
+            // to keep nodes index in sync with objects index
+            let dummy = new Object()
+            dummy.name = "dummy";
+            objects.push(dummy);
+
+        } else if (node.camera != undefined) {
+            if (struct.cameras?.[node.camera].type != "perspective") {
+                continue;
+            }
+
+            let camera = new Camera();
+            camera.model = getTransform(node.translation, node.rotation, node.scale);
+
+            let c = struct.cameras?.[node.camera];
+            if (c?.perspective?.aspectRatio) camera.aspect = c?.perspective?.aspectRatio;
+            if (c?.perspective?.yfov) camera.fov = c?.perspective?.yfov * camera.aspect;
+            if (c?.perspective?.znear) camera.near = c?.perspective?.znear;
+            if (c?.perspective?.zfar) camera.far = c?.perspective?.zfar;
+            camera.updateMatrices();
+            cameras.push(camera);
+
+            // to keep nodes index in sync with objects index
+            let dummy = new Object()
+            dummy.name = "dummy";
+            objects.push(dummy);
+
+        } else {
+            let obj = new Object();
+            obj.name = node.name;
+            obj.model = getTransform(node.translation, node.rotation, node.scale);
+
+            if (node.mesh != undefined) {
+                obj.mesh = meshes[node.mesh];
+                obj.collider = colliders[node.mesh];
+            }
+
+            const textureIndex = getBaseTextureIndex(struct, node);
+            if (textureIndex != undefined) {
+                obj.frag.textures = [textures[textureIndex]];
+            }
+
+            objects.push(obj);
         }
-
-        const textureIndex = getBaseTextureIndex(struct, node);
-        if (textureIndex != undefined) {
-            obj.frag.textures = [textures[textureIndex]];
-        }
-
-        objects.push(obj);
     }
 
     for (let i=0; i<struct.nodes.length; i++) {
@@ -298,6 +399,7 @@ export async function parseGltf(path: GltfPath, struct: GltfStruct, buffers: Arr
             objects[j].parent = objects[i];
         }
     }
+    objects = objects.filter(o => o.name != "dummy");
 
     let gltf: Gltf = {
         path,
@@ -306,6 +408,8 @@ export async function parseGltf(path: GltfPath, struct: GltfStruct, buffers: Arr
         meshes,
         colliders,
         textures,
+        lights,
+        cameras,
     };
     return gltf;
 }

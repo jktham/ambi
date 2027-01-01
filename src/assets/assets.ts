@@ -5,6 +5,8 @@ import { Vec2, Vec3 } from "../lib/vec";
 import { DEV } from "../main";
 import { Object } from "../game/object";
 import { parseGltf, type GltfStruct } from "./parseGltf";
+import type { PointLight } from "../render/uniforms";
+import type { Camera } from "../game/camera";
 
 /** supported shader filetypes */
 const shaderTypes = ["wgsl"] as const;
@@ -153,6 +155,8 @@ export type Gltf = {
 	meshes: Mesh[];
 	colliders: Collider[];
 	textures: Texture[];
+	lights: PointLight[];
+	cameras: Camera[];
 };
 
 /** loads, processes and caches assets */

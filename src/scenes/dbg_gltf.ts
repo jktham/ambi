@@ -21,6 +21,11 @@ export class DebugGltfScene extends Scene {
 		console.log(gltf);
 
 		for (let obj of gltf.objects) {
+			let phong = new PhongUniforms();
+			phong.light = gltf.lights[0];
+
+			obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+			obj.frag.uniforms = phong;
 			this.objects.push(obj);
 		}
 	}
