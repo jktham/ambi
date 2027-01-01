@@ -1,5 +1,6 @@
-import { MESH_STRIDE, type Mesh, type MeshLabel, type TextureLabel, type Texture, type VertShaderPath, type Shader } from "../assets/assets";
+import { type Mesh, type MeshLabel, type TextureLabel, type Texture, type VertShaderPath, type Shader } from "../assets/assets";
 import { defaultQuadShader } from "../assets/constants";
+import { MESH_STRIDE } from "../assets/constants";
 import type { oid } from "../game/object";
 import { GlobalUniforms, ObjectUniforms, PostBaseUniforms, Uniforms } from "./uniforms";
 import type { Vec2 } from "../lib/vec";

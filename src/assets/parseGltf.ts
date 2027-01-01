@@ -1,0 +1,311 @@
+import { Mat4, Vec2, Vec3, Vec4 } from "../lib/vec";
+import type { Collider, Gltf, GltfPath, Mesh, Texture } from "./assets";
+import { MESH_STRIDE } from "./constants";
+import { generateCollider } from "./generate";
+import { Vertex, parseTexturePNGJPG } from "./parse";
+import { Object } from "../game/object";
+
+export type ElementType = "SCALAR" | "VEC2" | "VEC3" | "VEC4" | "MAT2" | "MAT3" | "MAT4";
+export type ComponentType = 5120 | 5121 | 5122 | 5123 | 5125 | 5126;
+
+export const ComponentBytes: Map<ComponentType, number> = new Map([
+	[5120, 1],
+	[5121, 1],
+	[5122, 2],
+	[5123, 2],
+	[5125, 4],
+	[5126, 4],
+]);
+
+/** .gltf json structure */
+export type GltfStruct = {
+	accessors: {
+		bufferView: number;
+		componentType: ComponentType;
+		count: number;
+		type: ElementType;
+	}[];
+	asset: {
+		generator: string;
+		version: string;
+	};
+	bufferViews: {
+		buffer: number;
+		byteLength: number;
+		byteOffset: number;
+		target: number;
+	}[];
+	buffers: {
+		byteLength: number;
+		uri: string;
+	}[];
+	images: {
+		mimeType: string;
+		name: string;
+		uri: string;
+	}[];
+	materials: {
+		doubleSided: boolean;
+		name: string;
+		pbrMetallicRoughness?: {
+			baseColorFactor?: [number, number, number, number];
+			baseColorTexture?: {
+				index: number;
+			};
+			metallicFactor?: number;
+			roughnessFactor?: number;
+		};
+	}[];
+	meshes: {
+		name: string;
+		primitives: {
+			attributes: {
+				NORMAL: number;
+				POSITION: number;
+				TANGENT?: number;
+				TEXCOORD_0: number;
+				COLOR_0?: number;
+				JOINTS_0?: number;
+				WEIGHTS_0?: number;
+			};
+			indices: number;
+			material: number;
+		}[];
+	}[];
+	nodes: {
+		mesh?: number;
+		name: string;
+		children?: number[];
+		translation?: [number, number, number];
+		rotation?: [number, number, number, number]; // Quat
+		scale?: [number, number, number];
+	}[];
+	samplers: {
+		magFilter: number;
+		minFilter: number;
+	}[];
+	scene: number;
+	scenes: {
+		name: string;
+		nodes: number[];
+	}[];
+	textures: {
+		sampler: number;
+		source: number;
+	}[];
+};
+
+function sliceBuffer(struct: GltfStruct, buffers: ArrayBuffer[], viewIndex: number): ArrayBuffer {
+    const bufferView = struct.bufferViews[viewIndex];
+    const buffer = buffers[bufferView.buffer];
+    const data = buffer.slice(bufferView.byteOffset, bufferView.byteOffset + bufferView.byteLength);
+    return data;
+}
+
+type TypedArray =
+  | Int8Array
+  | Uint8Array
+  | Int16Array
+  | Uint16Array
+  | Uint32Array
+  | Float32Array
+
+function castBuffer(buffer: ArrayBuffer, componentType: ComponentType): TypedArray {
+    switch (componentType) {
+        case 5120: {
+            return new Int8Array(buffer);
+        }
+        case 5121: {
+            return new Uint8Array(buffer);
+        }
+        case 5122: {
+            return new Int16Array(buffer);
+        }
+        case 5123: {
+            return new Uint16Array(buffer);
+        }
+        case 5125: {
+            return new Uint32Array(buffer);
+        }
+        case 5126: {
+            return new Float32Array(buffer);
+        }
+    }
+}
+
+type ElementList = (number | Vec2 | Vec3 | Vec4)[];
+
+function unpackElements(buffer: TypedArray, elementType: ElementType): ElementList {
+    switch (elementType) {
+        case "SCALAR": {
+            const stride = 1;
+            let typed = [];
+            for (let i=0; i<buffer.length; i+=stride) {
+                typed.push(buffer[i]);
+            }
+            return typed;
+        }
+        case "VEC2": {
+            const stride = 2;
+            if (buffer.length % stride != 0) {
+                throw new Error(`bad buffer size for type ${elementType}: ${buffer.length}`);
+            }
+            let typed = [];
+            for (let i=0; i<buffer.length; i+=stride) {
+                typed.push(new Vec2(...buffer.slice(i, i+stride)));
+            }
+            return typed;
+        }
+        case "VEC3": {
+            const stride = 3;
+            if (buffer.length % stride != 0) {
+                throw new Error(`bad buffer size for type ${elementType}: ${buffer.length}`);
+            }
+            let typed = [];
+            for (let i=0; i<buffer.length; i+=stride) {
+                typed.push(new Vec3(...buffer.slice(i, i+stride)));
+            }
+            return typed;
+        }
+        case "VEC4": {
+            const stride = 4;
+            if (buffer.length % stride != 0) {
+                throw new Error(`bad buffer size for type ${elementType}: ${buffer.length}`);
+            }
+            let typed = [];
+            for (let i=0; i<buffer.length; i+=stride) {
+                typed.push(new Vec4(...buffer.slice(i, i+stride)));
+            }
+            return typed;
+        }
+        default: {
+            throw new Error(`unknown accessor type ${elementType}`);
+        }
+    }
+}
+
+function getElementList(struct: GltfStruct, buffers: ArrayBuffer[], accessorIndex: number): ElementList {
+    const accessor = struct.accessors[accessorIndex];
+    const slice = sliceBuffer(struct, buffers, accessor.bufferView);
+    const casted = castBuffer(slice, accessor.componentType);
+    const elements = unpackElements(casted, accessor.type);
+    return elements;
+}
+
+function buildVertexBuffer(indices: number[], pos: Vec3[], uv: Vec2[], normal: Vec3[], color: (Vec3 | Vec4)[] | undefined, tangent: Vec4[] | undefined): Float32Array {
+    if (pos.length != uv.length || 
+        pos.length != normal.length || 
+        color != undefined && pos.length != color.length || 
+        tangent != undefined && pos.length != tangent.length
+    ) {
+        throw new Error(`mismatched data arrays: ${pos.length}, ${uv.length}, ${normal.length}, ${color?.length}, ${tangent?.length}`);
+    }
+
+    let verts: Vertex[] = [];
+    for (let i=0; i<pos.length; i++) {
+        let vertex = new Vertex();
+        vertex.pos = pos[i];
+        vertex.uv = uv[i];
+        vertex.normal = normal[i];
+        if (color != undefined) {
+            let col = color[i];
+            if (col.data.find(v => v > 1)) { // uint color
+                col = col.div(255);
+            }
+            vertex.color = new Vec4(...[...col.data, 1.0]) // alpha 1 if vec3
+        }
+        if (tangent != undefined) {
+            vertex.tangent = new Vec3(...tangent[i].data.slice(0, 3));
+        }
+
+        verts.push(vertex);
+    }
+
+    let data: number[] = [];
+    for (let i of indices) {
+        data.push(...verts[i].flatten());
+    }
+    return new Float32Array(data);
+}
+
+function getBaseTextureIndex(struct: GltfStruct, node: GltfStruct['nodes'][0]): number | undefined {
+    if (node.mesh == undefined) {
+        return undefined;
+    }
+    let mesh = struct.meshes[node.mesh];
+    let primitive = mesh.primitives[0]; // we only use the first one
+    let material = struct.materials[primitive.material];
+    let textureIndex = material?.pbrMetallicRoughness?.baseColorTexture?.index;
+    return textureIndex;
+}
+
+export async function parseGltf(path: GltfPath, struct: GltfStruct, buffers: ArrayBuffer[], imageData: string[]): Promise<Gltf> {
+    let meshes: Mesh[] = [];
+    for (let m of struct.meshes) {
+        let indices = getElementList(struct, buffers, m.primitives[0].indices) as number[];
+        let pos = getElementList(struct, buffers, m.primitives[0].attributes.POSITION) as Vec3[];
+        let uv = getElementList(struct, buffers, m.primitives[0].attributes.TEXCOORD_0) as Vec2[];
+        let normal = getElementList(struct, buffers, m.primitives[0].attributes.NORMAL) as Vec3[];
+        let color = m.primitives[0].attributes.COLOR_0 == undefined ? undefined : getElementList(struct, buffers, m.primitives[0].attributes.COLOR_0) as (Vec3 | Vec4)[];
+        let tangent = m.primitives[0].attributes.TANGENT == undefined ? undefined : getElementList(struct, buffers, m.primitives[0].attributes.TANGENT) as Vec4[];
+        
+        let data = buildVertexBuffer(indices, pos, uv, normal, color, tangent);
+        let mesh: Mesh = {
+            path: `:${path}/${m.name}`,
+            data: data,
+            size: data.length / MESH_STRIDE,
+            stride: MESH_STRIDE,
+        };
+        meshes.push(mesh);
+    }
+
+    let colliders: Collider[] = [];
+    for (let mesh of meshes) {
+        colliders.push(generateCollider(mesh.path, mesh.data));
+    }
+
+    let textures: Texture[] = [];
+    for (let [i, image] of struct.images.entries()) {
+        let texture = await parseTexturePNGJPG(`:${path}/${image.name}`, imageData[i]);
+        textures.push(texture);
+    }
+
+    let objects: Object[] = [];
+    for (let node of struct.nodes) {
+        let obj = new Object();
+        obj.name = node.name;
+        obj.model = Mat4.transform(
+            new Vec3(...(node.translation ?? [])),
+            new Vec3(...(node.rotation ?? [0, 0, 0])), // todo: quat
+            new Vec3(...(node.scale ?? [1, 1, 1]))
+        );
+
+        if (node.mesh != undefined) {
+            obj.mesh = meshes[node.mesh];
+            obj.collider = colliders[node.mesh];
+        }
+
+        const textureIndex = getBaseTextureIndex(struct, node);
+        if (textureIndex != undefined) {
+            obj.frag.textures = [textures[textureIndex]];
+        }
+
+        objects.push(obj);
+    }
+
+    for (let i=0; i<struct.nodes.length; i++) {
+        for (let j of struct.nodes[i].children ?? []) {
+            objects[j].parent = objects[i];
+        }
+    }
+
+    let gltf: Gltf = {
+        path,
+        struct,
+        objects,
+        meshes,
+        colliders,
+        textures,
+    };
+    return gltf;
+}

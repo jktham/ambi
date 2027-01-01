@@ -3,7 +3,7 @@ import type { Object } from "./object";
 import type { Trigger } from "./trigger";
 import { Vec2, Vec3 } from "../lib/vec";
 import type { Camera } from "./camera";
-import type { Assets, FontPath, MaterialPath, MeshPath, ShaderPath, TexturePath } from "../assets/assets";
+import type { Assets, FontPath, GltfPath, MaterialPath, MeshPath, ShaderPath, TexturePath } from "../assets/assets";
 import { PostShaderStage } from "../render/shader_stage";
 import type { Params } from "../gui/params";
 
@@ -42,6 +42,7 @@ export class Scene {
 		bboxes?: MeshPath[],
 		materials?: MaterialPath[],
 		fonts?: FontPath[],
+		gltfs?: GltfPath[],
 	} = {
 		shaders: [],
 		textures: [],
@@ -50,6 +51,7 @@ export class Scene {
 		bboxes: [],
 		materials: [],
 		fonts: [],
+		gltfs: [],
 	}
 
 	/** called after constructor, doesnt rerun on scene reload */

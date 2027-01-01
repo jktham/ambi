@@ -1,8 +1,10 @@
 import { Bbox } from "../game/bbox";
 import { parseMeshOBJ, parseMaterialMTL, parseFontFNT, parseMeshJSON, parseTextureJSON, parseTexturePNGJPG, parseShader } from "./parse";
 import { generateCollider, generateBbox } from "./generate";
-import { Vec2, Vec3, Vec4 } from "../lib/vec";
+import { Vec2, Vec3 } from "../lib/vec";
 import { DEV } from "../main";
+import { Object } from "../game/object";
+import { parseGltf, type GltfStruct } from "./parseGltf";
 
 /** supported shader filetypes */
 const shaderTypes = ["wgsl"] as const;
@@ -61,6 +63,10 @@ type FontTypes = typeof fontTypes[number];
 
 /** path relative to public/fonts/ */
 export type FontPath = `${string}.${FontTypes}`;
+
+
+/** path relative to public/gtlfs/ */
+export type GltfPath = `${string}.gltf`;
 
 
 export type Shader = {
@@ -139,41 +145,14 @@ export type Font = {
 	}[];
 };
 
-
-/** floats per vertex */
-export const MESH_STRIDE = 15;
-
-/** vertex layout helper */
-export class Vertex {
-	pos: Vec3 = new Vec3();
-	normal: Vec3 = new Vec3(0, 0, 1);
-	color: Vec4 = Vec4.splat(1);
-	uv: Vec2 = new Vec2();
-	tangent: Vec3 = new Vec3(1, 0, 0);
-
-	constructor(data?: number[]) {
-		if (data) {
-			if (data.length != MESH_STRIDE) {
-				throw new Error("invalid vertex data");
-			}
-
-			this.pos = new Vec3(...data.slice(0, 3));
-			this.normal = new Vec3(...data.slice(3, 6));
-			this.color = new Vec4(...data.slice(6, 10));
-			this.uv = new Vec2(...data.slice(10, 12));
-			this.tangent = new Vec3(...data.slice(12, 15));
-		}
-	}
-
-	flatten(): number[] {
-		return [
-			this.pos.data,
-			this.normal.data,
-			this.color.data,
-			this.uv.data,
-			this.tangent.data,
-		].flat()
-	}
+/** supports .gltf/.bin split files, .jpg textures */
+export type Gltf = {
+	path: GltfPath;
+	struct: GltfStruct;
+	objects: Object[];
+	meshes: Mesh[];
+	colliders: Collider[];
+	textures: Texture[];
 };
 
 /** loads, processes and caches assets */
@@ -185,6 +164,7 @@ export class Assets {
 	bboxes: Map<MeshLabel, Bbox> = new Map();
 	materials: Map<MaterialPath, Material> = new Map();
 	fonts: Map<FontPath, Font> = new Map();
+	gltfs: Map<GltfPath, Gltf> = new Map();
 
 
 	/** load .wgsl shader from public/shaders/ */
@@ -365,6 +345,46 @@ export class Assets {
 		return font;
 	}
 
+	/** returns gltf struct */
+	async loadGltf(path: GltfPath): Promise<Gltf> {
+		if (this.gltfs.has(path)) {
+			return this.gltfs.get(path)!;
+		}
+
+		const type = path.split(".").pop() || "";
+		if (type != "gltf") {
+			throw new Error(`unknown gltf type: ${path}`);
+		}
+
+		if (!await this.fileExists(`/gltfs/${path}`)) {
+			throw new Error(`gltf does not exist: ${path}`);
+		}
+
+		let file = await this.fetchFile(`/gltfs/${path}`);
+		let struct = JSON.parse(file) as GltfStruct;
+
+		let split = path.split("/");
+		split.pop();
+		let dir = `gltfs/${split.join("/")}`;
+
+		let buffers: ArrayBuffer[] = [];
+		for (let b of struct.buffers) {
+			let buffer = await this.fetchFileBinary(`/${dir}/${b.uri}`);
+			buffers.push(buffer);
+		}
+
+		let imageData: string[] = [];
+		for (let i of struct.images) {
+			let file = await this.fetchFileBase64(`/${dir}/${i.uri}`);
+			imageData.push(file);
+		}
+
+		let gltf = await parseGltf(path, struct, buffers, imageData);
+
+		this.gltfs.set(path, gltf);
+		return gltf;
+	}
+
 	private async fileExists(path: string): Promise<boolean> {
 		try {
 			const gzip = !DEV;
@@ -399,6 +419,17 @@ export class Assets {
 		} catch (e) {
 			console.error(e);
 			return "";
+		}
+	}
+
+	private async fetchFileBinary(path: string): Promise<ArrayBuffer> {
+		try {
+			const gzip = !DEV;
+			let bytes = await fetch(path + (gzip ? ".gz" : "")).then(res => res.bytes());
+			return bytes.buffer;
+		} catch (e) {
+			console.error(e);
+			return new ArrayBuffer();
 		}
 	}
 

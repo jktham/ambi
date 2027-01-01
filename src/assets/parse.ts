@@ -1,5 +1,39 @@
-import { MESH_STRIDE, Vertex, type MaterialPath, type Material, type TexturePath, type FontPath, type Font, type Mesh, type Texture, type ShaderPath, type Shader, type MeshLabel, type TextureLabel } from "./assets";
+import { type MaterialPath, type Material, type TexturePath, type FontPath, type Font, type Mesh, type Texture, type ShaderPath, type Shader, type MeshLabel, type TextureLabel } from "./assets";
 import { Vec3, Vec4, Vec2 } from "../lib/vec";
+import { MESH_STRIDE } from "./constants";
+
+/** vertex layout helper */
+export class Vertex {
+	pos: Vec3 = new Vec3();
+	normal: Vec3 = new Vec3(0, 0, 1);
+	color: Vec4 = Vec4.splat(1);
+	uv: Vec2 = new Vec2();
+	tangent: Vec3 = new Vec3(1, 0, 0);
+
+	constructor(data?: number[]) {
+		if (data) {
+			if (data.length != MESH_STRIDE) {
+				throw new Error("invalid vertex data");
+			}
+
+			this.pos = new Vec3(...data.slice(0, 3));
+			this.normal = new Vec3(...data.slice(3, 6));
+			this.color = new Vec4(...data.slice(6, 10));
+			this.uv = new Vec2(...data.slice(10, 12));
+			this.tangent = new Vec3(...data.slice(12, 15));
+		}
+	}
+
+	flatten(): number[] {
+		return [
+			this.pos.data,
+			this.normal.data,
+			this.color.data,
+			this.uv.data,
+			this.tangent.data,
+		].flat()
+	}
+};
 
 export function parseShader(path: ShaderPath, file: string): Shader {
     let type: "vert" | "frag" | "post" | "any" = "any";

@@ -1,6 +1,6 @@
 import type { Camera } from "../game/camera";
 import type { Profiler } from "../lib/profiler";
-import { MESH_STRIDE } from "../assets/assets";
+import { MESH_STRIDE } from "../assets/constants";
 import type { Scene } from "../game/scene";
 import type { Object } from "../game/object";
 import { GlobalUniforms, ObjectUniforms, PostBaseUniforms } from "./uniforms";

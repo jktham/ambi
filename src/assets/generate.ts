@@ -1,6 +1,8 @@
 import { Bbox } from "../game/bbox";
 import { Vec2, Vec3 } from "../lib/vec";
-import { type Font, type Mesh, Vertex, MESH_STRIDE, type MeshLabel, type Collider } from "./assets";
+import { type Font, type Mesh, type MeshLabel, type Collider } from "./assets";
+import { Vertex } from "./parse";
+import { MESH_STRIDE } from "./constants";
 
 /** returns 2d list of vertex positions from full mesh array */
 export function generateCollider(path: MeshLabel, mesh: Float32Array): Collider {

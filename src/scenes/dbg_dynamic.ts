@@ -3,8 +3,9 @@ import { Object } from "../game/object";
 import { PhongUniforms } from "../render/uniforms";
 import { Mat4, Vec3, Vec4 } from "../lib/vec";
 import type { Player } from "../game/player";
-import { MESH_STRIDE, type Assets, type Mesh, type Texture } from "../assets/assets";
+import { type Assets, type Mesh, type Texture } from "../assets/assets";
 import { generateCollider } from "../assets/generate";
+import { MESH_STRIDE } from "../assets/constants";
 
 export class DebugDynamicScene extends Scene {
 	phong = new PhongUniforms();

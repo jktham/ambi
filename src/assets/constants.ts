@@ -1,4 +1,7 @@
-import { type Mesh, MESH_STRIDE, type Texture, type Shader } from "./assets";
+import { type Mesh, type Texture, type Shader } from "./assets";
+
+/** floats per vertex */
+export const MESH_STRIDE = 15;
 
 // gimbal.obj
 const gimbalVerts = [
