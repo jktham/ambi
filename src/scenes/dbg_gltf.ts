@@ -1,10 +1,9 @@
 import type { Assets } from "../assets/assets";
-import { generateTextMesh } from "../assets/generate";
 import { Object } from "../game/object";
 import type { Player } from "../game/player";
 import { Scene } from "../game/scene";
 import { Mat4, Vec2, Vec3 } from "../lib/vec";
-import { PhongUniforms, Uniforms } from "../render/uniforms";
+import { PhongUniforms } from "../render/uniforms";
 
 
 export class DebugGltfScene extends Scene {
@@ -15,25 +14,25 @@ export class DebugGltfScene extends Scene {
 		this.spawnPos = new Vec3(0, 2, 5);
 
 		this.preload = {
-			gltfs: ["test/dbg_gltf.gltf"],
+			gltfs: ["gltfs/test/dbg_gltf.gltf"],
 		};
 	}
 	
 	async init(assets: Assets) {
-		let gltf = await assets.loadGltf("test/dbg_gltf.gltf");
+		let gltf = await assets.loadGltf("gltfs/test/dbg_gltf.gltf");
 		console.log(gltf);
 
 		for (let obj of gltf.objects) {
 			let phong = new PhongUniforms();
 			phong.light = gltf.lights[0];
 
-			obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+			obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 			obj.frag.uniforms = phong;
 			this.objects.push(obj);
 		}
 
 		let pbrCube = this.getObject("PbrCube")!;
-		pbrCube.frag.shader = await assets.loadShader("world/phong_material.frag.wgsl");
+		pbrCube.frag.shader = await assets.loadShader("shaders/world/phong_material.frag.wgsl");
 		pbrCube.frag.textures = [
 			gltf.textures.find(t => t.path.endsWith("brick"))!,
 			gltf.textures.find(t => t.path.includes("brick_normal"))!,
@@ -46,32 +45,29 @@ export class DebugGltfScene extends Scene {
 
 			let tangentCubeLocal = new Object();
 			tangentCubeLocal.name = "TangentCubeLocal" + mode;
-			tangentCubeLocal.mesh = await assets.loadMesh("cube.obj");
+			tangentCubeLocal.mesh = await assets.loadMesh("meshes/cube.obj");
 			tangentCubeLocal.model = Mat4.translate(offset)
-			tangentCubeLocal.frag.shader = await assets.loadShader(`world/${mode}.frag.wgsl`);
-			tangentCubeLocal.frag.uniforms = new Uniforms();
-			tangentCubeLocal.frag.textures = [await assets.loadTexture("house.jpg")];
+			tangentCubeLocal.frag.shader = await assets.loadShader(`shaders/world/${mode}.frag.wgsl`);
+			tangentCubeLocal.frag.textures = [await assets.loadTexture("textures/house.jpg")];
 			this.objects.push(tangentCubeLocal);
 
 			offset.x += 4;
 			let tangentCubeLocalDefault = new Object();
 			tangentCubeLocalDefault.name = "TangentCubeLocalDefault" + mode;
-			tangentCubeLocalDefault.mesh = await assets.loadMesh("default_cube.obj");
+			tangentCubeLocalDefault.mesh = await assets.loadMesh("meshes/default_cube.obj");
 			tangentCubeLocalDefault.model = Mat4.translate(offset)
-			tangentCubeLocalDefault.frag.shader = await assets.loadShader(`world/${mode}.frag.wgsl`);
-			tangentCubeLocalDefault.frag.uniforms = new Uniforms();
-			tangentCubeLocalDefault.frag.textures = [await assets.loadTexture("house.jpg")];
+			tangentCubeLocalDefault.frag.shader = await assets.loadShader(`shaders/world/${mode}.frag.wgsl`);
+			tangentCubeLocalDefault.frag.textures = [await assets.loadTexture("textures/house.jpg")];
 			tangentCubeLocalDefault.uv_scale = new Vec2(4, 4);
 			this.objects.push(tangentCubeLocalDefault);
 
 			offset.x += 4;
 			let tangentCubeLocalDefaultGltf = new Object();
 			tangentCubeLocalDefaultGltf.name = "TangentCubeLocalDefaultGltf" + mode;
-			tangentCubeLocalDefaultGltf.mesh = (await assets.loadGltf("test/default_cube.gltf")).objects[0].mesh;
+			tangentCubeLocalDefaultGltf.mesh = (await assets.loadGltf("gltfs/test/default_cube.gltf")).objects[0].mesh;
 			tangentCubeLocalDefaultGltf.model = Mat4.translate(offset)
-			tangentCubeLocalDefaultGltf.frag.shader = await assets.loadShader(`world/${mode}.frag.wgsl`);
-			tangentCubeLocalDefaultGltf.frag.uniforms = new Uniforms();
-			tangentCubeLocalDefaultGltf.frag.textures = [await assets.loadTexture("house.jpg")];
+			tangentCubeLocalDefaultGltf.frag.shader = await assets.loadShader(`shaders/world/${mode}.frag.wgsl`);
+			tangentCubeLocalDefaultGltf.frag.textures = [await assets.loadTexture("textures/house.jpg")];
 			tangentCubeLocalDefaultGltf.uv_scale = new Vec2(4, 4);
 			this.objects.push(tangentCubeLocalDefaultGltf);
 		}

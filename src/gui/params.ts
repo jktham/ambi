@@ -1,4 +1,4 @@
-import type { Assets, BuiltinTextureLabel, Collider, Mesh, MeshLabel, Shader, ShaderPath, Texture, TextureLabel } from "../assets/assets";
+import type { Assets, BuiltinTextureLabel, Collider, Mesh, MeshPath, Shader, ShaderPath, Texture, TexturePath } from "../assets/assets";
 import type { Object } from "../game/object";
 import type { Scene } from "../game/scene";
 import { type FragShaderStage, type PostShaderStage, type VertShaderStage } from "../render/shader_stage";
@@ -143,20 +143,20 @@ export async function deserializeParam(str: string, type: ParamType, assets: Ass
         }
         case "texture": {
             try {
-                return await assets.loadTexture(str as TextureLabel);
+                return await assets.loadTexture(str as TexturePath);
             } catch(e) {
                 console.error(e);
                 console.warn("params: falling back to texture error.png");
-                return await assets.loadTexture("error.png");
+                return await assets.loadTexture("textures/error.png");
             }
         }
         case "mesh": {
             try {
-                return await assets.loadMesh(str as MeshLabel);
+                return await assets.loadMesh(str as MeshPath);
             } catch(e) {
                 console.error(e);
                 console.warn("params: falling back to mesh error.obj");
-                return await assets.loadMesh("error.obj");
+                return await assets.loadMesh("meshes/error.obj");
             }
         }
         case "shader": {
@@ -169,11 +169,11 @@ export async function deserializeParam(str: string, type: ParamType, assets: Ass
         }
         case "collider": {
             try {
-                return await assets.loadCollider(str as MeshLabel);
+                return await assets.loadCollider(str as MeshPath);
             } catch(e) {
                 console.error(e);
                 console.warn("params: falling back to collider cube.obj");
-                return await assets.loadCollider("cube.obj");
+                return await assets.loadCollider("meshes/cube.obj");
             }
         }
         default: {

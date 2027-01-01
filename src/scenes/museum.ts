@@ -70,17 +70,17 @@ export class MuseumScene extends Scene {
 		}
 
 		this.preload = {
-			shaders: ["post/outline.frag.wgsl", "world/rainbow.frag.wgsl", "world/glitch.vert.wgsl", "world/explode.vert.wgsl", "world/phong.frag.wgsl", "world/rayspheres.frag.wgsl", "world/wireframe.frag.wgsl", "world/skybox.frag.wgsl", "world/px_rainbow.frag.wgsl", "world/pulse.frag.wgsl", "world/base.frag.wgsl", "world/ripple.vert.wgsl", "world/noise.frag.wgsl", "world/instanced.vert.wgsl", "world/portal.frag.wgsl"],
-			textures: ["colors/white.png", "test_trans.png", "test_trans2.png", "error.png", "materials/brick.jpg", "fonts/noto_outline.png", "skybox/pure_clouds.jpg", "skybox/pure_cloudy.jpg", "skybox/pure_stars.jpg", "skybox/desert_stars.jpg"],
-			meshes: ["museum/monke_lod0.obj", "museum/monke_lod1.obj", "museum/monke_lod2.obj", "museum/monke_lod3.obj", "museum/monke_lod4.obj", "museum/monke_lod5.obj", "museum/monke_lod6.obj", "monke.obj", "museum/tree.obj", "cube.obj", "quad_v.obj", "uvsphere.obj", "icosphere.obj", "torus.obj", "cube.obj", "quad.obj", "grid.obj", "error.obj", "museum/room.obj", "museum/tunnel.obj", "museum/pillar.obj", "museum/portal_h.obj", "museum/portal_frame.obj"],
-			colliders: ["cube.obj", "museum/room.obj", "museum/tunnel.obj", "museum/pillar.obj", "museum/portal_frame.obj", "museum/tree_collider.obj"],
-			bboxes: ["museum/portal_h.obj", "museum/portal_v.obj"],
-			fonts: ["noto_outline.fnt"],
+			shaders: ["shaders/post/outline.frag.wgsl", "shaders/world/rainbow.frag.wgsl", "shaders/world/glitch.vert.wgsl", "shaders/world/explode.vert.wgsl", "shaders/world/phong.frag.wgsl", "shaders/world/rayspheres.frag.wgsl", "shaders/world/wireframe.frag.wgsl", "shaders/world/skybox.frag.wgsl", "shaders/world/px_rainbow.frag.wgsl", "shaders/world/pulse.frag.wgsl", "shaders/world/base.frag.wgsl", "shaders/world/ripple.vert.wgsl", "shaders/world/noise.frag.wgsl", "shaders/world/instanced.vert.wgsl", "shaders/world/portal.frag.wgsl"],
+			textures: ["textures/colors/white.png", "textures/test_trans.png", "textures/test_trans2.png", "textures/error.png", "textures/materials/brick.jpg", "fonts/noto_outline.png", "textures/skybox/pure_clouds.jpg", "textures/skybox/pure_cloudy.jpg", "textures/skybox/pure_stars.jpg", "textures/skybox/desert_stars.jpg"],
+			meshes: ["meshes/museum/monke_lod0.obj", "meshes/museum/monke_lod1.obj", "meshes/museum/monke_lod2.obj", "meshes/museum/monke_lod3.obj", "meshes/museum/monke_lod4.obj", "meshes/museum/monke_lod5.obj", "meshes/museum/monke_lod6.obj", "meshes/monke.obj", "meshes/museum/tree.obj", "meshes/cube.obj", "meshes/quad_v.obj", "meshes/uvsphere.obj", "meshes/icosphere.obj", "meshes/torus.obj", "meshes/cube.obj", "meshes/quad.obj", "meshes/grid.obj", "meshes/error.obj", "meshes/museum/room.obj", "meshes/museum/tunnel.obj", "meshes/museum/pillar.obj", "meshes/museum/portal_h.obj", "meshes/museum/portal_frame.obj"],
+			colliders: ["meshes/cube.obj", "meshes/museum/room.obj", "meshes/museum/tunnel.obj", "meshes/museum/pillar.obj", "meshes/museum/portal_frame.obj", "meshes/museum/tree_collider.obj"],
+			bboxes: ["meshes/museum/portal_h.obj", "meshes/museum/portal_v.obj"],
+			fonts: ["fonts/noto_outline.fnt"],
 		};
 	}
 
 	async constructorAsync(assets: Assets) {
-		this.post.shader = await assets.loadShader("post/outline.frag.wgsl");
+		this.post.shader = await assets.loadShader("shaders/post/outline.frag.wgsl");
 	}
 
 	reset() {
@@ -115,11 +115,11 @@ export class MuseumScene extends Scene {
 			obj.name = `monke_lod${i}`;
 			obj.tags = [`lod${i}`, "lookatplayersmooth"];
 			obj.model = Mat4.transform(new Vec3(0, 5, 0), new Vec3(0, 0, 0), 3);
-			obj.mesh = await assets.loadMesh(`museum/monke_lod${i}.obj`);
-			obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+			obj.mesh = await assets.loadMesh(`meshes/museum/monke_lod${i}.obj`);
+			obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 			obj.mask = 0;
-			obj.frag.shader = await assets.loadShader("world/rainbow.frag.wgsl");
-			obj.vert.shader = await assets.loadShader("world/glitch.vert.wgsl");
+			obj.frag.shader = await assets.loadShader("shaders/world/rainbow.frag.wgsl");
+			obj.vert.shader = await assets.loadShader("shaders/world/glitch.vert.wgsl");
 			this.roomObjects[r].push(obj);
 		}
 
@@ -128,11 +128,11 @@ export class MuseumScene extends Scene {
 			obj.name = `monke_explode_${i}`;
 			obj.tags = ["rotate", "explode"];
 			obj.model = Mat4.transform(rndvec3(new Vec3(-16, 1, -16), new Vec3(16, 18, 16)), rndvec3().mul(Math.PI), rnd(0.4, 0.8));
-			obj.mesh = await assets.loadMesh(`monke.obj`);
-			obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+			obj.mesh = await assets.loadMesh(`meshes/monke.obj`);
+			obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 			obj.mask = 0;
-			obj.frag.shader = await assets.loadShader("world/rainbow.frag.wgsl");
-			obj.vert.shader = await assets.loadShader("world/explode.vert.wgsl");
+			obj.frag.shader = await assets.loadShader("shaders/world/rainbow.frag.wgsl");
+			obj.vert.shader = await assets.loadShader("shaders/world/explode.vert.wgsl");
 			obj.vert.config.x = 1.0; // explode scale
 			this.roomObjects[r].push(obj);
 		}
@@ -146,24 +146,24 @@ export class MuseumScene extends Scene {
 		let obj = new Object();
 		obj.name = "tree";
 		obj.model = Mat4.transform(new Vec3(0, 1, 0), new Vec3(0, 0, 0), 0.9);
-		obj.mesh = await assets.loadMesh("museum/tree.obj");
+		obj.mesh = await assets.loadMesh("meshes/museum/tree.obj");
 		obj.z_sort = true;
 		obj.color = new Vec4(1, 1, 1, 1);
-		obj.collider = await assets.loadCollider("museum/tree_collider.obj");
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.collider = await assets.loadCollider("meshes/museum/tree_collider.obj");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
 		obj.name = "orbs_center";
 		obj.model = Mat4.transform(new Vec3(0, 4, 0), new Vec3(0, 0, 0), 1);
-		obj.mesh = await assets.loadMesh("cube.obj");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
 		obj.z = 0.001;
 		obj.color = new Vec4(1, 1, 1, 1);
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = MASK_OUTLINE_EXT_ONLY;
-		obj.frag.shader = await assets.loadShader("world/rayspheres.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/rayspheres.frag.wgsl");
 		let rayspheresUniforms = new RayspheresUniforms();
 		rayspheresUniforms.sphere_count = 1;
 		rayspheresUniforms.spheres = [{
@@ -182,12 +182,12 @@ export class MuseumScene extends Scene {
 		obj = new Object();
 		obj.name = "orbs_west";
 		obj.model = Mat4.transform(new Vec3(-10, 2, 0), new Vec3(0, rad(-90), 0), 1);
-		obj.mesh = await assets.loadMesh("quad_v.obj");
+		obj.mesh = await assets.loadMesh("meshes/quad_v.obj");
 		obj.z_sort = true;
 		obj.color = new Vec4(1, 1, 1, 1);
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = MASK_OUTLINE_EXT_ONLY;
-		obj.frag.shader = await assets.loadShader("world/rayspheres.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/rayspheres.frag.wgsl");
 		rayspheresUniforms = new RayspheresUniforms();
 		rayspheresUniforms.sphere_count = 1;
 		rayspheresUniforms.spheres = [{
@@ -206,12 +206,12 @@ export class MuseumScene extends Scene {
 		obj = new Object();
 		obj.name = "orbs_east";
 		obj.model = Mat4.transform(new Vec3(10, 2, 0), new Vec3(0, rad(90), 0), 1);
-		obj.mesh = await assets.loadMesh("quad_v.obj");
+		obj.mesh = await assets.loadMesh("meshes/quad_v.obj");
 		obj.z_sort = true;
 		obj.color = new Vec4(1, 1, 1, 1);
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = MASK_OUTLINE_EXT_ONLY;
-		obj.frag.shader = await assets.loadShader("world/rayspheres.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/rayspheres.frag.wgsl");
 		rayspheresUniforms = new RayspheresUniforms();
 		rayspheresUniforms.sphere_count = 1;
 		rayspheresUniforms.spheres = [{
@@ -230,12 +230,12 @@ export class MuseumScene extends Scene {
 		obj = new Object();
 		obj.name = "orbs_north";
 		obj.model = Mat4.transform(new Vec3(0, 2, -10), new Vec3(0, rad(180), 0), 1);
-		obj.mesh = await assets.loadMesh("quad_v.obj");
+		obj.mesh = await assets.loadMesh("meshes/quad_v.obj");
 		obj.z_sort = true;
 		obj.color = new Vec4(1, 1, 1, 1);
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = MASK_OUTLINE_EXT_ONLY;
-		obj.frag.shader = await assets.loadShader("world/rayspheres.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/rayspheres.frag.wgsl");
 		rayspheresUniforms = new RayspheresUniforms();
 		rayspheresUniforms.sphere_count = 1;
 		rayspheresUniforms.spheres = [{
@@ -254,12 +254,12 @@ export class MuseumScene extends Scene {
 		obj = new Object();
 		obj.name = "orbs_south";
 		obj.model = Mat4.transform(new Vec3(0, 2, 10), new Vec3(0, rad(0), 0), 1);
-		obj.mesh = await assets.loadMesh("quad_v.obj");
+		obj.mesh = await assets.loadMesh("meshes/quad_v.obj");
 		obj.z_sort = true;
 		obj.color = new Vec4(1, 1, 1, 1);
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = MASK_OUTLINE_EXT_ONLY;
-		obj.frag.shader = await assets.loadShader("world/rayspheres.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/rayspheres.frag.wgsl");
 		rayspheresUniforms = new RayspheresUniforms();
 		rayspheresUniforms.sphere_count = 1;
 		rayspheresUniforms.spheres = [{
@@ -284,65 +284,65 @@ export class MuseumScene extends Scene {
 		obj = new Object();
 		obj.name = "trans_cube_center";
 		obj.model = Mat4.transform(new Vec3(0, 2, 0), new Vec3(0, 0, 0), 1);
-		obj.mesh = await assets.loadMesh("cube.obj");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
 		obj.color = new Vec4(0, 0.2, 1, 0.4);
-		obj.collider = await assets.loadCollider("cube.obj");
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.collider = await assets.loadCollider("meshes/cube.obj");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = 0;
 		obj.cull = 1.0;
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.roomObjects[r].push(obj);
 		
 		obj = new Object();
 		obj.name = "trans_cube_east";
 		obj.model = Mat4.transform(new Vec3(10, 2, 0), new Vec3(0, 0, 0), 1);
-		obj.mesh = await assets.loadMesh("cube.obj");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
 		obj.color = new Vec4(1, 0, 0.86, 0.0001);
-		obj.collider = await assets.loadCollider("cube.obj");
-		obj.frag.textures[0] = await assets.loadTexture("test_trans.png");
+		obj.collider = await assets.loadCollider("meshes/cube.obj");
+		obj.frag.textures[0] = await assets.loadTexture("textures/test_trans.png");
 		obj.mask = 0;
 		obj.cull = 0.0;
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.roomObjects[r].push(obj);
 		
 		obj = new Object();
 		obj.name = "trans_cube_west";
 		obj.model = Mat4.transform(new Vec3(-10, 2, 0), new Vec3(0, 0, 0), 1);
-		obj.mesh = await assets.loadMesh("cube.obj");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
 		obj.color = new Vec4(0, 0, 1, 1);
-		obj.collider = await assets.loadCollider("cube.obj");
-		obj.frag.textures[0] = await assets.loadTexture("test_trans2.png");
+		obj.collider = await assets.loadCollider("meshes/cube.obj");
+		obj.frag.textures[0] = await assets.loadTexture("textures/test_trans2.png");
 		obj.mask = 0;
 		obj.cull = 0.0;
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.roomObjects[r].push(obj);
 		
 		obj = new Object();
 		obj.name = "trans_cube_south";
 		obj.model = Mat4.transform(new Vec3(0, 2, 10), new Vec3(0, 0, 0), 1);
-		obj.mesh = await assets.loadMesh("cube.obj");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
 		obj.color = new Vec4(0, 0, 0, 0.1);
-		obj.collider = await assets.loadCollider("cube.obj");
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.collider = await assets.loadCollider("meshes/cube.obj");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = 0;
 		obj.cull = -1.0;
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.roomObjects[r].push(obj);
 		
 		obj = new Object();
 		obj.name = "wireframe_cube_north";
 		obj.model = Mat4.transform(new Vec3(0, 2, -10), new Vec3(0, 0, 0), 1);
-		obj.mesh = await assets.loadMesh("cube.obj");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
 		obj.color = new Vec4(0, 0, 0, 1);
-		obj.collider = await assets.loadCollider("cube.obj");
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.collider = await assets.loadCollider("meshes/cube.obj");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = MASK_OUTLINE_NONE;
 		obj.cull = 0.0;
-		obj.frag.shader = await assets.loadShader("world/wireframe.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/wireframe.frag.wgsl");
 		obj.frag.config.x = 4.0; // line width
 		this.roomObjects[r].push(obj);
 
@@ -356,11 +356,11 @@ export class MuseumScene extends Scene {
 		obj.name = "rayspheres_cube";
 		obj.tags = ["spheres"];
 		obj.model = Mat4.transform(new Vec3(0, 5, 0), new Vec3(0, 0, 0), new Vec3(4, 4, 4));
-		obj.mesh = await assets.loadMesh("cube.obj");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
 		obj.color = new Vec4(1, 1, 1, 1);
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = MASK_OUTLINE_EXT_ONLY;
-		obj.frag.shader = await assets.loadShader("world/rayspheres.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/rayspheres.frag.wgsl");
 		rayspheresUniforms = new RayspheresUniforms();
 		rayspheresUniforms.sphere_count = 16;
 		rayspheresUniforms.spheres = new Array(rayspheresUniforms.sphere_count).fill(0).map((_, i) => {
@@ -388,8 +388,8 @@ export class MuseumScene extends Scene {
 		obj.name = "sky_orb";
 		obj.tags = ["pulse"];
 		obj.model = Mat4.transform(new Vec3(0, 10, 0), new Vec3(0, 0, 0), 7);
-		obj.mesh = await assets.loadMesh("uvsphere.obj");
-		obj.frag.shader = await assets.loadShader("world/skybox.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/uvsphere.obj");
+		obj.frag.shader = await assets.loadShader("shaders/world/skybox.frag.wgsl");
 		this.roomObjects[r].push(obj);
 
 
@@ -401,116 +401,116 @@ export class MuseumScene extends Scene {
 		obj = new Object();
 		obj.name = "rainbow_cube_frame";
 		obj.model = Mat4.transform(new Vec3(0, 12, 0), new Vec3(rad(35.26), 0, rad(45)), 4);
-		obj.mesh = await assets.loadMesh("cube.obj");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
 		obj.color = new Vec4(0, 0, 0, 1);
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = MASK_OUTLINE_WHITE;
 		obj.tags = ["rotate-Y"];
 		obj.cull = -1.0;
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
 		obj.name = "rainbow_monke";
 		obj.model = Mat4.transform(new Vec3(0, 12, 0), rndvec3().mul(Math.PI), 2);
-		obj.mesh = await assets.loadMesh("monke.obj");
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.mesh = await assets.loadMesh("meshes/monke.obj");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = MASK_OUTLINE_NONE;
 		obj.tags = ["rotateY"];
-		obj.frag.shader = await assets.loadShader("world/px_rainbow.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/px_rainbow.frag.wgsl");
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
 		obj.name = "pedestal_nw";
 		obj.model = Mat4.transform(new Vec3(-10, 2, -10), new Vec3(0, 0, 0), 1);
-		obj.mesh = await assets.loadMesh("cube.obj");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
 		obj.color = new Vec4(0, 0, 0, 1);
-		obj.collider = await assets.loadCollider("cube.obj");
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.collider = await assets.loadCollider("meshes/cube.obj");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = MASK_OUTLINE_WHITE;
 		obj.cull = -1.0;
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
 		obj.name = "rainbow_cube";
 		obj.model = Mat4.transform(new Vec3(-10, 2, -10), rndvec3().mul(Math.PI), 0.3);
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = MASK_OUTLINE_NONE;
 		obj.tags = ["rotateY"];
-		obj.frag.shader = await assets.loadShader("world/px_rainbow.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/px_rainbow.frag.wgsl");
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
 		obj.name = "pedestal_ne";
 		obj.model = Mat4.transform(new Vec3(10, 2, -10), new Vec3(0, 0, 0), 1);
-		obj.mesh = await assets.loadMesh("cube.obj");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
 		obj.color = new Vec4(0, 0, 0, 1);
-		obj.collider = await assets.loadCollider("cube.obj");
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.collider = await assets.loadCollider("meshes/cube.obj");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = MASK_OUTLINE_WHITE;
 		obj.cull = -1.0;
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
 		obj.name = "rainbow_torus";
 		obj.model = Mat4.transform(new Vec3(10, 2, -10), rndvec3().mul(Math.PI), 0.5);
-		obj.mesh = await assets.loadMesh("torus.obj");
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.mesh = await assets.loadMesh("meshes/torus.obj");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = MASK_OUTLINE_NONE;
 		obj.tags = ["rotateY"];
-		obj.frag.shader = await assets.loadShader("world/px_rainbow.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/px_rainbow.frag.wgsl");
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
 		obj.name = "pedestal_sw";
 		obj.model = Mat4.transform(new Vec3(-10, 2, 10), new Vec3(0, 0, 0), 1);
-		obj.mesh = await assets.loadMesh("cube.obj");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
 		obj.color = new Vec4(0, 0, 0, 1);
-		obj.collider = await assets.loadCollider("cube.obj");
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.collider = await assets.loadCollider("meshes/cube.obj");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = MASK_OUTLINE_WHITE;
 		obj.cull = -1.0;
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
 		obj.name = "rainbow_icosphere";
 		obj.model = Mat4.transform(new Vec3(-10, 2, 10), rndvec3().mul(Math.PI), 0.4);
-		obj.mesh = await assets.loadMesh("icosphere.obj");
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.mesh = await assets.loadMesh("meshes/icosphere.obj");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = MASK_OUTLINE_NONE;
 		obj.tags = ["rotateY"];
-		obj.frag.shader = await assets.loadShader("world/px_rainbow.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/px_rainbow.frag.wgsl");
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
 		obj.name = "pedestal_se";
 		obj.model = Mat4.transform(new Vec3(10, 2, 10), new Vec3(0, 0, 0), 1);
-		obj.mesh = await assets.loadMesh("cube.obj");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
 		obj.color = new Vec4(0, 0, 0, 1);
-		obj.collider = await assets.loadCollider("cube.obj");
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.collider = await assets.loadCollider("meshes/cube.obj");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = MASK_OUTLINE_WHITE;
 		obj.cull = -1.0;
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
 		obj.name = "rainbow_quad";
 		obj.model = Mat4.transform(new Vec3(10, 2, 10), rndvec3().mul(Math.PI), 0.5);
-		obj.mesh = await assets.loadMesh("quad.obj");
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.mesh = await assets.loadMesh("meshes/quad.obj");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = MASK_OUTLINE_NONE;
 		obj.tags = ["rotateY"];
-		obj.frag.shader = await assets.loadShader("world/px_rainbow.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/px_rainbow.frag.wgsl");
 		this.roomObjects[r].push(obj);
 
 
@@ -522,13 +522,13 @@ export class MuseumScene extends Scene {
 		obj = new Object();
 		obj.name = "wave_plane";
 		obj.model = Mat4.transform(new Vec3(0, 0.01, 0), new Vec3(), 10.0);
-		obj.mesh = await assets.loadMesh("grid.obj");
-		obj.frag.textures = [await assets.loadTexture("materials/brick.jpg")];
+		obj.mesh = await assets.loadMesh("meshes/grid.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/materials/brick.jpg")];
 		obj.mask = 0;
 		obj.uv_scale = new Vec2(4.0, 4.0);
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
-		obj.vert.shader = await assets.loadShader("world/ripple.vert.wgsl");
+		obj.vert.shader = await assets.loadShader("shaders/world/ripple.vert.wgsl");
 		obj.vert.config.x = 0.05; // ripple amplitude
 		obj.vert.config.y = 0.25; // ripple speed
 		obj.vert.config.z = 0.5; // ripple scale
@@ -544,10 +544,10 @@ export class MuseumScene extends Scene {
 		obj.name = "error";
 		obj.tags = ["lookatplayer", "scalewithplayer"]
 		obj.model = Mat4.transform(new Vec3(0, 1.95, 0), new Vec3(), 1.0);
-		obj.mesh = await assets.loadMesh("error.obj");
-		obj.frag.textures = [await assets.loadTexture("error.png")];
+		obj.mesh = await assets.loadMesh("meshes/error.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/error.png")];
 		obj.mask = MASK_OUTLINE_EXT_ONLY;
-		obj.frag.shader = await assets.loadShader("world/pulse.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/pulse.frag.wgsl");
 		obj.frag.config.x = 2.0; // speed
 		obj.frag.config.y = 0.5; // min
 		obj.frag.config.z = 1.0; // max
@@ -562,9 +562,9 @@ export class MuseumScene extends Scene {
 		obj = new Object();
 		obj.name = "framebuffer_cube";
 		obj.model = Mat4.transform(new Vec3(0, 2, 0), new Vec3(), new Vec3(16/9, 1, 16/9));
-		obj.mesh = await assets.loadMesh("cube.obj");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
 		obj.frag.textures = [await assets.loadTexture("$framebuffer")];
-		obj.frag.shader = await assets.loadShader("world/base.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/base.frag.wgsl");
 		this.roomObjects[r].push(obj);
 
 		// room 10: mirror
@@ -575,8 +575,8 @@ export class MuseumScene extends Scene {
 		obj = new Object();
 		obj.name = "floor_blue";
 		obj.model = Mat4.transform(new Vec3(0, 0.01, 4), new Vec3(0, 0, 0), new Vec3(8, 1, 4));
-		obj.mesh = await assets.loadMesh("quad.obj");
-		obj.frag.textures = [await assets.loadTexture("colors/white.png")];
+		obj.mesh = await assets.loadMesh("meshes/quad.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/colors/white.png")];
 		obj.color = Vec4.fromHex("#0065ff");
 		obj.mask = MASK_OUTLINE_NONE;
 		this.roomObjects[r].push(obj);
@@ -584,8 +584,8 @@ export class MuseumScene extends Scene {
 		obj = new Object();
 		obj.name = "floor_orange";
 		obj.model = Mat4.transform(new Vec3(0, 0.01, -4), new Vec3(0, 0, 0), new Vec3(8, 1, 4));
-		obj.mesh = await assets.loadMesh("quad.obj");
-		obj.frag.textures = [await assets.loadTexture("colors/white.png")];
+		obj.mesh = await assets.loadMesh("meshes/quad.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/colors/white.png")];
 		obj.color = Vec4.fromHex("#ff5d00");
 		obj.mask = MASK_OUTLINE_NONE;
 		this.roomObjects[r].push(obj);
@@ -593,22 +593,22 @@ export class MuseumScene extends Scene {
 		obj = new Object();
 		obj.name = "portal_frame";
 		obj.model = Mat4.transform(new Vec3(0, -0.01, 0), new Vec3(0, rad(0), 0), 1);
-		obj.mesh = await assets.loadMesh("museum/portal_frame.obj");
-		obj.collider = await assets.loadCollider("museum/portal_frame.obj");
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.mesh = await assets.loadMesh("meshes/museum/portal_frame.obj");
+		obj.collider = await assets.loadCollider("meshes/museum/portal_frame.obj");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = 2;
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.roomObjects[r].push(obj);
 
 		obj = new Object();
 		obj.name = "portal";
 		obj.model = Mat4.transform(new Vec3(0, 2-0.01, 0), new Vec3(0, rad(0), 0), new Vec3(1, 2, 1));
-		obj.mesh = await assets.loadMesh("quad_v.obj");
+		obj.mesh = await assets.loadMesh("meshes/quad_v.obj");
 		obj.frag.textures = [await assets.loadTexture("$portal_0")];
 		obj.portal_visible = [false];
 		obj.mask = MASK_OUTLINE_NONE;
-		obj.frag.shader = await assets.loadShader("world/portal.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/portal.frag.wgsl");
 		this.roomObjects[r].push(obj);
 
 		let ptf = Mat4.rotateY(rad(180));
@@ -633,12 +633,12 @@ export class MuseumScene extends Scene {
 		obj = new Object();
 		obj.name = "outer_rooms";
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(0, 0, 0), 1);
-		obj.mesh = await assets.loadMesh("museum/room.obj");
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.mesh = await assets.loadMesh("meshes/museum/room.obj");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = 0;
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
-		obj.vert.shader = await assets.loadShader("world/instanced.vert.wgsl");
+		obj.vert.shader = await assets.loadShader("shaders/world/instanced.vert.wgsl");
 		let inst = new InstancedUniforms();
 		inst.instanceCount = 4;
 		inst.models = [
@@ -654,13 +654,13 @@ export class MuseumScene extends Scene {
 		obj = new Object();
 		obj.name = "outer_room_walls";
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(0, 0, 0), 1);
-		obj.mesh = await assets.loadMesh("quad_v.obj");
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.mesh = await assets.loadMesh("meshes/quad_v.obj");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = 0;
 		obj.color = new Vec4(0, 0, 0, 1);
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
-		obj.vert.shader = await assets.loadShader("world/instanced.vert.wgsl");
+		obj.vert.shader = await assets.loadShader("shaders/world/instanced.vert.wgsl");
 		inst = new InstancedUniforms();
 		inst.instanceCount = 4;
 		inst.models = [
@@ -865,12 +865,12 @@ export class MuseumScene extends Scene {
 		let obj = new Object();
 		obj.name = "room";
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(0, 0, 0), 1);
-		obj.mesh = await assets.loadMesh("museum/room.obj");
-		obj.collider = await assets.loadCollider("museum/room.obj");
-		obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+		obj.mesh = await assets.loadMesh("meshes/museum/room.obj");
+		obj.collider = await assets.loadCollider("meshes/museum/room.obj");
+		obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 		obj.mask = 1;
 		obj.z = 1000.0;
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		objects.push(obj);
 		
@@ -890,12 +890,12 @@ export class MuseumScene extends Scene {
 			let obj = new Object();
 			obj.name = `tunnel_${i}`;
 			obj.model = Mat4.transform(positions[i], rotations[i], 1);
-			obj.mesh = await assets.loadMesh("museum/tunnel.obj");
-			obj.collider = await assets.loadCollider("museum/tunnel.obj");
-			obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+			obj.mesh = await assets.loadMesh("meshes/museum/tunnel.obj");
+			obj.collider = await assets.loadCollider("meshes/museum/tunnel.obj");
+			obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 			obj.mask = 2;
 			obj.z = 1000.0;
-			obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+			obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 			obj.frag.uniforms = this.phong;
 			objects.push(obj);
 		}
@@ -910,12 +910,12 @@ export class MuseumScene extends Scene {
 			let obj = new Object();
 			obj.name = `pillar_${i}`;
 			obj.model = Mat4.translate(positions[i]);
-			obj.mesh = await assets.loadMesh("museum/pillar.obj");
-			obj.collider = await assets.loadCollider("museum/pillar.obj");
-			obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+			obj.mesh = await assets.loadMesh("meshes/museum/pillar.obj");
+			obj.collider = await assets.loadCollider("meshes/museum/pillar.obj");
+			obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 			obj.mask = 3;
 			obj.z = 1000.0;
-			obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+			obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 			obj.frag.uniforms = this.phong;
 			objects.push(obj);
 		}
@@ -948,26 +948,26 @@ export class MuseumScene extends Scene {
 				let obj = new Object();
 				obj.name = `door_${scenes[i][j]}`;
 				obj.model = Mat4.transform(positions[i][j], rotations[i], 1);
-				obj.mesh = await assets.loadMesh("museum/portal_h.obj");
-				obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
-				obj.frag.shader = await assets.loadShader("world/noise.frag.wgsl");
+				obj.mesh = await assets.loadMesh("meshes/museum/portal_h.obj");
+				obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
+				obj.frag.shader = await assets.loadShader("shaders/world/noise.frag.wgsl");
 				obj.mask = 1;
 				objects.push(obj);
 
 				obj = new Object();
 				obj.name = `door_frame_${scenes[i][j]}`;
 				obj.model = Mat4.transform(positions[i][j], rotations[i], 1);
-				obj.mesh = await assets.loadMesh("museum/portal_frame.obj");
-				obj.collider = await assets.loadCollider("museum/portal_frame.obj");
-				obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+				obj.mesh = await assets.loadMesh("meshes/museum/portal_frame.obj");
+				obj.collider = await assets.loadCollider("meshes/museum/portal_frame.obj");
+				obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 				obj.mask = 2;
-				obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+				obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 				obj.frag.uniforms = this.phong;
 				objects.push(obj);
 
 
 				let scale = scenes[i][j].length < 8 ? 0.5 : 0.4;
-				let font = await assets.loadFont("noto_outline.fnt");
+				let font = await assets.loadFont("fonts/noto_outline.fnt");
 				let text = generateTextMesh(`:text_${scenes[i][j]}.obj`, font, `${scenes[i][j]}`, scale, "center");
 
 				obj = new Object();
@@ -976,13 +976,13 @@ export class MuseumScene extends Scene {
 				obj.mesh = text;
 				obj.frag.textures[0] = await assets.loadTexture("fonts/noto_outline.png");
 				obj.mask = 3;
-				obj.frag.shader = await assets.loadShader("world/rainbow.frag.wgsl");
-				obj.vert.shader = await assets.loadShader("world/glitch.vert.wgsl");
+				obj.frag.shader = await assets.loadShader("shaders/world/rainbow.frag.wgsl");
+				obj.vert.shader = await assets.loadShader("shaders/world/glitch.vert.wgsl");
 				obj.vert.config.x = 0.03;
 				objects.push(obj);
 
 				let t = new AreaTrigger();
-				t.bbox = await assets.loadBbox(`museum/portal_${["h", "v", "h", "v"][i]}.obj`);
+				t.bbox = await assets.loadBbox(`meshes/museum/portal_${["h", "v", "h", "v"][i]}.obj`);
 				t.model = Mat4.translate(positions[i][j]);
 				t.onEnter = async () => await engine.setScene(await instantiateScene(scenes[i][j], assets));
 				triggers.push(t);
@@ -994,11 +994,11 @@ export class MuseumScene extends Scene {
 	async createWindows(assets: Assets): Promise<Object[]> {
 		let objects: Object[] = [];
 		let textures: TexturePath[][] = [
-			new Array(8).fill("").map(() => rndarr(["skybox/pure_clouds.jpg", "skybox/pure_cloudy.jpg", "skybox/pure_stars.jpg"])),
-			new Array(8).fill("").map(() => rndarr(["skybox/pure_clouds.jpg", "skybox/pure_cloudy.jpg", "skybox/pure_stars.jpg"])),
-			new Array(8).fill("").map(() => rndarr(["skybox/pure_clouds.jpg", "skybox/pure_cloudy.jpg", "skybox/pure_stars.jpg"])),
-			new Array(8).fill("").map(() => rndarr(["skybox/pure_clouds.jpg", "skybox/pure_cloudy.jpg", "skybox/pure_stars.jpg"])),
-			new Array(16).fill("").map(() => rndarr(["skybox/desert_stars.jpg"])),
+			new Array(8).fill("").map(() => rndarr(["textures/skybox/pure_clouds.jpg", "textures/skybox/pure_cloudy.jpg", "textures/skybox/pure_stars.jpg"])),
+			new Array(8).fill("").map(() => rndarr(["textures/skybox/pure_clouds.jpg", "textures/skybox/pure_cloudy.jpg", "textures/skybox/pure_stars.jpg"])),
+			new Array(8).fill("").map(() => rndarr(["textures/skybox/pure_clouds.jpg", "textures/skybox/pure_cloudy.jpg", "textures/skybox/pure_stars.jpg"])),
+			new Array(8).fill("").map(() => rndarr(["textures/skybox/pure_clouds.jpg", "textures/skybox/pure_cloudy.jpg", "textures/skybox/pure_stars.jpg"])),
+			new Array(16).fill("").map(() => rndarr(["textures/skybox/desert_stars.jpg"])),
 		];
 
 		let occupiedPositions = [
@@ -1054,11 +1054,11 @@ export class MuseumScene extends Scene {
 		for (let [texture, models] of instances) {
 			let obj = new Object();
 			obj.name = `windows_${texture}`;
-			obj.mesh = await assets.loadMesh("museum/portal_h.obj");
+			obj.mesh = await assets.loadMesh("meshes/museum/portal_h.obj");
 			obj.frag.textures[0] = await assets.loadTexture(texture);
-			obj.frag.shader = await assets.loadShader("world/skybox.frag.wgsl");
+			obj.frag.shader = await assets.loadShader("shaders/world/skybox.frag.wgsl");
 			obj.mask = 1;
-			obj.vert.shader = await assets.loadShader("world/instanced.vert.wgsl");
+			obj.vert.shader = await assets.loadShader("shaders/world/instanced.vert.wgsl");
 			obj.vert.uniforms = new InstancedUniforms();
 			(obj.vert.uniforms as InstancedUniforms).instanceCount = models.length;
 			(obj.vert.uniforms as InstancedUniforms).models = models;
@@ -1067,12 +1067,12 @@ export class MuseumScene extends Scene {
 
 			obj = new Object();
 			obj.name = `window_frames_${texture}`;
-			obj.mesh = await assets.loadMesh("museum/portal_frame.obj");
-			obj.frag.textures[0] = await assets.loadTexture("colors/white.png");
+			obj.mesh = await assets.loadMesh("meshes/museum/portal_frame.obj");
+			obj.frag.textures[0] = await assets.loadTexture("textures/colors/white.png");
 			obj.mask = 2;
-			obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+			obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 			obj.frag.uniforms = this.phong;
-			obj.vert.shader = await assets.loadShader("world/instanced.vert.wgsl");
+			obj.vert.shader = await assets.loadShader("shaders/world/instanced.vert.wgsl");
 			obj.vert.uniforms = new InstancedUniforms();
 			(obj.vert.uniforms as InstancedUniforms).instanceCount = models.length;
 			(obj.vert.uniforms as InstancedUniforms).models = models;

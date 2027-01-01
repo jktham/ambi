@@ -1,4 +1,4 @@
-import { type MaterialPath, type Material, type TexturePath, type FontPath, type Font, type Mesh, type Texture, type ShaderPath, type Shader, type MeshLabel, type TextureLabel } from "./assets";
+import { type MaterialPath, type Material, type TexturePath, type FontPath, type Font, type Mesh, type Texture, type ShaderPath, type Shader, type MeshPath } from "./assets";
 import { Vec3, Vec4, Vec2 } from "../lib/vec";
 import { MESH_STRIDE } from "./constants";
 
@@ -65,12 +65,12 @@ export function computeTangent(v0: Vertex, v1: Vertex, v2: Vertex): Vec3 {
         tangent.x = fract * (duv2.y * edge1.x - duv1.y * edge2.x);
         tangent.y = fract * (duv2.y * edge1.y - duv1.y * edge2.y);
         tangent.z = fract * (duv2.y * edge1.z - duv1.y * edge2.z);
-        
+
         return tangent.normalize();
 }
 
 /** parses .obj file as string, returns flat f32 array of triangulates vertices (pos xyz, normal xyz, color rgba, texcoord uv, tangent xyz) */
-export function parseMeshOBJ(path: MeshLabel, file: string): Mesh {
+export function parseMeshOBJ(path: MeshPath, file: string): Mesh {
     let v: number[][] = []; // vertex pos xyz
     let vc: number[][] = []; // vertex color rgba
     let vn: number[][] = []; // vertex normal xyz
@@ -150,7 +150,7 @@ export function parseMeshOBJ(path: MeshLabel, file: string): Mesh {
 }
 
 /** parse .json mesh file (packed verts array) */
-export function parseMeshJSON(path: MeshLabel, file: string): Mesh {
+export function parseMeshJSON(path: MeshPath, file: string): Mesh {
     let data = new Float32Array(JSON.parse(file || "[]") as number[]); // should be flat list of vertices (pos xyz, normal xyz, color rgba, texcoord uv, tangent xyz)
 
     let mesh: Mesh = {
@@ -163,7 +163,7 @@ export function parseMeshJSON(path: MeshLabel, file: string): Mesh {
 }
 
 /** parse .png or .jpg file (from base64 contents) */
-export async function parseTexturePNGJPG(path: TextureLabel, file_b64: string): Promise<Texture> {
+export async function parseTexturePNGJPG(path: TexturePath, file_b64: string): Promise<Texture> {
     let image = new Image();
     image.src = file_b64;
     await image.decode();
@@ -184,7 +184,7 @@ export async function parseTexturePNGJPG(path: TextureLabel, file_b64: string): 
 }
 
 /** parse .json texture file (3d uint array [r, g, b, a][width][height] 0..=255) */
-export function parseTextureJSON(path: TextureLabel, file: string): Texture {
+export function parseTextureJSON(path: TexturePath, file: string): Texture {
     let data = JSON.parse(file || "[]") as number[][][]; // should be [r, g, b, a][width][height] as 0..=255
     if (data[0]?.[0]?.[0] === undefined) {
         throw new Error(`invalid texture data: ${path}`);
@@ -250,7 +250,7 @@ export function parseMaterialMTL(path: MaterialPath, file: string): Material {
                     console.warn(`diffuse map texture path in mtl does not include "textures/": ${path}, ${abs}`);
                     continue;
                 }
-                let rel = abs.split("textures/").slice(1).join("");
+                let rel = "textures/" + abs.split("textures/").slice(1).join("");
                 material.diffuse_map = rel as TexturePath;
                 break;
             }
@@ -260,7 +260,7 @@ export function parseMaterialMTL(path: MaterialPath, file: string): Material {
                     console.warn(`normal map texture path in mtl does not include "textures/": ${path}, ${abs}`);
                     continue;
                 }
-                let rel = abs.split("textures/").slice(1).join("");
+                let rel = "textures/" + abs.split("textures/").slice(1).join("");
                 material.normal_map = rel as TexturePath;
                 break;
             }
@@ -270,7 +270,7 @@ export function parseMaterialMTL(path: MaterialPath, file: string): Material {
                     console.warn(`roughness map texture path in mtl does not include "textures/": ${path}, ${abs}`);
                     continue;
                 }
-                let rel = abs.split("textures/").slice(1).join("");
+                let rel = "textures/" + abs.split("textures/").slice(1).join("");
                 material.roughness_map = rel as TexturePath;
                 break;
             }
@@ -280,7 +280,7 @@ export function parseMaterialMTL(path: MaterialPath, file: string): Material {
                     console.warn(`specular map texture path in mtl does not include "textures/": ${path}, ${abs}`);
                     continue;
                 }
-                let rel = abs.split("textures/").slice(1).join("");
+                let rel = "textures/" + abs.split("textures/").slice(1).join("");
                 material.specular_map = rel as TexturePath;
                 break;
             }

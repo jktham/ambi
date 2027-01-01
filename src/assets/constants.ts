@@ -116,7 +116,7 @@ const gimbalVerts = [
 ];
 
 export const defaultMesh: Mesh = {
-    path: "gimbal.obj",
+    path: "meshes/gimbal.obj",
     data: new Float32Array(gimbalVerts),
     size: gimbalVerts.length / 15,
     stride: MESH_STRIDE,
@@ -143,7 +143,7 @@ const defaultPixels = [
 ];
 
 export const defaultTexture: Texture = {
-    path: "default.json",
+    path: "textures/default.json",
     data: new Uint8ClampedArray(defaultPixels.flat(2)),
     width: defaultPixels[0].length,
     height: defaultPixels.length,
@@ -274,7 +274,7 @@ export const libDataShader = `
 `;
 
 export const defaultVertShader: Shader = {
-    path: "world/base.vert.wgsl",
+    path: "shaders/world/base.vert.wgsl",
     code: libDataShader + `
         @group(0) @binding(0) var<uniform> u_global: GlobalUniforms;
         @group(0) @binding(1) var<uniform> u_object: ObjectUniforms;
@@ -309,7 +309,7 @@ export const defaultVertShader: Shader = {
 };
 
 export const defaultFragShader: Shader = {
-    path: "world/base.frag.wgsl",
+    path: "shaders/world/base.frag.wgsl",
     code: libDataShader + `
         @group(0) @binding(0) var<uniform> u_global: GlobalUniforms;
         @group(0) @binding(1) var<uniform> u_object: ObjectUniforms;
@@ -337,7 +337,7 @@ export const defaultFragShader: Shader = {
 };
 
 export const defaultPostShader: Shader = {
-	path: "post/fb_color.frag.wgsl",
+	path: "shaders/post/fb_color.frag.wgsl",
 	code: libDataShader + `
 		@group(0) @binding(0) var<uniform> u_base: PostBaseUniforms;
 
@@ -362,7 +362,7 @@ export const defaultPostShader: Shader = {
 };
 
 export const defaultQuadShader: Shader = {
-	path: "post/quad.vert.wgsl",
+	path: "shaders/post/quad.vert.wgsl",
     code: libDataShader + `
         @vertex 
         fn main(@builtin(vertex_index) i: u32) -> VertexOut {

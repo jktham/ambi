@@ -1,4 +1,4 @@
-import { type Mesh, type MeshLabel, type TextureLabel, type Texture, type VertShaderPath, type Shader } from "../assets/assets";
+import { type Mesh, type MeshPath, type TexturePath, type Texture, type VertShaderPath, type Shader } from "../assets/assets";
 import { defaultQuadShader } from "../assets/constants";
 import { MESH_STRIDE } from "../assets/constants";
 import type { oid } from "../game/object";
@@ -133,8 +133,8 @@ export class Resources {
     postRenderPassDescriptor: GPURenderPassDescriptor;
 
     // asset buffers
-    vertexBuffers: Map<MeshLabel, GPUBuffer> = new Map(); // shared mesh assets
-    textureBuffers: Map<TextureLabel, GPUTexture> = new Map(); // shared texture assets
+    vertexBuffers: Map<MeshPath, GPUBuffer> = new Map(); // shared mesh assets
+    textureBuffers: Map<TexturePath, GPUTexture> = new Map(); // shared texture assets
 
     // world resources
     globalUniformBuffer?: GPUBuffer;
@@ -503,7 +503,7 @@ export class Resources {
             throw new Error(`shader ${postShader.path} is not a post shader`);
         }
 
-        let vertShader: VertShaderPath = "post/quad.vert.wgsl";
+        let vertShader: VertShaderPath = "shaders/post/quad.vert.wgsl";
         const vertexShader = this.device.createShaderModule({
             label: `post vertex shader: ${vertShader}`,
             code: defaultQuadShader.code,

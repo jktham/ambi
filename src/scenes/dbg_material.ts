@@ -13,10 +13,10 @@ export class DebugMaterialScene extends Scene {
 		this.spawnPos = new Vec3(0, 0, 5);
 
 		this.preload = {
-			shaders: ["world/phong_material.frag.wgsl", "world/skybox.frag.wgsl", "world/phong.frag.wgsl"],
-			textures: ["materials/brick.jpg", "colors/blue.png", "colors/gray.png", "materials/brick_normal.jpg", "materials/brick_roughness.jpg", "materials/brick_specular.jpg", "house.jpg", "test_roughness.png", "test_specular.png", "default.png"],
-			meshes: ["test_mat.obj", "cube.obj", "quad.obj"],
-			materials: ["test_mat.mtl"],
+			shaders: ["shaders/world/phong_material.frag.wgsl", "shaders/world/skybox.frag.wgsl", "shaders/world/phong.frag.wgsl"],
+			textures: ["textures/materials/brick.jpg", "textures/colors/blue.png", "textures/colors/gray.png", "textures/materials/brick_normal.jpg", "textures/materials/brick_roughness.jpg", "textures/materials/brick_specular.jpg", "textures/house.jpg", "textures/test_roughness.png", "textures/test_specular.png", "textures/default.png"],
+			meshes: ["meshes/test_mat.obj", "meshes/cube.obj", "meshes/quad.obj"],
+			materials: ["meshes/test_mat.mtl"],
 		};
 	}
 	
@@ -25,14 +25,14 @@ export class DebugMaterialScene extends Scene {
 		obj.name = "test_mat_blue_normal";
 		obj.tags = ["circleLight"];
 		obj.model = Mat4.transform(new Vec3(-4.5, 0, 0), new Vec3(), 1);
-		obj.mesh = await assets.loadMesh("test_mat.obj");
+		obj.mesh = await assets.loadMesh("meshes/test_mat.obj");
 		obj.frag.textures = [
-			await assets.loadTexture("materials/brick.jpg"), 
-			await assets.loadTexture("colors/blue.png"), 
-			await assets.loadTexture("colors/gray.png"), 
-			await assets.loadTexture("colors/gray.png")
+			await assets.loadTexture("textures/materials/brick.jpg"), 
+			await assets.loadTexture("textures/colors/blue.png"), 
+			await assets.loadTexture("textures/colors/gray.png"), 
+			await assets.loadTexture("textures/colors/gray.png")
 		];
-		obj.frag.shader = await assets.loadShader("world/phong_material.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong_material.frag.wgsl");
 		obj.frag.uniforms = new PhongUniforms();
 		(obj.frag.uniforms as PhongUniforms).material.specular = Vec3.splat(0.6);
 		this.objects.push(obj);
@@ -41,32 +41,32 @@ export class DebugMaterialScene extends Scene {
 		obj.name = "test_mat_brick_normal";
 		obj.tags = ["circleLight"];
 		obj.model = Mat4.transform(new Vec3(-1.5, 0, 0), new Vec3(), 1);
-		obj.mesh = await assets.loadMesh("test_mat.obj");
+		obj.mesh = await assets.loadMesh("meshes/test_mat.obj");
 		obj.frag.textures = [
-			await assets.loadTexture("materials/brick.jpg"), 
-			await assets.loadTexture("materials/brick_normal.jpg"), 
-			await assets.loadTexture("colors/gray.png"), 
-			await assets.loadTexture("colors/gray.png")
+			await assets.loadTexture("textures/materials/brick.jpg"), 
+			await assets.loadTexture("textures/materials/brick_normal.jpg"), 
+			await assets.loadTexture("textures/colors/gray.png"), 
+			await assets.loadTexture("textures/colors/gray.png")
 		];
-		obj.frag.shader = await assets.loadShader("world/phong_material.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong_material.frag.wgsl");
 		obj.frag.uniforms = new PhongUniforms();
 		(obj.frag.uniforms as PhongUniforms).material.specular = Vec3.splat(0.6);
 		this.objects.push(obj);
 
-		let material = await assets.loadMaterial("test_mat.mtl");
+		let material = await assets.loadMaterial("meshes/test_mat.mtl");
 
 		obj = new Object();
 		obj.name = "test_mat_material";
 		obj.tags = ["circleLight"];
 		obj.model = Mat4.transform(new Vec3(1.5, 0, 0), new Vec3(), 1);
-		obj.mesh = await assets.loadMesh("test_mat.obj");
+		obj.mesh = await assets.loadMesh("meshes/test_mat.obj");
 		obj.frag.textures = [
 			await assets.loadTexture(material.diffuse_map!), 
 			await assets.loadTexture(material.normal_map!), 
 			await assets.loadTexture(material.roughness_map!), 
 			await assets.loadTexture(material.specular_map!)
 		];
-		obj.frag.shader = await assets.loadShader("world/phong_material.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong_material.frag.wgsl");
 		obj.frag.uniforms = new PhongUniforms();
 		(obj.frag.uniforms as PhongUniforms).material.specular = Vec3.splat(0.6);
 		this.objects.push(obj);
@@ -75,14 +75,14 @@ export class DebugMaterialScene extends Scene {
 		obj.name = "test_mat_house";
 		obj.tags = ["circleLight"];
 		obj.model = Mat4.transform(new Vec3(4.5, 0, 0), new Vec3(), 1);
-		obj.mesh = await assets.loadMesh("test_mat.obj");
+		obj.mesh = await assets.loadMesh("meshes/test_mat.obj");
 		obj.frag.textures = [
-			await assets.loadTexture("house.jpg"), 
-			await assets.loadTexture("materials/brick_normal.jpg"), 
-			await assets.loadTexture("test_roughness.png"), 
-			await assets.loadTexture("test_specular.png")
+			await assets.loadTexture("textures/house.jpg"), 
+			await assets.loadTexture("textures/materials/brick_normal.jpg"), 
+			await assets.loadTexture("textures/test_roughness.png"), 
+			await assets.loadTexture("textures/test_specular.png")
 		];
-		obj.frag.shader = await assets.loadShader("world/phong_material.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong_material.frag.wgsl");
 		obj.frag.uniforms = new PhongUniforms();
 		(obj.frag.uniforms as PhongUniforms).material.specular = Vec3.splat(0.6);
 		this.objects.push(obj);
@@ -91,20 +91,20 @@ export class DebugMaterialScene extends Scene {
 		obj = new Object();
 		obj.name = "skybox";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 20);
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
-		obj.frag.shader = await assets.loadShader("world/skybox.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/skybox.frag.wgsl");
 		obj.z = 1000.0;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.name = "floor";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 10);
-		obj.mesh = await assets.loadMesh("quad.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/quad.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = new PhongUniforms();
 		obj.z = 900.0;
 		this.objects.push(obj);

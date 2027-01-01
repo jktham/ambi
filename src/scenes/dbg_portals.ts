@@ -31,25 +31,25 @@ export class DebugPortalsScene extends Scene {
 		this.phong.light.pos = new Vec3(0, 10, 0);
 
 		this.preload = {
-			shaders: ["post/outline.frag.wgsl", "world/portal.frag.wgsl", "world/phong.frag.wgsl", "world/skybox.frag.wgsl"],
-			textures: ["colors/white.png", "default.png"],
-			meshes: ["quad_v.obj", "monke.obj", "cube.obj", "quad.obj"],
+			shaders: ["shaders/post/outline.frag.wgsl", "shaders/world/portal.frag.wgsl", "shaders/world/phong.frag.wgsl", "shaders/world/skybox.frag.wgsl"],
+			textures: ["textures/colors/white.png", "textures/default.png"],
+			meshes: ["meshes/quad_v.obj", "meshes/monke.obj", "meshes/cube.obj", "meshes/quad.obj"],
 		};
 	}
 
 	async constructorAsync(assets: Assets) {
-		this.post.shader = await assets.loadShader("post/outline.frag.wgsl");
+		this.post.shader = await assets.loadShader("shaders/post/outline.frag.wgsl");
 	}
 
 	async init(assets: Assets) {
 		let obj = new Object();
 		obj.name = "portal_a";
 		obj.model = Mat4.transform(new Vec3(-10, 2, 0), new Vec3(), new Vec3(3, 2, 1));
-		obj.mesh = await assets.loadMesh("quad_v.obj");
+		obj.mesh = await assets.loadMesh("meshes/quad_v.obj");
 		obj.frag.textures = [await assets.loadTexture("$portal_0")];
 		obj.portal_visible = [true, false, true];
 		obj.mask = 0;
-		obj.frag.shader = await assets.loadShader("world/portal.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/portal.frag.wgsl");
 		this.objects.push(obj);
 
 		let trg = new PortalTrigger();
@@ -67,11 +67,11 @@ export class DebugPortalsScene extends Scene {
 		obj = new Object();
 		obj.name = "portal_b";
 		obj.model = Mat4.transform(new Vec3(10, 2, 0), new Vec3(), new Vec3(3, 2, 1));
-		obj.mesh = await assets.loadMesh("quad_v.obj");
+		obj.mesh = await assets.loadMesh("meshes/quad_v.obj");
 		obj.frag.textures = [await assets.loadTexture("$portal_1")];
 		obj.portal_visible = [false, true, true];
 		obj.mask = 0;
-		obj.frag.shader = await assets.loadShader("world/portal.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/portal.frag.wgsl");
 		this.objects.push(obj);
 
 		trg = new PortalTrigger();
@@ -90,11 +90,11 @@ export class DebugPortalsScene extends Scene {
 		obj.name = "quad_rotate";
 		obj.tags = ["rotate"];
 		obj.model = Mat4.transform(new Vec3(0, 1, 0), new Vec3(rad(45), 0, 0), new Vec3(1, 1, 1));
-		obj.mesh = await assets.loadMesh("quad_v.obj");
+		obj.mesh = await assets.loadMesh("meshes/quad_v.obj");
 		obj.frag.textures = [await assets.loadTexture("$portal_2")];
 		obj.portal_visible = [true, true, true];
 		obj.mask = 0;
-		obj.frag.shader = await assets.loadShader("world/portal.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/portal.frag.wgsl");
 		this.objects.push(obj);
 
 		trg = new PortalTrigger();
@@ -114,11 +114,11 @@ export class DebugPortalsScene extends Scene {
 		obj.name = "monke_red";
 		obj.tags = ["check_backside"];
 		obj.model = Mat4.transform(new Vec3(-10, 2, -5), new Vec3(), 1);
-		obj.mesh = await assets.loadMesh("monke.obj");
-		obj.frag.textures = [await assets.loadTexture("colors/white.png")];
+		obj.mesh = await assets.loadMesh("meshes/monke.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/colors/white.png")];
 		obj.color = new Vec4(1.0, 0.6, 0.6, 1.0);
 		obj.mask = 1;
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
@@ -130,11 +130,11 @@ export class DebugPortalsScene extends Scene {
 			obj.name = `cube_red_${i}`;
 			obj.tags = ["check_backside"];
 			obj.model = Mat4.transform(offset, new Vec3(), rnd(0.2, 0.6));
-			obj.mesh = await assets.loadMesh("cube.obj");
-			obj.frag.textures = [await assets.loadTexture("colors/white.png")];
+			obj.mesh = await assets.loadMesh("meshes/cube.obj");
+			obj.frag.textures = [await assets.loadTexture("textures/colors/white.png")];
 			obj.color = new Vec4(1.0, 0.6, 0.6, 1.0);
 			obj.mask = 1;
-			obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+			obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 			obj.frag.uniforms = this.phong;
 			this.objects.push(obj);
 		}
@@ -143,11 +143,11 @@ export class DebugPortalsScene extends Scene {
 		obj.name = "monke_blue";
 		obj.tags = ["check_backside"];
 		obj.model = Mat4.transform(new Vec3(10, 2, -5), new Vec3(), 1);
-		obj.mesh = await assets.loadMesh("monke.obj");
-		obj.frag.textures = [await assets.loadTexture("colors/white.png")];
+		obj.mesh = await assets.loadMesh("meshes/monke.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/colors/white.png")];
 		obj.color = new Vec4(0.6, 0.6, 1.0, 1.0);
 		obj.mask = 1;
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
@@ -159,11 +159,11 @@ export class DebugPortalsScene extends Scene {
 			obj.name = `cube_blue_${i}`;
 			obj.tags = ["check_backside"];
 			obj.model = Mat4.transform(offset, new Vec3(), rnd(0.2, 0.6));
-			obj.mesh = await assets.loadMesh("cube.obj");
-			obj.frag.textures = [await assets.loadTexture("colors/white.png")];
+			obj.mesh = await assets.loadMesh("meshes/cube.obj");
+			obj.frag.textures = [await assets.loadTexture("textures/colors/white.png")];
 			obj.color = new Vec4(0.6, 0.6, 1.0, 1.0);
 			obj.mask = 1;
-			obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+			obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 			obj.frag.uniforms = this.phong;
 			this.objects.push(obj);
 		}
@@ -172,11 +172,11 @@ export class DebugPortalsScene extends Scene {
 		obj = new Object();
 		obj.name = "floor_red";
 		obj.model = Mat4.transform(new Vec3(-10, 0, 0), new Vec3(), 10);
-		obj.mesh = await assets.loadMesh("quad.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/quad.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		obj.color = new Vec4(1.0, 0.6, 0.6, 1.0);
 		obj.mask = 0;
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		obj.z = 900.0;
 		this.objects.push(obj);
@@ -184,11 +184,11 @@ export class DebugPortalsScene extends Scene {
 		obj = new Object();
 		obj.name = "floor_blue";
 		obj.model = Mat4.transform(new Vec3(10, 0, 0), new Vec3(), 10);
-		obj.mesh = await assets.loadMesh("quad.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/quad.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		obj.color = new Vec4(0.6, 0.6, 1.0, 1.0);
 		obj.mask = 0;
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		obj.z = 900.0;
 		this.objects.push(obj);
@@ -197,11 +197,11 @@ export class DebugPortalsScene extends Scene {
 		obj = new Object();
 		obj.name = "skybox";
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(), 200);
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
 		obj.mask = 2;
-		obj.frag.shader = await assets.loadShader("world/skybox.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/skybox.frag.wgsl");
 		obj.z = 1000.0;
 		this.objects.push(obj);
 	}

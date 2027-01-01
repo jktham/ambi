@@ -21,15 +21,15 @@ export class BrutalScene extends Scene {
 		this.post.uniforms = new PostCrtUniforms();
 
 		this.preload = {
-			shaders: ["post/crt.frag.wgsl", "world/phong.frag.wgsl", "world/instanced.vert.wgsl"],
-			textures: ["materials/concrete.jpg", "colors/white.png"],
-			meshes: ["brutal/tiles/path_straight.obj", "brutal/tiles/path_cross.obj", "brutal/tiles/path_fork.obj", "brutal/tiles/path_end.obj", "brutal/tiles/path_turn.obj", "brutal/tiles/tower.obj", "uvsphere.obj"],
-			colliders: ["brutal/tiles/path_straight.obj", "brutal/tiles/path_cross.obj", "brutal/tiles/path_fork.obj", "brutal/tiles/path_end.obj", "brutal/tiles/path_turn.obj", "brutal/tiles/tower.obj"],
+			shaders: ["shaders/post/crt.frag.wgsl", "shaders/world/phong.frag.wgsl", "shaders/world/instanced.vert.wgsl"],
+			textures: ["textures/materials/concrete.jpg", "textures/colors/white.png"],
+			meshes: ["meshes/brutal/tiles/path_straight.obj", "meshes/brutal/tiles/path_cross.obj", "meshes/brutal/tiles/path_fork.obj", "meshes/brutal/tiles/path_end.obj", "meshes/brutal/tiles/path_turn.obj", "meshes/brutal/tiles/tower.obj", "meshes/uvsphere.obj"],
+			colliders: ["meshes/brutal/tiles/path_straight.obj", "meshes/brutal/tiles/path_cross.obj", "meshes/brutal/tiles/path_fork.obj", "meshes/brutal/tiles/path_end.obj", "meshes/brutal/tiles/path_turn.obj", "meshes/brutal/tiles/tower.obj"],
 		};
 	}
 
 	async constructorAsync(assets: Assets) {
-		this.post.shader = await assets.loadShader("post/crt.frag.wgsl");
+		this.post.shader = await assets.loadShader("shaders/post/crt.frag.wgsl");
 	}
 
 	async init(assets: Assets) {
@@ -68,10 +68,10 @@ export class BrutalScene extends Scene {
 			let tileObj = new Object();
 			tileObj.name = `tiles_${mesh}`;
 			tileObj.mesh = await assets.loadMesh(mesh);
-			tileObj.frag.textures = [await assets.loadTexture("materials/concrete.jpg")];
-			tileObj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+			tileObj.frag.textures = [await assets.loadTexture("textures/materials/concrete.jpg")];
+			tileObj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 			tileObj.frag.uniforms = this.phong;
-			tileObj.vert.shader = await assets.loadShader("world/instanced.vert.wgsl");
+			tileObj.vert.shader = await assets.loadShader("shaders/world/instanced.vert.wgsl");
 			tileObj.vert.uniforms = u;
 			this.objects.push(tileObj);
 		}
@@ -79,8 +79,8 @@ export class BrutalScene extends Scene {
 		let sun = new Object();
 		sun.name = "sun";
 		sun.model = Mat4.transform(this.phong.light.pos, new Vec3(), 20.0);
-		sun.mesh = await assets.loadMesh("uvsphere.obj");
-		sun.frag.textures = [await assets.loadTexture("colors/white.png")];
+		sun.mesh = await assets.loadMesh("meshes/uvsphere.obj");
+		sun.frag.textures = [await assets.loadTexture("textures/colors/white.png")];
 		sun.color = new Vec4(0.8, 0.1, 0.1, 1.0);
 		sun.mask = 1;
 		this.objects.push(sun);
@@ -111,49 +111,49 @@ function getTiles(): Tile[] {
 
 	for (let r of [0, 1, 2, 3]) {
 		let t: Tile = {
-			mesh: "brutal/tiles/path_straight.obj",
+			mesh: "meshes/brutal/tiles/path_straight.obj",
 			rotation: r,
 			sockets: [["path"], ["none"], ["path"], ["none"]],
 			weight: 1.2
 		};
 		tiles.push(t);
 		t = {
-			mesh: "brutal/tiles/path_cross.obj",
+			mesh: "meshes/brutal/tiles/path_cross.obj",
 			rotation: r,
 			sockets: [["path"], ["path"], ["path"], ["path"]],
 			weight: 0.5
 		};
 		tiles.push(t);
 		t = {
-			mesh: "brutal/tiles/path_fork.obj",
+			mesh: "meshes/brutal/tiles/path_fork.obj",
 			rotation: r,
 			sockets: [["none"], ["path"], ["path"], ["path"]],
 			weight: 1
 		};
 		tiles.push(t);
 		t = {
-			mesh: "brutal/tiles/path_end.obj",
+			mesh: "meshes/brutal/tiles/path_end.obj",
 			rotation: r,
 			sockets: [["none"], ["none"], ["path"], ["none"]],
 			weight: 1
 		};
 		tiles.push(t);
 		t = {
-			mesh: "brutal/tiles/path_turn.obj",
+			mesh: "meshes/brutal/tiles/path_turn.obj",
 			rotation: r,
 			sockets: [["none"], ["path"], ["path"], ["none"]],
 			weight: 2
 		};
 		tiles.push(t);
 		// t = {
-		// 	mesh: "brutal/tiles/plaza.obj",
+		// 	mesh: "meshes/brutal/tiles/plaza.obj",
 		// 	rotation: r,
 		// 	sockets: [["path", "none"], ["path", "none"], ["path", "none"], ["path", "none"]],
 		// 	weight: 0.05
 		// };
 		// tiles.push(t);
 		t = {
-			mesh: "brutal/tiles/tower.obj",
+			mesh: "meshes/brutal/tiles/tower.obj",
 			rotation: r,
 			sockets: [["path", "none"], ["path", "none"], ["path", "none"], ["path", "none"]],
 			weight: 0.05

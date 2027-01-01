@@ -13,9 +13,9 @@ export class DebugLightingScene extends Scene {
 		this.spawnPos = new Vec3(0, 4, 8);
 
 		this.preload = {
-			shaders: ["world/phong.frag.wgsl", "world/skybox.frag.wgsl"],
-			textures: ["default.png"],
-			meshes: ["cube.obj", "quad.obj"],
+			shaders: ["shaders/world/phong.frag.wgsl", "shaders/world/skybox.frag.wgsl"],
+			textures: ["textures/default.png"],
+			meshes: ["meshes/cube.obj", "meshes/quad.obj"],
 		};
 	}
 	
@@ -23,9 +23,9 @@ export class DebugLightingScene extends Scene {
 		let obj = new Object();
 		obj.name = "cube_ambient";
 		obj.model = Mat4.transform(new Vec3(-12, 0, 0), new Vec3(), 2.5);
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 
 		let phong = new PhongUniforms();
 		obj.frag.uniforms = phong;
@@ -38,9 +38,9 @@ export class DebugLightingScene extends Scene {
 		obj = new Object();
 		obj.name = "cube_diffuse";
 		obj.model = Mat4.transform(new Vec3(-6, 0, 0), new Vec3(), 2.5);
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 
 		phong = new PhongUniforms();
 		obj.frag.uniforms = phong;
@@ -52,9 +52,9 @@ export class DebugLightingScene extends Scene {
 		obj = new Object();
 		obj.name = "cube_falloff_constant";
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(), 2.5);
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 
 		phong = new PhongUniforms();
 		obj.frag.uniforms = phong;
@@ -65,9 +65,9 @@ export class DebugLightingScene extends Scene {
 		obj = new Object();
 		obj.name = "cube_falloff_linear";
 		obj.model = Mat4.transform(new Vec3(6, 0, 0), new Vec3(), 2.5);
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 
 		phong = new PhongUniforms();
 		obj.frag.uniforms = phong;
@@ -78,9 +78,9 @@ export class DebugLightingScene extends Scene {
 		obj = new Object();
 		obj.name = "cube_falloff_exponential";
 		obj.model = Mat4.transform(new Vec3(12, 0, 0), new Vec3(), 2.5);
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 
 		phong = new PhongUniforms();
 		obj.frag.uniforms = phong;
@@ -92,20 +92,20 @@ export class DebugLightingScene extends Scene {
 		obj = new Object();
 		obj.name = "skybox";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 20);
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
-		obj.frag.shader = await assets.loadShader("world/skybox.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/skybox.frag.wgsl");
 		obj.z = 1000.0;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.name = "floor";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 20);
-		obj.mesh = await assets.loadMesh("quad.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/quad.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = new PhongUniforms();
 		obj.z = 900.0;
 		this.objects.push(obj);

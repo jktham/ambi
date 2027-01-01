@@ -12,8 +12,8 @@ export class DebugPixelScene extends Scene {
 		this.resolution = new Vec2(96, 54);
 
 		this.preload = {
-			shaders: ["world/px_frame.frag.wgsl"],
-			meshes: ["quad.obj"],
+			shaders: ["shaders/world/px_frame.frag.wgsl"],
+			meshes: ["meshes/quad.obj"],
 		};
 	}
 	
@@ -21,9 +21,9 @@ export class DebugPixelScene extends Scene {
 		let obj = new Object();
 		obj.name = "quad";
 		obj.model = Mat4.transform(new Vec3(0, 0, -1), new Vec3(Math.PI/2.0, 0, 0), 2);
-		obj.mesh = await assets.loadMesh("quad.obj");
+		obj.mesh = await assets.loadMesh("meshes/quad.obj");
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
-		obj.frag.shader = await assets.loadShader("world/px_frame.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/px_frame.frag.wgsl");
 		this.objects.push(obj);
 	}
 

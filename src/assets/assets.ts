@@ -12,63 +12,53 @@ import type { Camera } from "../game/camera";
 const shaderTypes = ["wgsl"] as const;
 type ShaderTypes = typeof shaderTypes[number];
 
-/** path relative to public/shaders/ */
+/** path in public/ */
 export type ShaderPath = `${string}.${ShaderTypes}`;
-/** path relative to public/shaders/ */
+/** path in public/ */
 export type VertShaderPath = `${string}.vert.${ShaderTypes}`;
-/** path relative to public/shaders/ */
+/** path in public/ */
 export type FragShaderPath = `${string}.frag.${ShaderTypes}`;
 
+/** label created in scene */
+export type DynamicLabel = `:${string}`;
 
 /** supported mesh filetypes */
 const meshTypes = ["obj", "json"] as const;
 type MeshTypes = typeof meshTypes[number];
 
-/** label created in scene */
-export type DynamicMeshLabel = `:${string}`;
-
-/** path relative to public/meshes/ */
-export type MeshPath = `${string}.${MeshTypes}`;
-
-/** path relative to public/meshes/ or dynamic label */
-export type MeshLabel = DynamicMeshLabel | MeshPath;
+/** path in public/ or dynamic label */
+export type MeshPath = `${string}.${MeshTypes}` | DynamicLabel;
 
 
 /** supported texture filetypes */
 const textureTypes = ["png", "jpg", "json"] as const;
 type TextureTypes = typeof textureTypes[number];
 
-/** label created in scene */
-export type DynamicTextureLabel = `:${string}`;
-
 /** special labels from renderer that are intercepted before asset load */
 export type BuiltinTextureLabel = `$${"shadowmap" | "framebuffer" | `portal_${number}`}`;
 
-/** path relative to public/textures/ */
-export type TexturePath = `${string}.${TextureTypes}`;
-
-/** path relative to public/textures/ or dynamic or builtin label */
-export type TextureLabel = DynamicTextureLabel | BuiltinTextureLabel | TexturePath;
+/** path in public/ or dynamic label */
+export type TexturePath = `${string}.${TextureTypes}` | DynamicLabel | BuiltinTextureLabel;
 
 
 /** supported material filetypes, wavefront mtl with pbr extensions */
 const materialTypes = ["mtl"] as const;
 type MaterialTypes = typeof materialTypes[number];
 
-/** path relative to public/meshes/ (since they are usually exported next to the mesh) */
-export type MaterialPath = `${string}.${MaterialTypes}`;
+/** path in public/ or dynamic label */
+export type MaterialPath = `${string}.${MaterialTypes}` | DynamicLabel;
 
 
 /** supported font descriptor filetypes, bmfont compatible text file */
 const fontTypes = ["fnt"] as const;
 type FontTypes = typeof fontTypes[number];
 
-/** path relative to public/fonts/ */
-export type FontPath = `${string}.${FontTypes}`;
+/** path in public/ or dynamic label */
+export type FontPath = `${string}.${FontTypes}` | DynamicLabel;
 
 
-/** path relative to public/gtlfs/ */
-export type GltfPath = `${string}.gltf`;
+/** path in public/ or dynamic label */
+export type GltfPath = `${string}.gltf` | DynamicLabel;
 
 
 export type Shader = {
@@ -80,7 +70,7 @@ export type Shader = {
 };
 
 export type Mesh = {
-	path: MeshLabel;
+	path: MeshPath;
 	/** packed f32 array with length size\*stride, triangulated vertices (pos xyz, normal xyz, color rgba, texcoord uv, tangent xyz) */
 	data: Float32Array;
 	/** number of vertices */
@@ -90,7 +80,7 @@ export type Mesh = {
 };
 
 export type Texture = {
-	path: TextureLabel;
+	path: TexturePath;
 	/** packed u8 array with length width\*height\*4 */
 	data: Uint8ClampedArray;
 	width: number;
@@ -100,7 +90,7 @@ export type Texture = {
 };
 
 export type Collider = {
-	path: MeshLabel;
+	path: MeshPath;
 	/** bounding box (local space) */
 	bbox: Bbox;
 	/** array of triangle vertices (local space) */
@@ -162,16 +152,16 @@ export type Gltf = {
 /** loads, processes and caches assets */
 export class Assets {
 	shaders: Map<ShaderPath, Shader> = new Map();
-	meshes: Map<MeshLabel, Mesh> = new Map();
-	textures: Map<TextureLabel, Texture> = new Map();
-	colliders: Map<MeshLabel, Collider> = new Map();
-	bboxes: Map<MeshLabel, Bbox> = new Map();
+	meshes: Map<MeshPath, Mesh> = new Map();
+	textures: Map<TexturePath, Texture> = new Map();
+	colliders: Map<MeshPath, Collider> = new Map();
+	bboxes: Map<MeshPath, Bbox> = new Map();
 	materials: Map<MaterialPath, Material> = new Map();
 	fonts: Map<FontPath, Font> = new Map();
 	gltfs: Map<GltfPath, Gltf> = new Map();
 
 
-	/** load .wgsl shader from public/shaders/ */
+	/** load .wgsl shader from public/ */
 	async loadShader(path: ShaderPath): Promise<Shader> {
 		if (this.shaders.has(path)) {
 			return this.shaders.get(path)!;
@@ -182,11 +172,11 @@ export class Assets {
 			throw new Error(`unknown shader type: ${path}`);
 		}
 
-		if (!await this.fileExists(`/shaders/${path}`)) {
+		if (!await this.fileExists(`/${path}`)) {
 			throw new Error(`shader does not exist: ${path}`);
 		}
 		
-		let file = await this.fetchFile(`/shaders/${path}`);
+		let file = await this.fetchFile(`/${path}`);
 		let shader = parseShader(path, file);
 
 		shader = await this.preprocessShader(shader);
@@ -195,8 +185,8 @@ export class Assets {
 		return shader;
 	}
 
-	/** load .obj or .json mesh from public/meshes/, or instantly return a dynamic mesh */
-	async loadMesh(path: MeshLabel): Promise<Mesh> {
+	/** load .obj or .json mesh from public/, or instantly return a dynamic mesh */
+	async loadMesh(path: MeshPath): Promise<Mesh> {
 		if (this.meshes.has(path)) {
 			return this.meshes.get(path)!;
 		}
@@ -210,19 +200,19 @@ export class Assets {
 			throw new Error(`unknown mesh type: ${path}`);
 		}
 
-		if (!await this.fileExists(`/meshes/${path}`)) {
+		if (!await this.fileExists(`/${path}`)) {
 			throw new Error(`mesh does not exist: ${path}`);
 		}
 
 		switch (type) {
 			case "obj": { // braces for block scoped variables
-				let file = await this.fetchFile(`/meshes/${path}`);
+				let file = await this.fetchFile(`/${path}`);
 				let mesh = parseMeshOBJ(path, file);
 				this.meshes.set(path, mesh);
 				return mesh;
 			}
 			case "json": {
-				let file = await this.fetchFile(`/meshes/${path}`);
+				let file = await this.fetchFile(`/${path}`);
 				let mesh = parseMeshJSON(path, file);
 				this.meshes.set(path, mesh);
 				return mesh;
@@ -230,8 +220,8 @@ export class Assets {
 		}
 	}
 
-	/** load .png, .jpg or .json texture from public/textures/, or instantly return a builtin or dynamic texture */
-	async loadTexture(path: TextureLabel): Promise<Texture> {
+	/** load .png, .jpg or .json texture from public/, or instantly return a builtin or dynamic texture */
+	async loadTexture(path: TexturePath): Promise<Texture> {
 		if (this.textures.has(path)) {
 			return this.textures.get(path)!;
 		}
@@ -254,7 +244,7 @@ export class Assets {
 			throw new Error(`unknown texture type: ${path}`);
 		}
 
-		if (!await this.fileExists(`/textures/${path}`)) {
+		if (!await this.fileExists(`/${path}`)) {
 			throw new Error(`texture does not exist: ${path}`);
 		}
 		
@@ -262,7 +252,7 @@ export class Assets {
 			case "png":
 			case "jpg": {
 				try {
-					let file = await this.fetchFileBase64(`/textures/${path}`);
+					let file = await this.fetchFileBase64(`/${path}`);
 					let texture = await parseTexturePNGJPG(path, file);
 					this.textures.set(path, texture);
 					return texture;
@@ -272,7 +262,7 @@ export class Assets {
 				}
 			}
 			case "json": {
-				let file = await this.fetchFile(`/textures/${path}`);
+				let file = await this.fetchFile(`/${path}`);
 				let texture = parseTextureJSON(path, file);
 				this.textures.set(path, texture);
 				return texture;
@@ -280,8 +270,8 @@ export class Assets {
 		}
 	}
 
-	/** generate collider based on .obj or .json mesh from public/meshes/ */
-	async loadCollider(path: MeshLabel): Promise<Collider> {
+	/** generate collider based on .obj or .json mesh from public/ */
+	async loadCollider(path: MeshPath): Promise<Collider> {
 		if (this.colliders.has(path)) {
 			return this.colliders.get(path)!;
 		}
@@ -296,7 +286,7 @@ export class Assets {
 	}
 
 	/** returns new bbox based on .obj or .json mesh */
-	async loadBbox(path: MeshLabel): Promise<Bbox> {
+	async loadBbox(path: MeshPath): Promise<Bbox> {
 		if (this.bboxes.has(path)) {
 			return this.bboxes.get(path)!;
 		}
@@ -318,11 +308,11 @@ export class Assets {
 			throw new Error(`unknown mtl type: ${path}`);
 		}
 
-		if (!await this.fileExists(`/meshes/${path}`)) {
+		if (!await this.fileExists(`/${path}`)) {
 			throw new Error(`mtl does not exist: ${path}`);
 		}
 
-		let file = await this.fetchFile(`/meshes/${path}`);
+		let file = await this.fetchFile(`/${path}`);
 		let material = parseMaterialMTL(path, file);
 		this.materials.set(path, material);
 		return material;
@@ -339,11 +329,11 @@ export class Assets {
 			throw new Error(`unknown font type: ${path}`);
 		}
 
-		if (!await this.fileExists(`/fonts/${path}`)) {
+		if (!await this.fileExists(`/${path}`)) {
 			throw new Error(`font does not exist: ${path}`);
 		}
 
-		let file = await this.fetchFile(`/fonts/${path}`);
+		let file = await this.fetchFile(`/${path}`);
 		let font = parseFontFNT(path, file);
 		this.fonts.set(path, font);
 		return font;
@@ -360,16 +350,16 @@ export class Assets {
 			throw new Error(`unknown gltf type: ${path}`);
 		}
 
-		if (!await this.fileExists(`/gltfs/${path}`)) {
+		if (!await this.fileExists(`/${path}`)) {
 			throw new Error(`gltf does not exist: ${path}`);
 		}
 
-		let file = await this.fetchFile(`/gltfs/${path}`);
+		let file = await this.fetchFile(`/${path}`);
 		let struct = JSON.parse(file) as GltfStruct;
 
 		let split = path.split("/");
 		split.pop();
-		let dir = `gltfs/${split.join("/")}`;
+		let dir = split.join("/");
 
 		let buffers: ArrayBuffer[] = [];
 		for (let b of struct.buffers) {
@@ -442,9 +432,13 @@ export class Assets {
 		let out = "";
 		for (let line of shader.code.split(/\r?\n/)) {
 			if (line.startsWith("#import ")) {
-				let currentPath = shader.path.split("/").slice(0, -1).join("/").replace("/shaders/", "") + "/";
 				let relPath = line.replace(/#import\s+/, "").replace(/"/g, "");
-				let absPath = currentPath + relPath;
+				let parts = shader.path.split("/").slice(0, -1);
+				for (let part of relPath.split("/")) {
+					if (part == "..") parts.pop();
+					else if (part != ".") parts.push(part);
+				}
+				let absPath = parts.join("/");
 				line = await this.loadShader(absPath as ShaderPath).then(s => s.code);
 			}
 			out += line + "\n";

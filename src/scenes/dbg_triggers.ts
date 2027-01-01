@@ -20,10 +20,10 @@ export class DebugTriggersScene extends Scene {
 		this.phong.light.pos = new Vec3(2, 10, 5);
 
 		this.preload = {
-			shaders: ["world/phong.frag.wgsl", "world/skybox.frag.wgsl"],
-			textures: ["default.png"],
-			meshes: ["cube.obj", "monke.obj", "quad.obj"],
-			bboxes: ["cube.obj", "monke.obj"],
+			shaders: ["shaders/world/phong.frag.wgsl", "shaders/world/skybox.frag.wgsl"],
+			textures: ["textures/default.png"],
+			meshes: ["meshes/cube.obj", "meshes/monke.obj", "meshes/quad.obj"],
+			bboxes: ["meshes/cube.obj", "meshes/monke.obj"],
 		};
 	}
 	
@@ -32,10 +32,10 @@ export class DebugTriggersScene extends Scene {
 		let obj = new Object();
 		obj.name = "trigger_1";
 		obj.model = Mat4.transform(new Vec3(-3, 0, 0), new Vec3(), 1);
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		obj.color = new Vec4(0.2, 0.2, 0.8, 0.5);
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		obj.z_sort = true;
 		this.objects.push(obj);
@@ -58,16 +58,16 @@ export class DebugTriggersScene extends Scene {
 		obj = new Object();
 		obj.name = "trigger_2";
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(), 1);
-		obj.mesh = await assets.loadMesh("monke.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/monke.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		obj.color = new Vec4(0.2, 0.2, 0.8, 0.5);
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		obj.z_sort = true;
 		this.objects.push(obj);
 
 		trg = new AreaTrigger();
-		trg.bbox = await assets.loadBbox("monke.obj");
+		trg.bbox = await assets.loadBbox("meshes/monke.obj");
 		trg.model = obj.model;
 		trg.onEnter = () => {
 			let target = this.getObject("trigger_2")!;
@@ -85,10 +85,10 @@ export class DebugTriggersScene extends Scene {
 		obj = new Object();
 		obj.name = "trigger_3";
 		obj.model = Mat4.transform(new Vec3(3, 0, 0), new Vec3(Math.PI / 4.0, Math.PI / 4.0, Math.PI / 4.0), 0.6);
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		obj.color = new Vec4(0.2, 0.2, 0.8, 0.5);
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		obj.z_sort = true;
 		this.objects.push(obj);
@@ -112,11 +112,11 @@ export class DebugTriggersScene extends Scene {
 		obj = new Object();
 		obj.name = "trigger_4";
 		obj.model = Mat4.transform(new Vec3(0, 0, -5), new Vec3(), 1);
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.collider = await assets.loadCollider("cube.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.collider = await assets.loadCollider("meshes/cube.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		obj.color = new Vec4(0.2, 0.2, 0.8, 0.5);
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		obj.z_sort = true;
 		this.objects.push(obj);
@@ -140,11 +140,11 @@ export class DebugTriggersScene extends Scene {
 		obj = new Object();
 		obj.name = "trigger_5";
 		obj.model = Mat4.transform(new Vec3(0, -1.8, -5), new Vec3(Math.PI / 4.0, Math.PI / 4.0, Math.PI / 2.0), 0.6);
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.collider = await assets.loadCollider("cube.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.collider = await assets.loadCollider("meshes/cube.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		obj.color = new Vec4(0.2, 0.2, 0.8, 0.5);
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		obj.z_sort = true;
 		this.objects.push(obj);
@@ -167,10 +167,10 @@ export class DebugTriggersScene extends Scene {
 		obj = new Object();
 		obj.name = "trigger_6";
 		obj.model = Mat4.transform(new Vec3(-3, 3, 0), new Vec3(0, rad(45), rad(45)), new Vec3(0.6, 1.2, 100));
-		obj.mesh = await assets.loadMesh("quad_v.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/quad_v.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		obj.color = new Vec4(0.2, 0.2, 0.8, 0.5);
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		obj.z_sort = true;
 		this.objects.push(obj);
@@ -193,10 +193,10 @@ export class DebugTriggersScene extends Scene {
 		obj = new Object();
 		obj.name = "trigger_7";
 		obj.model = Mat4.transform(new Vec3(3, 3, 0), new Vec3(rad(-45), 0, 0), 1);
-		obj.mesh = await assets.loadMesh("quad_v.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/quad_v.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		obj.color = new Vec4(0.2, 0.2, 0.8, 0.5);
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		obj.z_sort = true;
 		this.objects.push(obj);
@@ -219,10 +219,10 @@ export class DebugTriggersScene extends Scene {
 		obj = new Object();
 		obj.name = "trigger_8";
 		obj.model = Mat4.transform(new Vec3(0, 3, -5), new Vec3(0, rad(90), 0), 1);
-		obj.mesh = await assets.loadMesh("quad_v.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/quad_v.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		obj.color = new Vec4(0.2, 0.2, 0.8, 0.5);
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		obj.z_sort = true;
 		this.objects.push(obj);
@@ -245,10 +245,10 @@ export class DebugTriggersScene extends Scene {
 		obj = new Object();
 		obj.name = "skybox";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 20);
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
-		obj.frag.shader = await assets.loadShader("world/skybox.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/skybox.frag.wgsl");
 		obj.z = 1000.0;
 		this.objects.push(obj);
 
@@ -256,10 +256,10 @@ export class DebugTriggersScene extends Scene {
 		obj = new Object();
 		obj.name = "floor";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 10);
-		obj.mesh = await assets.loadMesh("quad.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/quad.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		obj.z = 900.0;
 		this.objects.push(obj);

@@ -18,10 +18,10 @@ export class DebugGravityScene extends Scene {
 		this.phong.light.pos = new Vec3(600, 1000, 400);
 
 		this.preload = {
-			shaders: ["world/phong.frag.wgsl", "world/skybox.frag.wgsl"],
-			textures: ["default.png"],
-			meshes: ["cube.obj", "quad.obj"],
-			colliders: ["cube.obj", "quad.obj"],
+			shaders: ["shaders/world/phong.frag.wgsl", "shaders/world/skybox.frag.wgsl"],
+			textures: ["textures/default.png"],
+			meshes: ["meshes/cube.obj", "meshes/quad.obj"],
+			colliders: ["meshes/cube.obj", "meshes/quad.obj"],
 		};
 	}
 
@@ -30,18 +30,18 @@ export class DebugGravityScene extends Scene {
 		let obj = new Object();
 		obj.name = "wall_back";
 		obj.model = Mat4.transform(new Vec3(-10, 2, -15), new Vec3(0, 0, 0), new Vec3(5, 2, 1));
-		obj.mesh = await assets.loadMesh("quad_v.obj");
-		obj.collider = await assets.loadCollider("quad_v.obj");
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/quad_v.obj");
+		obj.collider = await assets.loadCollider("meshes/quad_v.obj");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.name = "wall_left";
 		obj.model = Mat4.transform(new Vec3(-15, 2, -10), new Vec3(0, rad(90), 0), new Vec3(5, 2, 1));
-		obj.mesh = await assets.loadMesh("quad_v.obj");
-		obj.collider = await assets.loadCollider("quad_v.obj");
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/quad_v.obj");
+		obj.collider = await assets.loadCollider("meshes/quad_v.obj");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
@@ -49,27 +49,27 @@ export class DebugGravityScene extends Scene {
 		obj = new Object();
 		obj.name = "step_0";
 		obj.model = Mat4.transform(new Vec3(5, 0, -10), new Vec3(), new Vec3(1, 1, 1));
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.collider = await assets.loadCollider("cube.obj");
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.collider = await assets.loadCollider("meshes/cube.obj");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.name = "step_1";
 		obj.model = Mat4.transform(new Vec3(10, 1.6, -10), new Vec3(), new Vec3(1, 1, 1));
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.collider = await assets.loadCollider("cube.obj");
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.collider = await assets.loadCollider("meshes/cube.obj");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.name = "step_2";
 		obj.model = Mat4.transform(new Vec3(15, 3.2, -10), new Vec3(), new Vec3(1, 1, 1));
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.collider = await assets.loadCollider("cube.obj");
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.collider = await assets.loadCollider("meshes/cube.obj");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
@@ -77,27 +77,27 @@ export class DebugGravityScene extends Scene {
 		obj = new Object();
 		obj.name = "ramp_30";
 		obj.model = Mat4.transform(new Vec3(5, 1, 0), new Vec3(rad(30), 0, 0), new Vec3(1, 1, 4));
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.collider = await assets.loadCollider("cube.obj");
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.collider = await assets.loadCollider("meshes/cube.obj");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.name = "ramp_46";
 		obj.model = Mat4.transform(new Vec3(10, 1, 0), new Vec3(rad(46), 0, 0), new Vec3(1, 1, 4));
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.collider = await assets.loadCollider("cube.obj");
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.collider = await assets.loadCollider("meshes/cube.obj");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.name = "ramp_80";
 		obj.model = Mat4.transform(new Vec3(15, 3, 0), new Vec3(rad(80), 0, 0), new Vec3(1, 1, 4));
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.collider = await assets.loadCollider("cube.obj");
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.collider = await assets.loadCollider("meshes/cube.obj");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
@@ -105,18 +105,18 @@ export class DebugGravityScene extends Scene {
 		obj = new Object();
 		obj.name = "monke";
 		obj.model = Mat4.transform(new Vec3(-5, 2, 0), new Vec3(0, 0, 0), new Vec3(1, 1, 1));
-		obj.mesh = await assets.loadMesh("monke.obj");
-		obj.collider = await assets.loadCollider("monke.obj");
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/monke.obj");
+		obj.collider = await assets.loadCollider("meshes/monke.obj");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.name = "sphere";
 		obj.model = Mat4.transform(new Vec3(-10, 2, 0), new Vec3(0, 0, 0), new Vec3(1, 1, 1));
-		obj.mesh = await assets.loadMesh("uvsphere.obj");
-		obj.collider = await assets.loadCollider("uvsphere.obj");
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/uvsphere.obj");
+		obj.collider = await assets.loadCollider("meshes/uvsphere.obj");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
@@ -124,17 +124,17 @@ export class DebugGravityScene extends Scene {
 		obj = new Object();
 		obj.name = "floor";
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(), 20);
-		obj.mesh = await assets.loadMesh("quad.obj");
-		obj.collider = await assets.loadCollider("quad.obj");
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/quad.obj");
+		obj.collider = await assets.loadCollider("meshes/quad.obj");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.name = "skybox";
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(), 200);
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.frag.shader = await assets.loadShader("world/skybox.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.frag.shader = await assets.loadShader("shaders/world/skybox.frag.wgsl");
 		this.objects.push(obj);
 	}
 

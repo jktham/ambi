@@ -20,38 +20,38 @@ export class EchoScene extends Scene {
 		this.phong.light.pos = new Vec3(0, 10, 0);
 
 		this.preload = {
-			shaders: ["post/echo.frag.wgsl", "world/phong.frag.wgsl", "world/instanced.vert.wgsl"],
-			textures: ["colors/white.png"],
-			meshes: ["quad.obj", "monke.obj", "uvsphere.obj"],
+			shaders: ["shaders/post/echo.frag.wgsl", "shaders/world/phong.frag.wgsl", "shaders/world/instanced.vert.wgsl"],
+			textures: ["textures/colors/white.png"],
+			meshes: ["meshes/quad.obj", "meshes/monke.obj", "meshes/uvsphere.obj"],
 		};
 	}
 
 	async constructorAsync(assets: Assets) {
-		this.post.shader = await assets.loadShader("post/echo.frag.wgsl");
+		this.post.shader = await assets.loadShader("shaders/post/echo.frag.wgsl");
 	}
 
 	async init(assets: Assets) {
 		let obj = new Object();
 		obj.name = "text_hint";
 		obj.model = Mat4.transform(new Vec3(0, 2, -2), new Vec3(), 1.0);
-		obj.mesh = generateTextMesh(":text1.obj", await assets.loadFont("noto_outline.fnt"), "[E] to fire pulse", 0.5, "center");
+		obj.mesh = generateTextMesh(":text1.obj", await assets.loadFont("fonts/noto_outline.fnt"), "[E] to fire pulse", 0.5, "center");
 		obj.frag.textures = [await assets.loadTexture("fonts/noto_outline.png")];
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.name = "floor";
-		obj.mesh = await assets.loadMesh("quad.obj");
+		obj.mesh = await assets.loadMesh("meshes/quad.obj");
 		obj.model = Mat4.transform(new Vec3(), new Vec3(), 20);
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		obj = new Object();
 		obj.name = "monke_instanced";
-		obj.mesh = await assets.loadMesh("monke.obj");
-		obj.vert.shader = await assets.loadShader("world/instanced.vert.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/monke.obj");
+		obj.vert.shader = await assets.loadShader("shaders/world/instanced.vert.wgsl");
 		obj.vert.uniforms = new InstancedUniforms();
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 
 		let count = 1000;
@@ -67,8 +67,8 @@ export class EchoScene extends Scene {
 
 		obj = new Object();
 		obj.name = "pulse_source";
-		obj.mesh = await assets.loadMesh("uvsphere.obj");
-		obj.frag.textures = [await assets.loadTexture("colors/white.png")];
+		obj.mesh = await assets.loadMesh("meshes/uvsphere.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/colors/white.png")];
 		obj.model = Mat4.transform(new Vec3(0, 10, 0), new Vec3(), 1);
 		this.objects.push(obj);
 	}

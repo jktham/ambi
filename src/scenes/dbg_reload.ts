@@ -21,10 +21,10 @@ export class DebugReloadScene extends Scene {
 		this.phong.light.pos = new Vec3(0, 10, 0);
 
 		this.preload = {
-			shaders: ["world/skybox.frag.wgsl", "world/base.frag.wgsl", "world/rainbow.frag.wgsl"],
-			textures: ["default.png", "house.jpg", "materials/brick.jpg", "error.png", "fonts/noto_outline.png"],
-			meshes: ["quad.obj", "cube.obj", "monke.obj", "icosphere.obj"],
-			fonts: ["noto_outline.fnt"]
+			shaders: ["shaders/world/skybox.frag.wgsl", "shaders/world/base.frag.wgsl", "shaders/world/rainbow.frag.wgsl"],
+			textures: ["textures/default.png", "textures/house.jpg", "textures/materials/brick.jpg", "textures/error.png", "fonts/noto_outline.png"],
+			meshes: ["meshes/quad.obj", "meshes/cube.obj", "meshes/monke.obj", "meshes/icosphere.obj"],
+			fonts: ["fonts/noto_outline.fnt"]
 		};
 	}
 
@@ -39,7 +39,7 @@ export class DebugReloadScene extends Scene {
 		obj.name = "text_hint";
 		obj.tags = ["lookat"];
 		obj.model = Mat4.transform(new Vec3(0, 2, 0), new Vec3(), 1.0);
-		obj.mesh = generateTextMesh(":text1.obj", await assets.loadFont("noto_outline.fnt"), "[E] to cycle assets", 0.5, "center");
+		obj.mesh = generateTextMesh(":text1.obj", await assets.loadFont("fonts/noto_outline.fnt"), "[E] to cycle assets", 0.5, "center");
 		obj.frag.textures = [await assets.loadTexture("fonts/noto_outline.png")];
 		this.objects.push(obj);
 
@@ -49,18 +49,18 @@ export class DebugReloadScene extends Scene {
 		obj.name = "cube_reload";
 		obj.tags = ["reload"];
 		obj.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(), 1.0);
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		this.objects.push(obj);
 
 		// skybox
 		obj = new Object();
 		obj.name = "skybox";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 100);
-		obj.mesh = await assets.loadMesh("cube.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/cube.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
-		obj.frag.shader = await assets.loadShader("world/skybox.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/skybox.frag.wgsl");
 		obj.z = 1000.0;
 		this.objects.push(obj);
 
@@ -68,10 +68,10 @@ export class DebugReloadScene extends Scene {
 		obj = new Object();
 		obj.name = "floor";
 		obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 10);
-		obj.mesh = await assets.loadMesh("quad.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
+		obj.mesh = await assets.loadMesh("meshes/quad.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
 		obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		obj.z = 900.0;
 		this.objects.push(obj);
@@ -91,9 +91,9 @@ export class DebugReloadScene extends Scene {
 		
 		if (keys.has("e")) {
 			this.index++;
-			let meshes: MeshPath[] = ["cube.obj", "monke.obj", "icosphere.obj"];
-			let textures: TexturePath[] = ["default.png", "house.jpg", "materials/brick.jpg", "error.png"];
-			let shaders: ShaderPath[] = ["world/base.frag.wgsl", "world/rainbow.frag.wgsl"];
+			let meshes: MeshPath[] = ["meshes/cube.obj", "meshes/monke.obj", "meshes/icosphere.obj"];
+			let textures: TexturePath[] = ["textures/default.png", "textures/house.jpg", "textures/materials/brick.jpg", "textures/error.png"];
+			let shaders: ShaderPath[] = ["shaders/world/base.frag.wgsl", "shaders/world/rainbow.frag.wgsl"];
 
 			for (let obj of this.getObjects("reload")) {
 				obj.mesh = await assets.loadMesh(meshes[this.index % meshes.length]);

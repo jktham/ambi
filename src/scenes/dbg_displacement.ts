@@ -13,24 +13,24 @@ export class DebugDisplacementScene extends Scene {
         this.spawnPos = new Vec3(0, 0, 5);
 
         this.preload = {
-            shaders: ["world/phong_material.frag.wgsl", "world/displacement.vert.wgsl", "world/skybox.frag.wgsl", "world/phong.frag.wgsl"],
-            textures: ["materials/brick.jpg", "materials/brick_normal.jpg", "materials/brick_roughness.jpg", "materials/brick_specular.jpg", "materials/brick_displacement.jpg", "default.png"],
-            meshes: ["grid400.obj", "uvsphere400.obj", "cube.obj", "quad.obj"],
-            materials: ["test_mat.mtl"],
+            shaders: ["shaders/world/phong_material.frag.wgsl", "shaders/world/displacement.vert.wgsl", "shaders/world/skybox.frag.wgsl", "shaders/world/phong.frag.wgsl"],
+            textures: ["textures/materials/brick.jpg", "textures/materials/brick_normal.jpg", "textures/materials/brick_roughness.jpg", "textures/materials/brick_specular.jpg", "textures/materials/brick_displacement.jpg", "textures/default.png"],
+            meshes: ["meshes/grid400.obj", "meshes/uvsphere400.obj", "meshes/cube.obj", "meshes/quad.obj"],
+            materials: ["meshes/test_mat.mtl"],
         };
     }
     
     async init(assets: Assets) {
-        let material = await assets.loadMaterial("test_mat.mtl");
+        let material = await assets.loadMaterial("meshes/test_mat.mtl");
 
         let obj = new Object();
         obj.name = "grid_flat";
         obj.tags = ["circleLight"];
         obj.model = Mat4.transform(new Vec3(-6, -3, 0), new Vec3(), 2);
-        obj.mesh = await assets.loadMesh("grid400.obj");
-        obj.vert.shader = await assets.loadShader("world/displacement.vert.wgsl");
+        obj.mesh = await assets.loadMesh("meshes/grid400.obj");
+        obj.vert.shader = await assets.loadShader("shaders/world/displacement.vert.wgsl");
         obj.vert.textures = [
-            await assets.loadTexture("colors/gray.png")
+            await assets.loadTexture("textures/colors/gray.png")
         ];
         obj.vert.config.x = 1; // displacement scale
         obj.frag.textures = [
@@ -39,7 +39,7 @@ export class DebugDisplacementScene extends Scene {
             await assets.loadTexture(material.roughness_map!), 
             await assets.loadTexture(material.specular_map!)
         ];
-        obj.frag.shader = await assets.loadShader("world/phong_material.frag.wgsl");
+        obj.frag.shader = await assets.loadShader("shaders/world/phong_material.frag.wgsl");
         obj.frag.uniforms = new PhongUniforms();
         (obj.frag.uniforms as PhongUniforms).material.specular = Vec3.splat(0.6);
         this.objects.push(obj);
@@ -48,10 +48,10 @@ export class DebugDisplacementScene extends Scene {
         obj.name = "grid_brick";
         obj.tags = ["circleLight"];
         obj.model = Mat4.transform(new Vec3(0, -3, 0), new Vec3(), 2);
-        obj.mesh = await assets.loadMesh("grid400.obj");
-        obj.vert.shader = await assets.loadShader("world/displacement.vert.wgsl");
+        obj.mesh = await assets.loadMesh("meshes/grid400.obj");
+        obj.vert.shader = await assets.loadShader("shaders/world/displacement.vert.wgsl");
         obj.vert.textures = [
-            await assets.loadTexture("materials/brick_displacement.jpg")
+            await assets.loadTexture("textures/materials/brick_displacement.jpg")
         ];
         obj.vert.config.x = 0.05; // displacement scale
         obj.frag.textures = [
@@ -60,7 +60,7 @@ export class DebugDisplacementScene extends Scene {
             await assets.loadTexture(material.roughness_map!), 
             await assets.loadTexture(material.specular_map!)
         ];
-        obj.frag.shader = await assets.loadShader("world/phong_material.frag.wgsl");
+        obj.frag.shader = await assets.loadShader("shaders/world/phong_material.frag.wgsl");
         obj.frag.uniforms = new PhongUniforms();
         (obj.frag.uniforms as PhongUniforms).material.specular = Vec3.splat(0.6);
         this.objects.push(obj);
@@ -69,10 +69,10 @@ export class DebugDisplacementScene extends Scene {
         obj.name = "sphere_brick";
         obj.tags = ["circleLight"];
         obj.model = Mat4.transform(new Vec3(6, -3, 0), new Vec3(), 1);
-        obj.mesh = await assets.loadMesh("uvsphere400.obj");
-        obj.vert.shader = await assets.loadShader("world/displacement.vert.wgsl");
+        obj.mesh = await assets.loadMesh("meshes/uvsphere400.obj");
+        obj.vert.shader = await assets.loadShader("shaders/world/displacement.vert.wgsl");
         obj.vert.textures = [
-            await assets.loadTexture("materials/brick_displacement.jpg")
+            await assets.loadTexture("textures/materials/brick_displacement.jpg")
         ];
         obj.vert.config.x = 0.1; // displacement scale
         obj.uv_scale = new Vec2(4, 2);
@@ -82,7 +82,7 @@ export class DebugDisplacementScene extends Scene {
             await assets.loadTexture(material.roughness_map!), 
             await assets.loadTexture(material.specular_map!)
         ];
-        obj.frag.shader = await assets.loadShader("world/phong_material.frag.wgsl");
+        obj.frag.shader = await assets.loadShader("shaders/world/phong_material.frag.wgsl");
         obj.frag.uniforms = new PhongUniforms();
         (obj.frag.uniforms as PhongUniforms).material.specular = Vec3.splat(0.6);
         this.objects.push(obj);
@@ -91,20 +91,20 @@ export class DebugDisplacementScene extends Scene {
         obj = new Object();
         obj.name = "skybox";
         obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 20);
-        obj.mesh = await assets.loadMesh("cube.obj");
-        obj.frag.textures = [await assets.loadTexture("default.png")];
+        obj.mesh = await assets.loadMesh("meshes/cube.obj");
+        obj.frag.textures = [await assets.loadTexture("textures/default.png")];
         obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
-        obj.frag.shader = await assets.loadShader("world/skybox.frag.wgsl");
+        obj.frag.shader = await assets.loadShader("shaders/world/skybox.frag.wgsl");
         obj.z = 1000.0;
         this.objects.push(obj);
 
         obj = new Object();
         obj.name = "floor";
         obj.model = Mat4.transform(new Vec3(0, -5, 0), new Vec3(), 10);
-        obj.mesh = await assets.loadMesh("quad.obj");
-        obj.frag.textures = [await assets.loadTexture("default.png")];
+        obj.mesh = await assets.loadMesh("meshes/quad.obj");
+        obj.frag.textures = [await assets.loadTexture("textures/default.png")];
         obj.color = new Vec4(0.8, 0.8, 0.8, 1.0);
-        obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+        obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
         obj.frag.uniforms = new PhongUniforms();
         obj.z = 900.0;
         this.objects.push(obj);

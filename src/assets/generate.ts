@@ -1,11 +1,11 @@
 import { Bbox } from "../game/bbox";
 import { Vec2, Vec3 } from "../lib/vec";
-import { type Font, type Mesh, type MeshLabel, type Collider } from "./assets";
+import { type Font, type Mesh, type MeshPath, type Collider } from "./assets";
 import { Vertex } from "./parse";
 import { MESH_STRIDE } from "./constants";
 
 /** returns 2d list of vertex positions from full mesh array */
-export function generateCollider(path: MeshLabel, mesh: Float32Array): Collider {
+export function generateCollider(path: MeshPath, mesh: Float32Array): Collider {
     let data: [Vec3, Vec3, Vec3][] = [];
     for (let i=0; i<mesh.length; i+=MESH_STRIDE*3) {
         let v0 = new Vertex([...mesh.slice(i, i + MESH_STRIDE)]);
@@ -41,7 +41,7 @@ export function generateBbox(mesh: Float32Array): Bbox {
 }
 
 /** generate quads per character with uv coords matching font atlas texture */
-export function generateTextMesh(path: MeshLabel, font: Font, text: string, font_size: number = 1, align: "left" | "center" | "right" = "left"): Mesh {
+export function generateTextMesh(path: MeshPath, font: Font, text: string, font_size: number = 1, align: "left" | "center" | "right" = "left"): Mesh {
     let cursor = new Vec2(0, -font.base);
     let scale = 1.0 / font.line_height * font_size;
 

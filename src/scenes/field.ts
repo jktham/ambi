@@ -35,14 +35,14 @@ export class FieldScene extends Scene {
 		this.post.uniforms = postUniforms;
 
 		this.preload = {
-			shaders: ["post/psx_fog.frag.wgsl", "world/psx.frag.wgsl", "world/psx.vert.wgsl", "world/skybox.frag.wgsl", "world/psx_instanced.vert.wgsl"],
-			textures: ["materials/ground.jpg", "default.png", "materials/leaves.jpg"],
-			meshes: ["field/ground.obj", "cube.obj", "field/grass.obj"],
+			shaders: ["shaders/post/psx_fog.frag.wgsl", "shaders/world/psx.frag.wgsl", "shaders/world/psx.vert.wgsl", "shaders/world/skybox.frag.wgsl", "shaders/world/psx_instanced.vert.wgsl"],
+			textures: ["textures/materials/ground.jpg", "textures/default.png", "textures/materials/leaves.jpg"],
+			meshes: ["meshes/field/ground.obj", "meshes/cube.obj", "meshes/field/grass.obj"],
 		};
 	}
 
 	async constructorAsync(assets: Assets) {
-		this.post.shader = await assets.loadShader("post/psx_fog.frag.wgsl");
+		this.post.shader = await assets.loadShader("shaders/post/psx_fog.frag.wgsl");
 	}
 
 	reset() {
@@ -59,11 +59,11 @@ export class FieldScene extends Scene {
 		for (let chunkOffset of [new Vec2(-1, -1), new Vec2(-1, 1), new Vec2(1, -1), new Vec2(1, 1)]) {
 			let ground = new Object();;
 			ground.name = `ground_${chunkOffset.x}_${chunkOffset.y}`;
-			ground.mesh = await assets.loadMesh("field/ground.obj");
-			ground.collider = await assets.loadCollider("quad.obj");
-			ground.frag.textures = [await assets.loadTexture("materials/ground.jpg")];
-			ground.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
-			ground.vert.shader = await assets.loadShader("world/psx.vert.wgsl");
+			ground.mesh = await assets.loadMesh("meshes/field/ground.obj");
+			ground.collider = await assets.loadCollider("meshes/quad.obj");
+			ground.frag.textures = [await assets.loadTexture("textures/materials/ground.jpg")];
+			ground.frag.shader = await assets.loadShader("shaders/world/psx.frag.wgsl");
+			ground.vert.shader = await assets.loadShader("shaders/world/psx.vert.wgsl");
 			ground.model = Mat4.transform(
 				new Vec3(chunkOffset.x * this.CHUNK_SIZE/2, 0, chunkOffset.y * this.CHUNK_SIZE/2), 
 				new Vec3(0, 0, 0), 
@@ -75,9 +75,9 @@ export class FieldScene extends Scene {
 		let sky = new Object();
 		sky.name = "sky";
 		sky.model = Mat4.transform(new Vec3(0, 0, 0), new Vec3(0, 0, 0), 100);
-		sky.mesh = await assets.loadMesh("cube.obj");
-		sky.frag.textures = [await assets.loadTexture("default.png")];
-		sky.frag.shader = await assets.loadShader("world/skybox.frag.wgsl");
+		sky.mesh = await assets.loadMesh("meshes/cube.obj");
+		sky.frag.textures = [await assets.loadTexture("textures/default.png")];
+		sky.frag.shader = await assets.loadShader("shaders/world/skybox.frag.wgsl");
 		sky.color = new Vec4(0.1, 0.1, 0.1, 1.0);
 		this.objects.push(sky);
 
@@ -100,10 +100,10 @@ export class FieldScene extends Scene {
 			grass.tags = ["grass"];
 			grass.model = Mat4.translate(new Vec3(chunkOffset.x * this.CHUNK_SIZE/2, 0, chunkOffset.y * this.CHUNK_SIZE/2));
 			grass.color = new Vec4(0.6, 0.6, 0.6, 1.0);
-			grass.mesh = await assets.loadMesh("field/grass.obj");
-			grass.frag.textures = [await assets.loadTexture("materials/leaves.jpg")];
-			grass.frag.shader = await assets.loadShader("world/psx.frag.wgsl");
-			grass.vert.shader = await assets.loadShader("world/psx_instanced.vert.wgsl");
+			grass.mesh = await assets.loadMesh("meshes/field/grass.obj");
+			grass.frag.textures = [await assets.loadTexture("textures/materials/leaves.jpg")];
+			grass.frag.shader = await assets.loadShader("shaders/world/psx.frag.wgsl");
+			grass.vert.shader = await assets.loadShader("shaders/world/psx_instanced.vert.wgsl");
 
 			let grassUniforms = new InstancedUniforms();
 			grassUniforms.instanceCount = this.GRASS_COUNT;

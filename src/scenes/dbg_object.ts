@@ -15,11 +15,11 @@ export class DebugObjectScene extends Scene {
 		this.name = "dbg_object";
 
 		this.preload = {
-			shaders: ["world/phong.frag.wgsl", "world/instanced.vert.wgsl"],
-			textures: ["default.png", "house.jpg"],
-			meshes: ["monke.obj", "quad.json"],
-			colliders: ["monke.obj"],
-			bboxes: ["monke.obj"],
+			shaders: ["shaders/world/phong.frag.wgsl", "shaders/world/instanced.vert.wgsl"],
+			textures: ["textures/default.png", "textures/house.jpg"],
+			meshes: ["meshes/monke.obj", "meshes/quad.json"],
+			colliders: ["meshes/monke.obj"],
+			bboxes: ["meshes/monke.obj"],
 		};
 	}
 	
@@ -27,7 +27,7 @@ export class DebugObjectScene extends Scene {
 		let obj = new Object();
 		obj.name = "rotating_gimbal";
 		obj.model = Mat4.translate(new Vec3(0, 1, -1.5));
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
@@ -39,10 +39,10 @@ export class DebugObjectScene extends Scene {
 		obj = new Object();
 		obj.name = "monke";
 		obj.model = Mat4.translate(new Vec3(1, 0, -2));
-		obj.mesh = await assets.loadMesh("monke.obj");
-		obj.collider = await assets.loadCollider("monke.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/monke.obj");
+		obj.collider = await assets.loadCollider("meshes/monke.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		obj.mask = 200;
 		this.objects.push(obj);
@@ -52,9 +52,9 @@ export class DebugObjectScene extends Scene {
 		obj.name = "orbit_monke";
 		obj.parent = this.objects[0];
 		obj.model = Mat4.translate(new Vec3(10, 0, 0));
-		obj.mesh = await assets.loadMesh("monke.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/monke.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
@@ -62,19 +62,19 @@ export class DebugObjectScene extends Scene {
 		obj.name = "orbit_monke_child";
 		obj.parent = this.objects[3];
 		obj.model = Mat4.translate(new Vec3(0, 0, -4));
-		obj.mesh = await assets.loadMesh("monke.obj");
-		obj.frag.textures = [await assets.loadTexture("default.png")];
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/monke.obj");
+		obj.frag.textures = [await assets.loadTexture("textures/default.png")];
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 
 		obj = new Object();
 		obj.name = "monke_instanced";
-		obj.mesh = await assets.loadMesh("monke.obj");
-		obj.vert.shader = await assets.loadShader("world/instanced.vert.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/monke.obj");
+		obj.vert.shader = await assets.loadShader("shaders/world/instanced.vert.wgsl");
 		obj.vert.uniforms = new InstancedUniforms();
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		obj.mask = 100;
 
@@ -91,15 +91,15 @@ export class DebugObjectScene extends Scene {
 		obj = new Object();
 		obj.name = "house_quad";
 		obj.model = Mat4.transform(new Vec3(-5, -5, -10), new Vec3(), 10);
-		obj.mesh = await assets.loadMesh("quad.json");
-		obj.frag.textures = [await assets.loadTexture("house.jpg")];
-		obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+		obj.mesh = await assets.loadMesh("meshes/quad.json");
+		obj.frag.textures = [await assets.loadTexture("textures/house.jpg")];
+		obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 		obj.frag.uniforms = this.phong;
 		this.objects.push(obj);
 
 		this.triggers = [];
 		let t = new AreaTrigger();
-		t.bbox = await assets.loadBbox("monke.obj");
+		t.bbox = await assets.loadBbox("meshes/monke.obj");
 		t.onEnter = () => console.log("enter");
 		t.onLeave = () => console.log("leave");
 		this.triggers.push(t);
@@ -135,9 +135,9 @@ export class DebugObjectScene extends Scene {
 			obj.name = "monke_late";
 			obj.tags = ["added_after_init"];
 			obj.model = Mat4.transform(new Vec3(-5, -5, -10), new Vec3(), 1);
-			obj.mesh = await assets.loadMesh("monke.obj");
-			obj.collider = await assets.loadCollider("monke.obj");
-			obj.frag.shader = await assets.loadShader("world/phong.frag.wgsl");
+			obj.mesh = await assets.loadMesh("meshes/monke.obj");
+			obj.collider = await assets.loadCollider("meshes/monke.obj");
+			obj.frag.shader = await assets.loadShader("shaders/world/phong.frag.wgsl");
 			obj.frag.uniforms = this.phong;
 			this.objects.push(obj);
 		}

@@ -204,7 +204,7 @@ export class Engine {
 		scene.preload.bboxes?.filter(p => !p.startsWith(":")).map(p => bboxes.add(p));
 		scene.preload.materials?.filter(p => !p.startsWith(":")).map(p => materials.add(p));
 
-		shaders.add("post/quad.vert.wgsl");
+		shaders.add("shaders/post/quad.vert.wgsl");
 		shaders.add(scene.post.shader.path);
 
 		let assets = [...shaders, ...meshes, ...textures, ...colliders, ...bboxes, ...materials];
