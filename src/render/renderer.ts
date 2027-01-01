@@ -265,10 +265,9 @@ export class Renderer {
         this.profiler.start("    bufferObjects");
 
         for (let obj of scene.objects) {
-            if (!obj.update) {
+            if (!obj.checkUpdate()) {
                 continue;
             }
-            obj.update = false;
             
             let objectUniforms = new ObjectUniforms();
             objectUniforms.mask = obj.mask;
@@ -294,6 +293,10 @@ export class Renderer {
             if (obj.frag.uniforms.size() > 0) {
                 this.device.queue.writeBuffer(objRes.fragUniformBuffer, 0, obj.frag.uniforms.update().buffer);
             }
+        }
+
+        for (let obj of scene.objects) {
+            obj.update = false;
         }
 
         this.profiler.stop("    bufferObjects");

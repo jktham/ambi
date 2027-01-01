@@ -82,11 +82,23 @@ export class Object {
         id_counter++;
     }
 
-    computeWorldModel(): Mat4 {
+    computeWorldModel(depth: number = 100): Mat4 {
+        if (depth <= 0) {
+            console.warn(`hit parent traversal limit on ${this.name}`);
+            return this.model;
+        }
         let model = this.model;
         if (this.parent) {
-            model = this.parent.computeWorldModel().mul(model);
+            model = this.parent.computeWorldModel(depth-1).mul(model);
         }
         return model;
+    }
+
+    checkUpdate(depth: number = 100): boolean {
+        if (depth <= 0) {
+            console.warn(`hit parent traversal limit on ${this.name}`);
+            return this.update;
+        }
+        return this.update || (this.parent?.checkUpdate(depth-1) ?? false);
     }
 }
