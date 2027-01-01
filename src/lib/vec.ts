@@ -437,21 +437,17 @@ export class Mat4 {
 		x = x.div(scale.x);
 		y = y.div(scale.y);
 		z = z.div(scale.z);
+		let cy = Math.sqrt(x.x*x.x + y.x*y.x); // |cos(y)|
 		let rotation = new Vec3( // https://en.wikipedia.org/wiki/Euler_angles#Rotation_matrix
 			Math.atan2(-z.y, z.z),
-			Math.asin(z.x),
+			Math.atan2(z.x, cy),
 			Math.atan2(-y.x, x.x),
 		);
 
 		// gimbal lock
-		let eps = 1e-6;
-		if (Math.sin(rotation.y) > 1 - eps) {
+		if (cy < 1e-9) {
 			rotation.z = 0;
-			rotation.x = Math.atan2(x.y, y.y);
-		}
-		if (Math.sin(rotation.y) < -1 + eps) {
-			rotation.z = 0;
-			rotation.x = Math.atan2(-x.y, y.y);
+			rotation.x = Math.atan2(Math.sign(z.x) * x.y, y.y);
 		}
 
 		return [translation, rotation, scale];
@@ -584,3 +580,84 @@ export class Mat4 {
 
 }
 
+/** xyzw quaternion */
+export class Quat {
+	data: [number, number, number, number];
+	readonly size: number = 4;
+
+	/** defaults to identity */
+	constructor(x: number = 0, y: number = 0, z: number = 0, w: number = 1) {
+		this.data = [x, y, z, w];
+	}
+
+	get x(): number {return this.data[0]};
+	get y(): number {return this.data[1]};
+	get z(): number {return this.data[2]};
+	get w(): number {return this.data[3]};
+	
+	set x(value: number) {this.data[0] = value};
+	set y(value: number) {this.data[1] = value};
+	set z(value: number) {this.data[2] = value};
+	set w(value: number) {this.data[3] = value};
+
+	norm(): number {
+		return Math.sqrt(this.x**2 + this.y**2 + this.z**2 + this.w**2);
+	}
+
+	normalize(): Quat {
+		let len = this.norm();
+		if (len == 0) { return this };
+		return new Quat(this.x/len, this.y/len, this.z/len, this.w/len);
+	}
+
+	copy(): Quat {
+		return new Quat(...this.data);
+	}
+
+	toString(): string {
+		return `Quat(${this.x}, ${this.y}, ${this.z}, ${this.w})`;
+	}
+
+	/** create intrinsic (XYZ) rotation vector (xyz rad) */
+	toIntrinsic(): Vec3 {
+		let q = this.normalize();
+		let [x, y, z, w] = q.data;
+
+		// rotation matrix entries (row, col), same layout as Mat4.rotateIntrinsic
+		let r00 = 1 - 2*(y*y + z*z);
+		let r01 = 2*(x*y - z*w);
+		let r02 = 2*(x*z + y*w);
+		let r10 = 2*(x*y + z*w);
+		let r11 = 1 - 2*(x*x + z*z);
+		let r12 = 2*(y*z - x*w);
+		let r22 = 1 - 2*(x*x + y*y);
+
+		let cy = Math.sqrt(r00*r00 + r01*r01); // |cos(y)|
+		let rotation = new Vec3(
+			Math.atan2(-r12, r22),
+			Math.atan2(r02, cy),
+			Math.atan2(-r01, r00),
+		);
+
+		// gimbal lock
+		if (cy < 1e-9) {
+			rotation.z = 0;
+			rotation.x = Math.atan2(Math.sign(r02) * r10, r11);
+		}
+
+		return rotation;
+	}
+
+	/** create unit quaternion from intrinsic (XYZ) rotation vector (xyz rad) */
+	static fromIntrinsic(r: Vec3): Quat {
+		let [sx, cx] = [Math.sin(r.x/2), Math.cos(r.x/2)];
+		let [sy, cy] = [Math.sin(r.y/2), Math.cos(r.y/2)];
+		let [sz, cz] = [Math.sin(r.z/2), Math.cos(r.z/2)];
+		return new Quat( // qx * qy * qz
+			sx*cy*cz + cx*sy*sz,
+			cx*sy*cz - sx*cy*sz,
+			cx*cy*sz + sx*sy*cz,
+			cx*cy*cz - sx*sy*sz,
+		);
+	}
+}

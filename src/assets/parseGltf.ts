@@ -1,4 +1,4 @@
-import { Mat4, Vec2, Vec3, Vec4 } from "../lib/vec";
+import { Mat4, Quat, Vec2, Vec3, Vec4 } from "../lib/vec";
 import type { Collider, Gltf, GltfPath, Mesh, Texture } from "./assets";
 import { MESH_STRIDE } from "./constants";
 import { generateCollider } from "./generate";
@@ -275,8 +275,8 @@ export async function parseGltf(path: GltfPath, struct: GltfStruct, buffers: Arr
         let obj = new Object();
         obj.name = node.name;
         obj.model = Mat4.transform(
-            new Vec3(...(node.translation ?? [])),
-            new Vec3(...(node.rotation ?? [0, 0, 0])), // todo: quat
+            new Vec3(...(node.translation ?? [0, 0, 0])),
+            new Quat(...(node.rotation ?? [0, 0, 0, 1])).toIntrinsic(),
             new Vec3(...(node.scale ?? [1, 1, 1]))
         );
 
