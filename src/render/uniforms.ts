@@ -132,7 +132,7 @@ export class PhongUniforms extends Uniforms {
 		["material.ambient", ["vec3", "update"]],
 		["material.diffuse", ["vec3", "update"]],
 		["material.specular", ["vec3", "update"]],
-		["material.shininess", ["number", "update"]],
+		["material.specular_exponent", ["number", "update"]],
 		["light.pos", ["vec3", "update"]],
 		["light.diffuse", ["vec3", "update"]],
 		["light.specular", ["vec3", "update"]],
