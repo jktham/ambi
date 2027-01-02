@@ -14,7 +14,10 @@ export class DebugGltfScene extends Scene {
 		this.spawnPos = new Vec3(0, 2, 5);
 
 		this.preload = {
-			gltfs: ["gltfs/test/dbg_gltf.gltf"],
+			shaders: ["shaders/world/phong.frag.wgsl", "shaders/world/phong_material.frag.wgsl", "shaders/world/base.frag.wgsl", "shaders/world/uv.frag.wgsl", "shaders/world/tangent.frag.wgsl"],
+			textures: ["textures/house.jpg"],
+			meshes: ["meshes/cube.obj", "meshes/default_cube.obj"],
+			gltfs: ["gltfs/test/dbg_gltf.gltf", "gltfs/test/default_cube.gltf"],
 		};
 	}
 	

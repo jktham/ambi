@@ -2,7 +2,7 @@ import { Renderer } from "../render/renderer";
 import { Input } from "./input";
 import { Scene } from "./scene";
 import { Gui } from "../gui/gui";
-import { Assets, type MaterialPath, type MeshPath, type ShaderPath, type TexturePath } from "../assets/assets";
+import { Assets, type GltfPath, type MaterialPath, type MeshPath, type ShaderPath, type TexturePath } from "../assets/assets";
 import { Vec3, type Vec2 } from "../lib/vec";
 import { Profiler } from "../lib/profiler";
 import { Player } from "./player";
@@ -196,6 +196,7 @@ export class Engine {
 		let colliders = new Set<MeshPath>();
 		let bboxes = new Set<MeshPath>();
 		let materials = new Set<MaterialPath>();
+		let gltfs = new Set<GltfPath>();
 
 		scene.preload.shaders?.filter(p => !p.startsWith(":")).map(p => shaders.add(p));
 		scene.preload.meshes?.filter(p => !p.startsWith(":")).map(p => meshes.add(p));
@@ -203,11 +204,12 @@ export class Engine {
 		scene.preload.colliders?.filter(p => !p.startsWith(":")).map(p => colliders.add(p));
 		scene.preload.bboxes?.filter(p => !p.startsWith(":")).map(p => bboxes.add(p));
 		scene.preload.materials?.filter(p => !p.startsWith(":")).map(p => materials.add(p));
+		scene.preload.gltfs?.filter(p => !p.startsWith(":")).map(p => gltfs.add(p));
 
 		shaders.add("shaders/post/quad.vert.wgsl");
 		shaders.add(scene.post.shader.path);
 
-		let assets = [...shaders, ...meshes, ...textures, ...colliders, ...bboxes, ...materials];
+		let assets = [...shaders, ...meshes, ...textures, ...colliders, ...bboxes, ...materials, ...gltfs];
 
 		let loaded: string[] = [];
 		let errors: string[] = [];
@@ -230,6 +232,7 @@ export class Engine {
 		promises.push(...[...colliders].map((p) => wrapInfo(this.assets.loadCollider, p)));
 		promises.push(...[...bboxes].map((p) => wrapInfo(this.assets.loadBbox, p)));
 		promises.push(...[...materials].map((p) => wrapInfo(this.assets.loadMaterial, p)));
+		promises.push(...[...gltfs].map((p) => wrapInfo(this.assets.loadGltfAssets, p)));
 		await Promise.allSettled(promises);
 
 		if (errors.length > 0) this.gui.updateInfoText(`${errors.length} error${errors.length > 1 ? "s" : ""}: ${errors.join(", ")}`);

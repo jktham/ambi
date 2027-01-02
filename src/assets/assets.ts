@@ -346,10 +346,10 @@ export class Assets {
 		return font;
 	}
 
-	/** returns gltf scene from .gltf */
-	async loadGltfScene(path: GltfPath): Promise<GltfScene> {
+	/** returns gltf assets from .gltf */
+	async loadGltfAssets(path: GltfPath): Promise<GltfAssets> {
 		if (this.gltfAssets.has(path)) {
-			return buildGltfScene(this.gltfAssets.get(path)!);
+			return this.gltfAssets.get(path)!;
 		}
 
 		const type = path.split(".").pop() || "";
@@ -365,7 +365,6 @@ export class Assets {
 		let struct = JSON.parse(file) as GltfStruct;
 
 		let gltfAssets = await parseGltfAssets(path, struct, this);
-		this.gltfAssets.set(path, gltfAssets);
 
 		// make dynamic assets available to scene
 		gltfAssets.meshes.map(m => this.meshes.set(m.path, m));
@@ -373,6 +372,13 @@ export class Assets {
 		gltfAssets.textures.map(t => this.textures.set(t.path, t));
 		gltfAssets.materials.map(m => this.materials.set(m.path, m));
 
+		this.gltfAssets.set(path, gltfAssets);
+		return gltfAssets;
+	}
+
+	/** returns gltf scene from .gltf */
+	async loadGltfScene(path: GltfPath): Promise<GltfScene> {
+		let gltfAssets = await this.loadGltfAssets(path);
 		let gltfScene = buildGltfScene(gltfAssets);
 		return gltfScene;
 	}
