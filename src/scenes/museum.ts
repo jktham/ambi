@@ -175,7 +175,7 @@ export class MuseumScene extends Scene {
 		rayspheresUniforms.material.ambient = this.phong.material.ambient;
 		rayspheresUniforms.material.diffuse = this.phong.material.diffuse;
 		rayspheresUniforms.material.specular = this.phong.material.specular;
-		rayspheresUniforms.material.shininess = this.phong.material.shininess;
+		rayspheresUniforms.material.specular_exponent = this.phong.material.specular_exponent;
 		obj.frag.uniforms = rayspheresUniforms;
 		this.roomObjects[r].push(obj);
 
@@ -199,7 +199,7 @@ export class MuseumScene extends Scene {
 		rayspheresUniforms.material.ambient = this.phong.material.ambient;
 		rayspheresUniforms.material.diffuse = this.phong.material.diffuse;
 		rayspheresUniforms.material.specular = this.phong.material.specular;
-		rayspheresUniforms.material.shininess = this.phong.material.shininess;
+		rayspheresUniforms.material.specular_exponent = this.phong.material.specular_exponent;
 		obj.frag.uniforms = rayspheresUniforms;
 		this.roomObjects[r].push(obj);
 
@@ -223,7 +223,7 @@ export class MuseumScene extends Scene {
 		rayspheresUniforms.material.ambient = this.phong.material.ambient;
 		rayspheresUniforms.material.diffuse = this.phong.material.diffuse;
 		rayspheresUniforms.material.specular = this.phong.material.specular;
-		rayspheresUniforms.material.shininess = this.phong.material.shininess;
+		rayspheresUniforms.material.specular_exponent = this.phong.material.specular_exponent;
 		obj.frag.uniforms = rayspheresUniforms;
 		this.roomObjects[r].push(obj);
 
@@ -247,7 +247,7 @@ export class MuseumScene extends Scene {
 		rayspheresUniforms.material.ambient = this.phong.material.ambient;
 		rayspheresUniforms.material.diffuse = this.phong.material.diffuse;
 		rayspheresUniforms.material.specular = this.phong.material.specular;
-		rayspheresUniforms.material.shininess = this.phong.material.shininess;
+		rayspheresUniforms.material.specular_exponent = this.phong.material.specular_exponent;
 		obj.frag.uniforms = rayspheresUniforms;
 		this.roomObjects[r].push(obj);
 
@@ -271,7 +271,7 @@ export class MuseumScene extends Scene {
 		rayspheresUniforms.material.ambient = this.phong.material.ambient;
 		rayspheresUniforms.material.diffuse = this.phong.material.diffuse;
 		rayspheresUniforms.material.specular = this.phong.material.specular;
-		rayspheresUniforms.material.shininess = this.phong.material.shininess;
+		rayspheresUniforms.material.specular_exponent = this.phong.material.specular_exponent;
 		obj.frag.uniforms = rayspheresUniforms;
 		this.roomObjects[r].push(obj);
 
@@ -374,7 +374,7 @@ export class MuseumScene extends Scene {
 		rayspheresUniforms.material.ambient = Vec3.splat(0.5);
 		rayspheresUniforms.material.diffuse = Vec3.splat(0.4);
 		rayspheresUniforms.material.specular = Vec3.splat(0.1);
-		rayspheresUniforms.material.shininess = 32.0;
+		rayspheresUniforms.material.specular_exponent = 32.0;
 		obj.frag.uniforms = rayspheresUniforms;
 		this.roomObjects[r].push(obj);
 

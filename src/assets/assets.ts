@@ -1,7 +1,7 @@
 import { Bbox } from "../game/bbox";
 import { parseMeshOBJ, parseMaterialMTL, parseFontFNT, parseMeshJSON, parseTextureJSON, parseTexturePNGJPG, parseShader } from "./parse";
 import { generateCollider, generateBbox } from "./generate";
-import { Vec2, Vec3 } from "../lib/vec";
+import { Vec2, Vec3, Vec4 } from "../lib/vec";
 import { DEV } from "../main";
 import { Object } from "../game/object";
 import { parseGltfAssets, buildGltfScene, type GltfStruct } from "./parseGltf";
@@ -99,14 +99,14 @@ export type Collider = {
 	size: number;
 };
 
-/** values and textures defined in a .mtl */
+/** values and textures defined in a .mtl or .gltf material */
 export type Material = {
 	path: MaterialPath;
+	base: Vec4; // gltf baseColor, mtl only uses alpha and below separate colors
 	ambient: Vec3;
 	diffuse: Vec3;
 	specular: Vec3;
 	specular_exponent: number;
-	alpha: number,
 	diffuse_map?: Texture;
 	normal_map?: Texture;
 	roughness_map?: Texture;
@@ -144,6 +144,7 @@ export type GltfAssets = {
 	meshes: Mesh[];
 	colliders: Collider[];
 	textures: Texture[];
+	materials: Material[];
 };
 
 /** holds processed scene that shouldn't be cached */
@@ -370,6 +371,7 @@ export class Assets {
 		gltfAssets.meshes.map(m => this.meshes.set(m.path, m));
 		gltfAssets.colliders.map(c => this.colliders.set(c.path, c));
 		gltfAssets.textures.map(t => this.textures.set(t.path, t));
+		gltfAssets.materials.map(m => this.materials.set(m.path, m));
 
 		let gltfScene = buildGltfScene(gltfAssets);
 		return gltfScene;

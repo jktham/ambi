@@ -206,11 +206,11 @@ export function parseTextureJSON(path: TexturePath, file: string): Texture {
 export async function parseMaterialMTL(path: MaterialPath, file: string, assets: Assets): Promise<Material> {
     let material: Material = {
         path,
-        ambient: new Vec3(1, 1, 1),
-        diffuse: new Vec3(1, 1, 1),
-        specular: new Vec3(1, 1, 1),
-        specular_exponent: 0,
-        alpha: 1,
+        base: new Vec4(1, 1, 1, 1),
+        ambient: new Vec3(0.1, 0.1, 0.1),
+        diffuse: new Vec3(0.6, 0.6, 0.6),
+        specular: new Vec3(0.3, 0.3, 0.3),
+        specular_exponent: 32,
         diffuse_map: undefined,
         normal_map: undefined,
         roughness_map: undefined,
@@ -241,7 +241,7 @@ export async function parseMaterialMTL(path: MaterialPath, file: string, assets:
             }
             case "d": {
                 let val = parseFloat(words[1]);
-                material.alpha = val;
+                material.base.w = val;
                 break;
             }
             case "map_kd": {

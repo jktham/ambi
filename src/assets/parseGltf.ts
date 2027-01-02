@@ -1,11 +1,12 @@
 import { Mat4, Quat, Vec2, Vec3, Vec4 } from "../lib/vec";
-import type { Collider, GltfScene, GltfAssets, GltfPath, Mesh, Texture, Assets } from "./assets";
+import type { Collider, GltfScene, GltfAssets, GltfPath, Mesh, Texture, Assets, Material } from "./assets";
 import { MESH_STRIDE } from "./constants";
 import { generateCollider } from "./generate";
 import { Vertex, computeTangent, parseTexturePNGJPG } from "./parse";
 import { Object } from "../game/object";
 import type { PointLight } from "../render/uniforms";
 import { Camera } from "../game/camera";
+import { clamp } from "../lib/math";
 
 export type ElementType = "SCALAR" | "VEC2" | "VEC3" | "VEC4" | "MAT2" | "MAT3" | "MAT4";
 export type ComponentType = 5120 | 5121 | 5122 | 5123 | 5125 | 5126;
@@ -82,6 +83,7 @@ export type GltfStruct = {
 		};
         extensions?: {
             KHR_materials_specular?: {
+			    specularColorFactor?: [number, number, number];
                 specularTexture?: {
                     index: number;
                 };
@@ -345,12 +347,54 @@ export async function parseGltfAssets(path: GltfPath, struct: GltfStruct, assets
         textures.push(texture);
     }
 
+    let materials: Material[] = [];
+    for (let mat of struct.materials) {
+        let material: Material = {
+            path: `:${path}/${mat.name}`,
+            base: Vec4.splat(1),
+            ambient: Vec3.splat(0.1),
+            diffuse: Vec3.splat(0.6),
+            specular: Vec3.splat(0.3),
+            specular_exponent: 32,
+            diffuse_map: undefined,
+            normal_map: undefined,
+            roughness_map: undefined,
+            specular_map: undefined,
+        };
+
+        if (mat.pbrMetallicRoughness?.baseColorFactor != undefined) {
+            let col = mat.pbrMetallicRoughness.baseColorFactor;
+            if (col.length < 4) col.push(1.0);
+            material.base = new Vec4(...col);
+        }
+        if (mat.extensions?.KHR_materials_specular?.specularColorFactor != undefined) {
+            let col = mat.extensions.KHR_materials_specular.specularColorFactor;
+            material.specular = new Vec3(...col);
+        }
+        if (mat.pbrMetallicRoughness?.roughnessFactor != undefined) {
+            let r = clamp(mat.pbrMetallicRoughness.roughnessFactor, 0.04, 1.0);
+            let a2 = Math.pow(r, 4);
+            let exp = 0.5/a2 - 2.0;
+            material.specular_exponent = clamp(exp, 1, 2048);
+        } else {
+            // implicit roughness 1 if ommited
+            material.specular_exponent = 1;
+        }
+        if (mat.pbrMetallicRoughness?.baseColorTexture?.index != undefined) material.diffuse_map = textures[mat.pbrMetallicRoughness.baseColorTexture.index];
+        if (mat.normalTexture?.index != undefined) material.normal_map = textures[mat.normalTexture.index];
+        if (mat.pbrMetallicRoughness?.metallicRoughnessTexture?.index != undefined) material.roughness_map = textures[mat.pbrMetallicRoughness.metallicRoughnessTexture.index];
+        if (mat.extensions?.KHR_materials_specular?.specularTexture?.index != undefined) material.specular_map = textures[mat.extensions.KHR_materials_specular.specularTexture.index];
+
+        materials.push(material);
+    }
+
     let gltfAssets: GltfAssets = {
         path,
         struct,
         meshes,
         colliders,
         textures,
+        materials,
     };
     return gltfAssets;
 }

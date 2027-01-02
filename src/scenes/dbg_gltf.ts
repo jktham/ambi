@@ -33,12 +33,38 @@ export class DebugGltfScene extends Scene {
 
 		let pbrCube = this.getObject("PbrCube")!;
 		pbrCube.frag.shader = await assets.loadShader("shaders/world/phong_material.frag.wgsl");
+		let pbrMat = gltf.assets.materials.find(m => m.path.includes("Material.001"))!;
 		pbrCube.frag.textures = [
-			gltf.assets.textures.find(t => t.path.endsWith("brick"))!,
-			gltf.assets.textures.find(t => t.path.includes("brick_normal"))!,
-			gltf.assets.textures.find(t => t.path.includes("brick_roughness"))!,
-			gltf.assets.textures.find(t => t.path.includes("brick_specular"))!,
+			pbrMat.diffuse_map!,
+			pbrMat.normal_map!,
+			pbrMat.roughness_map!,
+			pbrMat.specular_map!,
 		];
+
+		let roughSphere = this.getObject("SphereRough")!;
+		let roughMat = gltf.assets.materials.find(m => m.path.includes("MaterialRough"))!;
+		let roughUni = new PhongUniforms();
+		roughUni.light = gltf.lights[0];
+		roughUni.material = roughMat;
+		roughSphere.frag.uniforms = roughUni;
+		roughSphere.color = roughMat.base;
+
+		let shinySphere = this.getObject("SphereShiny")!;
+		let shinyMat = gltf.assets.materials.find(m => m.path.includes("MaterialShiny"))!;
+		let shinyUni = new PhongUniforms();
+		shinyUni.light = gltf.lights[0];
+		shinyUni.material = shinyMat;
+		shinySphere.frag.uniforms = shinyUni;
+		shinySphere.color = shinyMat.base;
+
+		let transSphere = this.getObject("SphereTransparent")!;
+		let transMat = gltf.assets.materials.find(m => m.path.includes("MaterialTransparent"))!;
+		let transUni = new PhongUniforms();
+		transUni.light = gltf.lights[0];
+		transUni.material = transMat;
+		transSphere.frag.uniforms = transUni;
+		transSphere.color = transMat.base;
+		transSphere.cull = 1;
 
 		for (let [i, mode] of ["base", "uv", "tangent"].entries()) {
 			let offset = new Vec3(-4, 1, 8+4*i);

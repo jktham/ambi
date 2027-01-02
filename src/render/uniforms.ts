@@ -96,7 +96,7 @@ export type PhongMaterial = {
 	ambient: Vec3,
 	diffuse: Vec3,
 	specular: Vec3,
-	shininess: number,
+	specular_exponent: number,
 };
 
 export type PointLight = {
@@ -115,7 +115,7 @@ export class PhongUniforms extends Uniforms {
 		ambient: Vec3.splat(0.1),
 		diffuse: Vec3.splat(0.6),
 		specular: Vec3.splat(0.3),
-		shininess: 32.0,
+		specular_exponent: 32.0,
 	};
 
 	light: PointLight = {
@@ -149,7 +149,7 @@ export class PhongUniforms extends Uniforms {
 		this.data.subarray(0, 0+3).set(this.material.ambient.data);
 		this.data.subarray(4, 4+3).set(this.material.diffuse.data);
 		this.data.subarray(8, 8+3).set(this.material.specular.data);
-		this.data[11] = this.material.shininess;
+		this.data[11] = this.material.specular_exponent;
 		this.data.subarray(12, 12+3).set(this.light.pos.data);
 		this.data.subarray(16, 16+3).set(this.light.diffuse.data);
 		this.data.subarray(20, 20+3).set(this.light.specular.data);
@@ -206,7 +206,7 @@ export class RayspheresUniforms extends Uniforms {
 		ambient: Vec3.splat(0.1),
 		diffuse: Vec3.splat(0.6),
 		specular: Vec3.splat(0.3),
-		shininess: 32.0,
+		specular_exponent: 32.0,
 	};
 
 	light: PointLight = {
@@ -250,7 +250,7 @@ export class RayspheresUniforms extends Uniforms {
 		this.data.subarray(0, 0+3).set(this.material.ambient.data);
 		this.data.subarray(4, 4+3).set(this.material.diffuse.data);
 		this.data.subarray(8, 8+3).set(this.material.specular.data);
-		this.data[11] = this.material.shininess;
+		this.data[11] = this.material.specular_exponent;
 		this.data.subarray(12, 12+3).set(this.light.pos.data);
 		this.data.subarray(16, 16+3).set(this.light.diffuse.data);
 		this.data.subarray(20, 20+3).set(this.light.specular.data);
